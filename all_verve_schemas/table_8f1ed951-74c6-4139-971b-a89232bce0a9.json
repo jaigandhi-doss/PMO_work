@@ -1,0 +1,38 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Shopify Logs",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Object",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "STRING"
+        },
+        {
+          "columnName": "Link",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        }
+      ]
+    }
+  }
+}

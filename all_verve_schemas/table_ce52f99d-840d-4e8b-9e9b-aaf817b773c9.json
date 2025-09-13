@@ -1,0 +1,91 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "BOMs",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": true,
+          "enumOptions": [],
+          "indexPrefix": "BOM-",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        },
+        {
+          "columnName": "Parent SKU",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "d89a78d4-a33b-454c-9079-80b46cb31e7b",
+              "name": "SKU"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 2
+          }
+        },
+        {
+          "columnName": "Name",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "ed90fe62-145d-43d5-b4eb-f90ec5c38b11",
+              "name": "Name"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Status",
+          "description": "",
+          "type": "ENUM",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [
+            "Active",
+            "Inactive"
+          ],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        }
+      ]
+    }
+  }
+}

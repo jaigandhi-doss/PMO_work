@@ -1,0 +1,24 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Freight Terms",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Type",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "STRING"
+        }
+      ]
+    }
+  }
+}

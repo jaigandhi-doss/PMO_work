@@ -1,0 +1,177 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Receiving Tickets",
+      "description": "Confirmation of receipts of inbound POs, line items of a receiving ticket are stored in lots",
+      "columns": [
+        {
+          "columnName": "ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": true,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        },
+        {
+          "columnName": "Linked PO",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "a0f547df-37d1-452c-a2e9-f3e437a0c838",
+              "name": "PO #"
+            },
+            "table": {
+              "id": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+              "name": "Purchase Orders"
+            },
+            "group": 3
+          }
+        },
+        {
+          "columnName": "Linked WO",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "982f44c7-f220-4fef-8d41-1faf87ce49d9",
+              "name": "WO #"
+            },
+            "table": {
+              "id": "289d04f5-518a-4015-b0e9-b4544d44b395",
+              "name": "Work Orders"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Receipt Location",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "afb41c9f-6560-46db-ae6c-c37e3a3d12ca",
+              "name": "Location Name"
+            },
+            "table": {
+              "id": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+              "name": "Locations"
+            },
+            "group": 2
+          }
+        },
+        {
+          "columnName": "Date Received",
+          "description": "",
+          "type": "DATE",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Notes",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Linked PO Vendor",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "c76ec672-49c7-4896-abdf-165ed89b65b5",
+              "name": "Vendor"
+            },
+            "table": {
+              "id": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+              "name": "Purchase Orders"
+            },
+            "group": 3
+          }
+        },
+        {
+          "columnName": "Linked WO Vendor",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "1ff8cd04-b1b2-4033-b7cb-240fae7da91d",
+              "name": "Vendor"
+            },
+            "table": {
+              "id": "289d04f5-518a-4015-b0e9-b4544d44b395",
+              "name": "Work Orders"
+            },
+            "group": 1
+          }
+        }
+      ]
+    }
+  }
+}

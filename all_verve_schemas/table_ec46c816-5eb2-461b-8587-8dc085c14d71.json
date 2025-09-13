@@ -1,0 +1,271 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Organizations",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Organization Name",
+          "description": null,
+          "type": "ID",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "STRING"
+        },
+        {
+          "columnName": "Type",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "8de7c898-1997-4c31-8197-b44b8612ab7b",
+              "name": "Type"
+            },
+            "table": {
+              "id": "c3ca92f7-049f-4420-b3f9-b167a1f6e08d",
+              "name": "Org Types"
+            },
+            "group": 4
+          }
+        },
+        {
+          "columnName": "Status",
+          "description": null,
+          "type": "ENUM",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [
+            "Active",
+            "Inactive"
+          ],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Description",
+          "description": null,
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Payment Terms",
+          "description": null,
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "2c3253f5-8a18-48c8-be50-777104d8e9ad",
+              "name": "Type"
+            },
+            "table": {
+              "id": "e06a7860-3119-410c-b7ad-8da3942a5468",
+              "name": "Payment Terms"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Freight Terms",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "99674282-2e72-4a9d-9c8a-a16746ee1e33",
+              "name": "Type"
+            },
+            "table": {
+              "id": "ea624ffe-000f-4bbd-b485-7f73031c9290",
+              "name": "Freight Terms"
+            },
+            "group": 3
+          }
+        },
+        {
+          "columnName": "Ordering Method",
+          "description": null,
+          "type": "ENUM",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [
+            "Email",
+            "Portal",
+            "Phone"
+          ],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "PO Contact Name",
+          "description": null,
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "PO Contact Email",
+          "description": null,
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "PO Contact Phone",
+          "description": null,
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Billing Contact Name",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Billing Contact Email",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Billing Contact Phone",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Additional Notes",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Default Logistics Location",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "afb41c9f-6560-46db-ae6c-c37e3a3d12ca",
+              "name": "Location Name"
+            },
+            "table": {
+              "id": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+              "name": "Locations"
+            },
+            "group": 2
+          }
+        }
+      ]
+    }
+  }
+}

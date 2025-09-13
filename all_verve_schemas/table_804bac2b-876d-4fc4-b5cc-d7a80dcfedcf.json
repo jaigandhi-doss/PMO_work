@@ -1,0 +1,244 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Inventory",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "SKU",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "d89a78d4-a33b-454c-9079-80b46cb31e7b",
+              "name": "SKU"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Location (WH)",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "afb41c9f-6560-46db-ae6c-c37e3a3d12ca",
+              "name": "Location Name"
+            },
+            "table": {
+              "id": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+              "name": "Locations"
+            },
+            "group": 2
+          }
+        },
+        {
+          "columnName": "Vendor",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "c8634a1f-c6aa-4046-af3d-b5361e90c459",
+              "name": "Vendor Org"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Item Name",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "ed90fe62-145d-43d5-b4eb-f90ec5c38b11",
+              "name": "Name"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Type",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "ceae646f-126e-4df9-9f15-bd7266f2d958",
+              "name": "Item Type"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Status",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "8dc3a817-2ce1-4aee-b9a5-342545b38f2b",
+              "name": "Status"
+            },
+            "table": {
+              "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+              "name": "PC 1"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Inbound",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "On Hand",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Committed",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Available",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "(f) In Transfer",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "INV-ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": true,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        }
+      ]
+    }
+  }
+}

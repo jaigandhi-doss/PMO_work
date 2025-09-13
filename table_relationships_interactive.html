@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Table Relationships Graph</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        #header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        #header h1 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 24px;
+        }
+
+        #controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        button.secondary {
+            background: #2196F3;
+        }
+
+        button.secondary:hover {
+            background: #0b7dda;
+        }
+
+        #search-container {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        #search {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+
+        #main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #network {
+            flex: 1;
+            background: white;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        #sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            margin: 10px 10px 10px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        #sidebar h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 18px;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        #sidebar h3 {
+            color: #555;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: #f5f5f5;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        #selected-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 4px;
+            display: none;
+        }
+
+        #selected-info h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+
+        .connection-list {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        label {
+            font-size: 14px;
+            color: #555;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">Loading graph...</div>
+
+    <div id="header">
+        <h1>📊 Interactive Table Relationships Graph</h1>
+        <div id="controls">
+            <div class="controls-group">
+                <button onclick="resetLayout()">🔄 Reset Layout</button>
+                <button onclick="fitNetwork()" class="secondary">🔍 Fit to Screen</button>
+            </div>
+
+            <div class="controls-group">
+                <label>Layout:</label>
+                <select id="layout-select" onchange="changeLayout(this.value)">
+                    <option value="hierarchical">Hierarchical</option>
+                    <option value="circular">Circular</option>
+                    <option value="grid">Grid</option>
+                </select>
+            </div>
+
+            <div id="search-container">
+                <input type="text" id="search" placeholder="Search tables..." onkeyup="searchTable(event)">
+                <button onclick="clearSearch()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-container">
+        <div id="network"></div>
+        <div id="sidebar">
+            <h2>📈 Graph Statistics</h2>
+
+            <div class="stat">
+                <div class="stat-number">27</div>
+                <div class="stat-label">Total Tables</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-number">51</div>
+                <div class="stat-label">Total Relationships</div>
+            </div>
+
+            <h3>🏆 Most Connected Tables</h3>
+            <div class="connection-list">
+                <div style="margin: 5px 0;">• <strong>PC 1</strong> (16 connections)</div><div style="margin: 5px 0;">• <strong>Locations</strong> (12 connections)</div><div style="margin: 5px 0;">• <strong>Organizations</strong> (10 connections)</div><div style="margin: 5px 0;">• <strong>Work Orders</strong> (9 connections)</div><div style="margin: 5px 0;">• <strong>Inventory Ledger</strong> (8 connections)</div>
+            </div>
+
+            <div id="selected-info">
+                <h3>Selected Node</h3>
+                <div id="selected-details"></div>
+            </div>
+
+            <h3>💡 Tips</h3>
+            <ul style="font-size: 14px; color: #666; line-height: 1.6;">
+                <li>Click and drag nodes to rearrange</li>
+                <li>Scroll to zoom in/out</li>
+                <li>Click on a node to see its connections</li>
+                <li>Double-click empty space to center view</li>
+                <li>Use search to find specific tables</li>
+                <li>Try different layout algorithms</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        // Global variables
+        var network;
+        var nodes, edges;
+
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data for the network
+            nodes = new vis.DataSet([
+  {
+    "id": "ba8d31b1-c523-46a4-b8ad-8f3fe8089eda",
+    "label": "Inventory Lots",
+    "title": "<b>Inventory Lots</b><br>ID: ba8d31b1-c523-46a4-b8ad-8f3fe8089eda<br>6 fields",
+    "color": {
+      "background": "#ff83ff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "cb717a6b-eb27-4d31-bde1-805905b2e2ae",
+    "label": "Shopify Orders Logs",
+    "title": "<b>Shopify Orders Logs</b><br>ID: cb717a6b-eb27-4d31-bde1-805905b2e2ae<br>31 fields",
+    "color": {
+      "background": "#8774d7",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Organizations",
+    "title": "<b>Organizations</b><br>ID: ec46c816-5eb2-461b-8587-8dc085c14d71<br>15 fields",
+    "color": {
+      "background": "#fff195",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "74d00d92-990b-4232-ad0d-da4c4c01e675",
+    "label": "Product Category",
+    "title": "<b>Product Category</b><br>ID: 74d00d92-990b-4232-ad0d-da4c4c01e675<br>1 fields",
+    "color": {
+      "background": "#74fd82",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "ee9da0e2-87d8-4072-bea5-da174aa18642",
+    "label": "Verve Stores",
+    "title": "<b>Verve Stores</b><br>ID: ee9da0e2-87d8-4072-bea5-da174aa18642<br>2 fields",
+    "color": {
+      "background": "#a2ffff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "label": "Inventory",
+    "title": "<b>Inventory</b><br>ID: 804bac2b-876d-4fc4-b5cc-d7a80dcfedcf<br>12 fields",
+    "color": {
+      "background": "#b1c4b1",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "ea624ffe-000f-4bbd-b485-7f73031c9290",
+    "label": "Freight Terms",
+    "title": "<b>Freight Terms</b><br>ID: ea624ffe-000f-4bbd-b485-7f73031c9290<br>1 fields",
+    "color": {
+      "background": "#ff86e6",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "63c9a7fd-b7ad-4f1a-8d74-58335d157744",
+    "label": "Product Catalog",
+    "title": "<b>Product Catalog</b><br>ID: 63c9a7fd-b7ad-4f1a-8d74-58335d157744<br>23 fields",
+    "color": {
+      "background": "#fce7eb",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "ce52f99d-840d-4e8b-9e9b-aaf817b773c9",
+    "label": "BOMs",
+    "title": "<b>BOMs</b><br>ID: ce52f99d-840d-4e8b-9e9b-aaf817b773c9<br>4 fields",
+    "color": {
+      "background": "#97ff96",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "4f183c79-f1f1-4b9a-a55f-9894cc118f42",
+    "label": "Inbound Shipments",
+    "title": "<b>Inbound Shipments</b><br>ID: 4f183c79-f1f1-4b9a-a55f-9894cc118f42<br>33 fields",
+    "color": {
+      "background": "#9cb5f4",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "ddfed068-c574-44f6-baa3-1fb03d26d99c",
+    "label": "WO Line Items",
+    "title": "<b>WO Line Items</b><br>ID: ddfed068-c574-44f6-baa3-1fb03d26d99c<br>18 fields",
+    "color": {
+      "background": "#fbff82",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "c3ca92f7-049f-4420-b3f9-b167a1f6e08d",
+    "label": "Org Types",
+    "title": "<b>Org Types</b><br>ID: c3ca92f7-049f-4420-b3f9-b167a1f6e08d<br>5 fields",
+    "color": {
+      "background": "#97b971",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "b2ab489b-60b1-49e0-b883-f495b511c52a",
+    "label": "Sales",
+    "title": "<b>Sales</b><br>ID: b2ab489b-60b1-49e0-b883-f495b511c52a<br>51 fields",
+    "color": {
+      "background": "#75ffff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "label": "Purchase Orders",
+    "title": "<b>Purchase Orders</b><br>ID: 8c7b1502-25b4-4378-a09a-d74f710342a0<br>16 fields",
+    "color": {
+      "background": "#ff79cf",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "8f1ed951-74c6-4139-971b-a89232bce0a9",
+    "label": "Shopify Logs",
+    "title": "<b>Shopify Logs</b><br>ID: 8f1ed951-74c6-4139-971b-a89232bce0a9<br>2 fields",
+    "color": {
+      "background": "#ffffff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "e06a7860-3119-410c-b7ad-8da3942a5468",
+    "label": "Payment Terms",
+    "title": "<b>Payment Terms</b><br>ID: e06a7860-3119-410c-b7ad-8da3942a5468<br>1 fields",
+    "color": {
+      "background": "#a2ffb2",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "e19d571a-af07-4e0f-a321-b3a38345717b",
+    "label": "SO_TEMPLATE",
+    "title": "<b>SO_TEMPLATE</b><br>ID: e19d571a-af07-4e0f-a321-b3a38345717b<br>23 fields",
+    "color": {
+      "background": "#e397ff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "5d606bff-5c19-4979-b6fd-81edd822bc22",
+    "label": "Customers",
+    "title": "<b>Customers</b><br>ID: 5d606bff-5c19-4979-b6fd-81edd822bc22<br>19 fields",
+    "color": {
+      "background": "#ffffff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "label": "Inventory Ledger",
+    "title": "<b>Inventory Ledger</b><br>ID: a993b6e1-5577-49d9-a902-ca939a0742eb<br>20 fields",
+    "color": {
+      "background": "#ffff72",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "label": "Receiving Tickets",
+    "title": "<b>Receiving Tickets</b><br>ID: 7125ef37-cb90-4e70-ae10-d2eb80eb120d<br>8 fields",
+    "color": {
+      "background": "#ff94d4",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "label": "Work Orders",
+    "title": "<b>Work Orders</b><br>ID: 289d04f5-518a-4015-b0e9-b4544d44b395<br>22 fields",
+    "color": {
+      "background": "#d48c9a",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "41c37e76-78a1-475d-a117-4b96d0eade98",
+    "label": "Adjustments",
+    "title": "<b>Adjustments</b><br>ID: 41c37e76-78a1-475d-a117-4b96d0eade98<br>3 fields",
+    "color": {
+      "background": "#ffffff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Locations",
+    "title": "<b>Locations</b><br>ID: da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad<br>20 fields",
+    "color": {
+      "background": "#ffff97",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "771e5061-f0df-4fd6-a238-bb6d104576b4",
+    "label": "Employees",
+    "title": "<b>Employees</b><br>ID: 771e5061-f0df-4fd6-a238-bb6d104576b4<br>9 fields",
+    "color": {
+      "background": "#ffc6d0",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "7bfc28b4-5a5d-4611-b212-f1555ddf4880",
+    "label": "Sales Channels",
+    "title": "<b>Sales Channels</b><br>ID: 7bfc28b4-5a5d-4611-b212-f1555ddf4880<br>5 fields",
+    "color": {
+      "background": "#d8ffff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "fdd493a9-b393-4ddd-a785-4fec50de7024",
+    "label": "Sample Data - Customers",
+    "title": "<b>Sample Data - Customers</b><br>ID: fdd493a9-b393-4ddd-a785-4fec50de7024<br>19 fields",
+    "color": {
+      "background": "#ebc8ff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  },
+  {
+    "id": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "PC 1",
+    "title": "<b>PC 1</b><br>ID: 154f64ea-4140-47d6-ad0a-c6f1e94e20bb<br>28 fields",
+    "color": {
+      "background": "#fffcff",
+      "border": "#2B7CE9",
+      "highlight": {
+        "background": "#D2E5FF",
+        "border": "#2B7CE9"
+      }
+    },
+    "font": {
+      "color": "#343434",
+      "size": 14,
+      "align": "center"
+    },
+    "shape": "box",
+    "margin": 10
+  }
+]);
+            edges = new vis.DataSet([
+  {
+    "id": 0,
+    "from": "ba8d31b1-c523-46a4-b8ad-8f3fe8089eda",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "SKU",
+    "title": "SKU",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 1,
+    "from": "ba8d31b1-c523-46a4-b8ad-8f3fe8089eda",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Location (WH)",
+    "title": "Location (WH)",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 2,
+    "from": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "to": "c3ca92f7-049f-4420-b3f9-b167a1f6e08d",
+    "label": "Type",
+    "title": "Type",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 3,
+    "from": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "to": "e06a7860-3119-410c-b7ad-8da3942a5468",
+    "label": "Payment Terms",
+    "title": "Payment Terms",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 4,
+    "from": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "to": "ea624ffe-000f-4bbd-b485-7f73031c9290",
+    "label": "Freight Terms",
+    "title": "Freight Terms",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 5,
+    "from": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Default Logistics Location",
+    "title": "Default Logistics Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 6,
+    "from": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "SKU",
+    "title": "SKU",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 7,
+    "from": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Location (WH)",
+    "title": "Location (WH)",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 8,
+    "from": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Vendor",
+    "title": "Vendor",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 9,
+    "from": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Item Name",
+    "title": "Item Name",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 10,
+    "from": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Type",
+    "title": "Type",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 11,
+    "from": "804bac2b-876d-4fc4-b5cc-d7a80dcfedcf",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Status",
+    "title": "Status",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 12,
+    "from": "ce52f99d-840d-4e8b-9e9b-aaf817b773c9",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Parent SKU",
+    "title": "Parent SKU",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 13,
+    "from": "ce52f99d-840d-4e8b-9e9b-aaf817b773c9",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Name",
+    "title": "Name",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 14,
+    "from": "4f183c79-f1f1-4b9a-a55f-9894cc118f42",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "From Location",
+    "title": "From Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 15,
+    "from": "4f183c79-f1f1-4b9a-a55f-9894cc118f42",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "To Location",
+    "title": "To Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 16,
+    "from": "4f183c79-f1f1-4b9a-a55f-9894cc118f42",
+    "to": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "label": "Linked WO",
+    "title": "Linked WO",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 17,
+    "from": "4f183c79-f1f1-4b9a-a55f-9894cc118f42",
+    "to": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "label": "Linked PO",
+    "title": "Linked PO",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 18,
+    "from": "ddfed068-c574-44f6-baa3-1fb03d26d99c",
+    "to": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "label": "WO ID",
+    "title": "WO ID",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 19,
+    "from": "ddfed068-c574-44f6-baa3-1fb03d26d99c",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Linked SKU",
+    "title": "Linked SKU",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 20,
+    "from": "ddfed068-c574-44f6-baa3-1fb03d26d99c",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Linked Item Name",
+    "title": "Linked Item Name",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 21,
+    "from": "ddfed068-c574-44f6-baa3-1fb03d26d99c",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "Linked SKU Type",
+    "title": "Linked SKU Type",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 22,
+    "from": "ddfed068-c574-44f6-baa3-1fb03d26d99c",
+    "to": "ba8d31b1-c523-46a4-b8ad-8f3fe8089eda",
+    "label": "Lot ID",
+    "title": "Lot ID",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 23,
+    "from": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "to": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Vendor",
+    "title": "Vendor",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 24,
+    "from": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "to": "e06a7860-3119-410c-b7ad-8da3942a5468",
+    "label": "Payment Terms",
+    "title": "Payment Terms",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 25,
+    "from": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "to": "ea624ffe-000f-4bbd-b485-7f73031c9290",
+    "label": "Freight Terms",
+    "title": "Freight Terms",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 26,
+    "from": "e19d571a-af07-4e0f-a321-b3a38345717b",
+    "to": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Wholesale Customer Name",
+    "title": "Wholesale Customer Name",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 27,
+    "from": "e19d571a-af07-4e0f-a321-b3a38345717b",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Fulfillment / Ship From Warehouse",
+    "title": "Fulfillment / Ship From Warehouse",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 28,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "label": "SKU",
+    "title": "SKU",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 29,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Location",
+    "title": "Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 30,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "e19d571a-af07-4e0f-a321-b3a38345717b",
+    "label": "SO#",
+    "title": "SO#",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 31,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "label": "PO#",
+    "title": "PO#",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 32,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "label": "RT#",
+    "title": "RT#",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 33,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "41c37e76-78a1-475d-a117-4b96d0eade98",
+    "label": "ADJ#",
+    "title": "ADJ#",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 34,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "ba8d31b1-c523-46a4-b8ad-8f3fe8089eda",
+    "label": "Lot#",
+    "title": "Lot#",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 35,
+    "from": "a993b6e1-5577-49d9-a902-ca939a0742eb",
+    "to": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "label": "WO#",
+    "title": "WO#",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 36,
+    "from": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "to": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "label": "Linked PO",
+    "title": "Linked PO",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 37,
+    "from": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "to": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "label": "Linked WO",
+    "title": "Linked WO",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 38,
+    "from": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Receipt Location",
+    "title": "Receipt Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 39,
+    "from": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "to": "8c7b1502-25b4-4378-a09a-d74f710342a0",
+    "label": "Linked PO Vendor",
+    "title": "Linked PO Vendor",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 40,
+    "from": "7125ef37-cb90-4e70-ae10-d2eb80eb120d",
+    "to": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "label": "Linked WO Vendor",
+    "title": "Linked WO Vendor",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 41,
+    "from": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "to": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Vendor",
+    "title": "Vendor",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 42,
+    "from": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Production Location",
+    "title": "Production Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 43,
+    "from": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "to": "e06a7860-3119-410c-b7ad-8da3942a5468",
+    "label": "Payment Terms",
+    "title": "Payment Terms",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 44,
+    "from": "289d04f5-518a-4015-b0e9-b4544d44b395",
+    "to": "ea624ffe-000f-4bbd-b485-7f73031c9290",
+    "label": "Freight Terms",
+    "title": "Freight Terms",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 45,
+    "from": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "to": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Parent Organization",
+    "title": "Parent Organization",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 46,
+    "from": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "to": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Location Type",
+    "title": "Location Type",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 47,
+    "from": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "to": "74d00d92-990b-4232-ad0d-da4c4c01e675",
+    "label": "Product Category",
+    "title": "Product Category",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 48,
+    "from": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "to": "ec46c816-5eb2-461b-8587-8dc085c14d71",
+    "label": "Vendor Org",
+    "title": "Vendor Org",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 49,
+    "from": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "to": "da9729fd-b5ff-4bf4-ab5d-9ed5020bf0ad",
+    "label": "Vendor Location",
+    "title": "Vendor Location",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  },
+  {
+    "id": 50,
+    "from": "154f64ea-4140-47d6-ad0a-c6f1e94e20bb",
+    "to": "7bfc28b4-5a5d-4611-b212-f1555ddf4880",
+    "label": "Sales Channels",
+    "title": "Sales Channels",
+    "arrows": {
+      "to": {
+        "enabled": true,
+        "type": "arrow"
+      }
+    },
+    "color": {
+      "color": "#848484",
+      "highlight": "#2B7CE9",
+      "hover": "#2B7CE9"
+    },
+    "font": {
+      "color": "#343434",
+      "size": 11,
+      "strokeWidth": 3,
+      "strokeColor": "#ffffff"
+    },
+    "smooth": {
+      "enabled": true,
+      "type": "dynamic"
+    }
+  }
+]);
+
+            // Create network
+            var container = document.getElementById('network');
+            var data = {
+                nodes: nodes,
+                edges: edges
+            };
+
+            var options = {
+                physics: {
+                    enabled: false  // Disabled for instant loading
+                },
+                layout: {
+                    hierarchical: {
+                        enabled: true,
+                        direction: 'LR',
+                        sortMethod: 'directed',
+                        shakeTowards: 'roots',
+                        nodeSpacing: 150,
+                        levelSeparation: 200
+                    }
+                },
+                interaction: {
+                    hover: true,
+                    tooltipDelay: 200,
+                    navigationButtons: true,
+                    keyboard: true
+                },
+                edges: {
+                    smooth: {
+                        type: 'continuous',
+                        roundness: 0.5
+                    }
+                },
+                nodes: {
+                    borderWidth: 2
+                }
+            };
+
+            network = new vis.Network(container, data, options);
+
+            // Hide loading indicator immediately since we're not using physics
+            setTimeout(function() {
+                document.getElementById('loading').style.display = 'none';
+                fitNetwork();
+            }, 100);
+
+            // Handle node selection
+            network.on("selectNode", function(params) {
+                if (params.nodes.length === 1) {
+                    var nodeId = params.nodes[0];
+                    var node = nodes.get(nodeId);
+                    var connectedNodes = network.getConnectedNodes(nodeId);
+                    var connectedEdges = network.getConnectedEdges(nodeId);
+
+                    var incomingEdges = edges.get(connectedEdges).filter(e => e.to === nodeId);
+                    var outgoingEdges = edges.get(connectedEdges).filter(e => e.from === nodeId);
+
+                    var details = '<strong>' + node.label + '</strong><br>';
+                    details += '<small>ID: ' + nodeId + '</small><br><br>';
+
+                    if (outgoingEdges.length > 0) {
+                        details += '<strong>Outgoing relationships (' + outgoingEdges.length + '):</strong><br>';
+                        outgoingEdges.forEach(function(edge) {
+                            var targetNode = nodes.get(edge.to);
+                            details += '→ ' + edge.label + ' to <em>' + targetNode.label + '</em><br>';
+                        });
+                        details += '<br>';
+                    }
+
+                    if (incomingEdges.length > 0) {
+                        details += '<strong>Incoming relationships (' + incomingEdges.length + '):</strong><br>';
+                        incomingEdges.forEach(function(edge) {
+                            var sourceNode = nodes.get(edge.from);
+                            details += '← ' + edge.label + ' from <em>' + sourceNode.label + '</em><br>';
+                        });
+                    }
+
+                    document.getElementById('selected-details').innerHTML = details;
+                    document.getElementById('selected-info').style.display = 'block';
+                }
+            });
+
+            // Handle deselection
+            network.on("deselectNode", function(params) {
+                document.getElementById('selected-info').style.display = 'none';
+            });
+        }); // End of DOMContentLoaded
+
+        // Control functions (global scope for onclick handlers)
+        function resetLayout() {
+            network.fit();
+            network.redraw();
+        }
+
+        function fitNetwork() {
+            network.fit({
+                animation: {
+                    duration: 1000,
+                    easingFunction: 'easeInOutQuad'
+                }
+            });
+        }
+
+
+        function changeLayout(layoutType) {
+            var newOptions = {
+                physics: { enabled: false }
+            };
+
+            if (layoutType === 'hierarchical') {
+                newOptions.layout = {
+                    hierarchical: {
+                        enabled: true,
+                        direction: 'LR',
+                        sortMethod: 'directed',
+                        shakeTowards: 'roots',
+                        nodeSpacing: 150,
+                        levelSeparation: 200
+                    }
+                };
+            } else if (layoutType === 'circular') {
+                // Disable hierarchical layout first
+                newOptions.layout = {
+                    hierarchical: {
+                        enabled: false
+                    }
+                };
+
+                // Calculate circular positions
+                var nodeIds = currentNodes.getIds();
+                var radius = 500;
+                var center = { x: 0, y: 0 };
+
+                var updates = [];
+                nodeIds.forEach(function(id, index) {
+                    var angle = (2 * Math.PI * index) / nodeIds.length;
+                    updates.push({
+                        id: id,
+                        x: center.x + radius * Math.cos(angle),
+                        y: center.y + radius * Math.sin(angle)
+                    });
+                });
+
+                currentNodes.update(updates);
+            } else if (layoutType === 'grid') {
+                // Disable hierarchical layout
+                newOptions.layout = {
+                    hierarchical: {
+                        enabled: false
+                    }
+                };
+
+                // Arrange nodes in a grid
+                var nodeIds = currentNodes.getIds();
+                var cols = Math.ceil(Math.sqrt(nodeIds.length));
+                var spacing = 250;
+
+                var updates = [];
+                nodeIds.forEach(function(id, index) {
+                    var row = Math.floor(index / cols);
+                    var col = index % cols;
+                    updates.push({
+                        id: id,
+                        x: col * spacing - (cols * spacing) / 2,
+                        y: row * spacing - (Math.ceil(nodeIds.length / cols) * spacing) / 2
+                    });
+                });
+
+                currentNodes.update(updates);
+            }
+
+            network.setOptions(newOptions);
+            setTimeout(function() {
+                fitNetwork();
+            }, 100);
+        }
+
+        function searchTable(event) {
+            var searchTerm = event.target.value.toLowerCase();
+
+            if (searchTerm === '') {
+                clearSearch();
+                return;
+            }
+
+            if (event.key === 'Enter' || searchTerm.length >= 2) {
+                var matchingNodes = nodes.get({
+                    filter: function(node) {
+                        return node.label.toLowerCase().includes(searchTerm);
+                    }
+                });
+
+                if (matchingNodes.length > 0) {
+                    var nodeIds = matchingNodes.map(n => n.id);
+                    network.selectNodes(nodeIds);
+
+                    if (matchingNodes.length === 1) {
+                        network.focus(nodeIds[0], {
+                            scale: 1.5,
+                            animation: {
+                                duration: 1000,
+                                easingFunction: 'easeInOutQuad'
+                            }
+                        });
+                    } else {
+                        network.fit({
+                            nodes: nodeIds,
+                            animation: {
+                                duration: 1000,
+                                easingFunction: 'easeInOutQuad'
+                            }
+                        });
+                    }
+                }
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('search').value = '';
+            network.selectNodes([]);
+            fitNetwork();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Verve Stores",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Store ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        },
+        {
+          "columnName": "Store Name",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": false,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        }
+      ]
+    }
+  }
+}
