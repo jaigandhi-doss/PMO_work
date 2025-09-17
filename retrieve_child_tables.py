@@ -25,6 +25,52 @@ from pathlib import Path
 # Hardcoded auth token - replace with your actual token
 HARDCODED_AUTH_TOKEN = "eyJhbGciOiJSUzI1NiIsImtpZCI6IjUwMDZlMjc5MTVhMTcwYWIyNmIxZWUzYjgxZDExNjU0MmYxMjRmMjAiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTWF0dGVvIENhcnJhYmJhIiwicGljdHVyZSI6Imh0dHBzOi8vbGgzLmdvb2dsZXVzZXJjb250ZW50LmNvbS9hL0FDZzhvY0lMOHNQWUNORENlQk41LWlndmVDVlJIT0E2eDJXeXpGNFZYQ01jZE1aMHJ2TEJCdz1zOTYtYyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9wcm9kdWN0aW9uLTM5NjAxNyIsImF1ZCI6InByb2R1Y3Rpb24tMzk2MDE3IiwiYXV0aF90aW1lIjoxNzU3MzcxNjY5LCJ1c2VyX2lkIjoiNnA5NHJLQ3J4TFRXTEJFYk5VMENUMVZad3g0MyIsInN1YiI6IjZwOTRyS0NyeExUV0xCRWJOVTBDVDFWWnd4NDMiLCJpYXQiOjE3NTgxMjAyNjIsImV4cCI6MTc1ODEyMzg2MiwiZW1haWwiOiJtYXR0ZW9AZG9zcy5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjExNzE0NDk1MjEyNDg1ODY4NDgzOSJdLCJlbWFpbCI6WyJtYXR0ZW9AZG9zcy5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.kYxFYlmej6EhFFMxTiLXYn_4CUEPNKBkvunU8qw_acCpQzh3dZm9sLhH1FpM5PLqvI5_3IOCh89kLmxTg3TRnrXytRo-4tV_nTfCq7C93_QqHS-HFtIW8Nlcy6SUbbWyaTrhq1aDpzIbD7kN_zVtPE1fh1CX-1AtMgsF5bKg2aMUoYFLkAbaOnl1cdKD-iqXifmGMZvEo4r3LFA9hyqS8u4nPjAamLJtF2zeKVvVA5QmcDv-4DBGlgaAzquATyqd9MHf0NSTIVH3LjJEYsSrN6UOl_KaoBVndVu_kbIS1ZybOA8txI7Zm2APRB8f9JAiZu1QetwNZMCG1HIM-Fb_eA"
 
+def fetch_organization_info(org_id: str, auth_token: str) -> Dict[str, Any]:
+    """
+    Fetch organization information including name.
+
+    Args:
+        org_id: The organization ID
+        auth_token: Authorization token
+
+    Returns:
+        API response as dictionary
+    """
+    url = "https://api-admin.doss.com/graphql"
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {auth_token}",
+        "Accept": "*/*",
+        "Origin": "https://admin.doss.com",
+        "Referer": "https://admin.doss.com/"
+    }
+
+    query = """query getOrganization($organizationId: ID!) {
+  organization(organizationId: $organizationId) {
+    id
+    name
+    __typename
+  }
+}"""
+
+    payload = {
+        "operationName": "getOrganization",
+        "variables": {
+            "organizationId": org_id
+        },
+        "query": query
+    }
+
+    try:
+        response = requests.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException as e:
+        print(f"Warning: Could not fetch organization name: {e}", file=sys.stderr)
+        return None
+
+
 def fetch_organization_tables(org_id: str, auth_token: str) -> Dict[str, Any]:
     """
     Fetch the list of top-level tables for an organization.
@@ -298,14 +344,17 @@ def sanitize_filename(name: str) -> str:
     return name if name else "unnamed"
 
 
-def save_complete_table_list(all_tables: Dict, parent_child_map: Dict, output_dir: str):
+def save_complete_table_list(all_tables: Dict, parent_child_map: Dict, output_dir: str, org_name: str = ""):
     """
     Save the complete table list including parent-child relationships.
     """
     os.makedirs(output_dir, exist_ok=True)
 
+    # Get safe org name for file naming
+    safe_org_name = sanitize_filename(org_name) if org_name else "org"
+
     # Save complete table list
-    table_list_file = os.path.join(output_dir, "complete_table_list.json")
+    table_list_file = os.path.join(output_dir, f"{safe_org_name}_complete_table_list.json")
     with open(table_list_file, 'w') as f:
         json.dump({
             'tables': all_tables,
@@ -315,7 +364,7 @@ def save_complete_table_list(all_tables: Dict, parent_child_map: Dict, output_di
     print(f"\nSaved complete table list to: {table_list_file}")
 
     # Save human-readable summary
-    summary_file = os.path.join(output_dir, "table_hierarchy.txt")
+    summary_file = os.path.join(output_dir, f"{safe_org_name}_table_hierarchy.txt")
     with open(summary_file, 'w') as f:
         f.write("TABLE HIERARCHY\n")
         f.write("=" * 60 + "\n\n")
@@ -474,11 +523,12 @@ def generate_csv_with_all_fields(all_tables: Dict, schemas_dir: str, output_csv:
     return csv_data
 
 
-def fetch_all_schemas_with_children(all_tables: Dict, auth_token: str, output_dir: str):
+def fetch_all_schemas_with_children(all_tables: Dict, auth_token: str, output_dir: str, org_name: str = ""):
     """
     Fetch full schemas for all discovered tables including child tables.
     """
-    schemas_dir = os.path.join(output_dir, "schemas_with_children")
+    safe_org_name = sanitize_filename(org_name) if org_name else "org"
+    schemas_dir = os.path.join(output_dir, f"{safe_org_name}_schemas")
     os.makedirs(schemas_dir, exist_ok=True)
 
     success_count = 0
@@ -606,13 +656,13 @@ def generate_png_from_dot(dot_content: str, output_png: str, output_dot: str):
         print(f"You can manually generate it with: dot -Tpng {output_dot} -o {output_png}")
 
 
-def generate_complete_visualization(all_tables: Dict, parent_child_map: Dict, output_dir: str):
+def generate_complete_visualization(all_tables: Dict, parent_child_map: Dict, output_dir: str, org_name: str = ""):
     """
     Generate visualizations that include parent-child relationships.
     Creates both HTML interactive and PNG/DOT formats.
     """
-
-    vis_file = os.path.join(output_dir, "complete_table_relationships.html")
+    safe_org_name = sanitize_filename(org_name) if org_name else "org"
+    vis_file = os.path.join(output_dir, f"{safe_org_name}_table_relationships.html")
 
     # Prepare nodes and edges for visualization
     nodes = []
@@ -802,32 +852,47 @@ def main():
     print(f"Starting child table discovery for organization: {org_id}")
     print("=" * 60)
 
-    # Create output directory
+    # Fetch organization name
+    org_name = org_id  # Default to ID if name fetch fails
+    org_info = fetch_organization_info(org_id, auth_token)
+    if org_info and 'data' in org_info and 'organization' in org_info['data']:
+        org_data = org_info['data']['organization']
+        if org_data and 'name' in org_data:
+            org_name = org_data['name']
+            print(f"Organization: {org_name}")
+    else:
+        print(f"Using organization ID: {org_id}")
+
+    # Sanitize org name for file/folder naming
+    safe_org_name = sanitize_filename(org_name)
+
+    # Create output directory with org name and timestamp
     from datetime import datetime
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_dir = f"child_tables_analysis_{timestamp}"
+    output_dir = f"{safe_org_name}_child_tables_{timestamp}"
     os.makedirs(output_dir, exist_ok=True)
+    print(f"Output directory: {output_dir}/")
 
     # Step 1: Discover all tables including children
     all_tables, parent_child_map = discover_all_tables(org_id, auth_token)
 
     # Step 2: Save the complete table list
-    save_complete_table_list(all_tables, parent_child_map, output_dir)
+    save_complete_table_list(all_tables, parent_child_map, output_dir, org_name)
 
     # Step 3: Fetch all schemas
-    schemas_dir = fetch_all_schemas_with_children(all_tables, auth_token, output_dir)
+    schemas_dir = fetch_all_schemas_with_children(all_tables, auth_token, output_dir, org_name)
 
     # Step 4: Generate CSV with all tables and fields
-    csv_file = os.path.join(output_dir, "tables_and_fields.csv")
+    csv_file = os.path.join(output_dir, f"{safe_org_name}_tables_and_fields.csv")
     generate_csv_with_all_fields(all_tables, schemas_dir, csv_file)
 
     # Step 5: Generate visualizations
-    generate_complete_visualization(all_tables, parent_child_map, output_dir)
+    generate_complete_visualization(all_tables, parent_child_map, output_dir, org_name)
 
     # Step 6: Generate DOT and PNG graphs
     dot_content = generate_dot_graph(all_tables, parent_child_map, output_dir)
-    dot_file = os.path.join(output_dir, "table_relationships.dot")
-    png_file = os.path.join(output_dir, "table_relationships.png")
+    dot_file = os.path.join(output_dir, f"{safe_org_name}_table_relationships.dot")
+    png_file = os.path.join(output_dir, f"{safe_org_name}_table_relationships.png")
     generate_png_from_dot(dot_content, png_file, dot_file)
 
     # Print summary
@@ -840,13 +905,14 @@ def main():
     print(f"\nParent tables with children: {len(parent_child_map)}")
 
     print(f"\nOutput saved to: {output_dir}/")
-    print("  • complete_table_list.json - Full table data with relationships")
-    print("  • tables_and_fields.csv - All tables, fields, IDs, and parent relationships")
-    print("  • table_hierarchy.txt - Human-readable hierarchy")
-    print("  • schemas_with_children/ - All table schemas")
-    print("  • complete_table_relationships.html - Interactive visualization")
-    print("  • table_relationships.dot - DOT format graph")
-    print("  • table_relationships.png - PNG visualization (if Graphviz installed)")
+    print(f"Files created (all prefixed with '{safe_org_name}_'):")
+    print(f"  • {safe_org_name}_complete_table_list.json - Full table data with relationships")
+    print(f"  • {safe_org_name}_tables_and_fields.csv - All tables, fields, IDs, and parent relationships")
+    print(f"  • {safe_org_name}_table_hierarchy.txt - Human-readable hierarchy")
+    print(f"  • {safe_org_name}_schemas/ - All table schemas")
+    print(f"  • {safe_org_name}_table_relationships.html - Interactive visualization")
+    print(f"  • {safe_org_name}_table_relationships.dot - DOT format graph")
+    print(f"  • {safe_org_name}_table_relationships.png - PNG visualization (if Graphviz installed)")
 
 
 if __name__ == "__main__":
