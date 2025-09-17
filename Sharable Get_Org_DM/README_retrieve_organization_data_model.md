@@ -25,8 +25,14 @@ This will enable automatic PNG generation of the table relationship diagram.
 1. Update the authentication token in the script:
    - Open `retrieve_organization_data_model.py`
    - Replace the `HARDCODED_AUTH_TOKEN` value with your actual token
+   1.1 To get an auth token (or a new one if it expires, which happens every 15 minutes or so) open admin.doss.com and inspect the page. Then open the GraphQL Network viewer (install https://chromewebstore.google.com/detail/graphql-network-inspector/ndlbedplllcgconngcnfmkadhokfaaln if you don't have it already) and then click on any organization. A bunch of queries will show up in the network viewer; click into one (it doesn't matter which) and then look at the request headers and copy the token that appears after Authorization: Bearer. See Where_to_get_auth_token if confused.
+
+
 
 ## Usage
+
+1. Go to admin.doss.com and open the organization you're interested in and copy the Organization_Id. 
+2. Run:
 
 ```bash
 python3 retrieve_organization_data_model.py <organization_id>
