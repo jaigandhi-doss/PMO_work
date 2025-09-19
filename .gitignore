@@ -53,3 +53,12 @@ config.json
 # Cache
 .cache/
 *.cache
+
+# Generated output directories
+output/
+*_Complete_Data_Model_*/
+*_schemas/
+*_tables_and_fields.csv
+*_table_relationships.*
+*_complete_table_list.json
+*_table_hierarchy.txt

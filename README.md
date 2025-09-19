@@ -19,19 +19,39 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
 
 ```
 Data Model Analysis/
-├── retrieve_complete_data_model.py     # Main script - complete data model with all relationships
-├── config.py                           # Authentication and configuration management
-├── doss_api.py                        # GraphQL API client
-├── data_model.py                      # Core data structures
-├── schema_parser.py                   # RJSF schema parsing
-├── data_discovery.py                  # Table and relationship discovery
-├── csv_generator.py                   # CSV generation with all 13 columns
-├── retrieve_child_tables.py           # Legacy enhanced version
-├── retrieve_organization_data_model.py # Legacy basic version
-├── CLAUDE.md                          # AI assistant instructions
-├── GraphQL Requests and Responses/    # Example API queries and responses
-├── Cycle Identification/              # Tools for detecting circular dependencies
-└── Generate Graphs/                   # Visualization generation scripts
+├── src/                                # Core modules
+│   ├── config.py                      # Authentication and configuration management
+│   ├── doss_api.py                    # GraphQL API client
+│   ├── data_model.py                  # Core data structures
+│   ├── schema_parser.py               # RJSF schema parsing
+│   ├── data_discovery.py              # Table and relationship discovery
+│   └── csv_generator.py               # CSV generation with all 13 columns
+├── scripts/                            # Main executable scripts
+│   └── retrieve_complete_data_model.py # Main script - complete data model with all relationships
+├── visualizations/                     # Visualization generators
+│   ├── generate_table_graph_interactive.py # Interactive HTML visualization
+│   ├── generate_table_graph.py        # GraphViz DOT format
+│   └── generate_table_graph_mermaid.py # Mermaid diagram format
+├── tests/                              # Test scripts
+│   ├── test_workspace_query.py        # Workspace query testing
+│   └── test_workspace_relationships.py # Relationship discovery testing
+├── examples/                           # API examples and documentation
+│   └── (GraphQL query/response examples)
+├── docs/                               # Additional documentation
+│   ├── README_retrieve_organization_data_model.md
+│   ├── request_and_response_headers.txt
+│   └── Where_to_get_auth_token.png
+├── legacy/                             # Deprecated/legacy code
+│   ├── retrieve_child_tables.py       # Legacy enhanced version
+│   ├── retrieve_organization_data_model.py # Legacy basic version
+│   ├── retrieve-full-table-schemas.py # Old manual pipeline
+│   ├── parse_tables.py                # Manual parsing script
+│   └── cycle_identification/          # Cycle detection tools (optional feature)
+├── output/                             # Generated outputs (gitignored)
+├── .env                                # Environment variables
+├── .gitignore                          # Git ignore rules
+├── CLAUDE.md                           # AI assistant instructions
+└── README.md                           # This file
 ```
 
 ## 🚀 Quick Start
@@ -78,10 +98,10 @@ To get a token:
 
 #### Retrieve Complete Data Model (Recommended)
 ```bash
-python3 retrieve_complete_data_model.py <organization_id>
+python3 scripts/retrieve_complete_data_model.py <organization_id>
 
 # Example
-python3 retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
+python3 scripts/retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
 ```
 
 This discovers:
@@ -116,7 +136,7 @@ The CSV includes all 13 required columns:
 
 ## 🔍 Key Features by Script
 
-### retrieve_complete_data_model.py (Latest Version)
+### scripts/retrieve_complete_data_model.py (Latest Version)
 - ✅ **All three relationship types**: LOOKUP, parent-child, and workspace
 - ✅ Discovers tables appearing only on workspaces
 - ✅ Complete field type detection (TEXT, NUMBER, LOOKUP, ARRAY<LOOKUP>, etc.)
@@ -124,13 +144,13 @@ The CSV includes all 13 required columns:
 - ✅ No hardcoded tokens - uses env vars or config files
 - ✅ Comprehensive error handling and validation
 
-### retrieve_child_tables.py (Legacy Enhanced)
+### legacy/retrieve_child_tables.py (Legacy Enhanced)
 - ✅ Discovers child tables
 - ✅ Parent-child relationships
 - ❌ No workspace relationships
 - ⚠️ Uses hardcoded tokens
 
-### retrieve_organization_data_model.py (Legacy Basic)
+### legacy/retrieve_organization_data_model.py (Legacy Basic)
 - ❌ Misses child tables and workspace tables
 - ✅ Simpler, faster execution
 - ⚠️ Uses hardcoded tokens
@@ -158,12 +178,12 @@ Order Line Items,959505b1-03c1-489e-8e77-279f8ca33d3f,Sales Orders,53657ec0-f161
 
 ## 🛠️ Advanced Features
 
-### Cycle Identification
+### Cycle Identification (Optional Feature)
 
-The `Cycle Identification/` directory contains tools for detecting circular dependencies:
+The `legacy/cycle_identification/` directory contains tools for detecting circular dependencies:
 
 ```bash
-cd "Cycle Identification"
+cd legacy/cycle_identification
 python3 find_lookup_cycles.py
 ```
 
@@ -171,10 +191,10 @@ This helps identify potential data integrity issues where tables reference each 
 
 ### Custom Visualization Generation
 
-The `Generate Graphs/` directory contains standalone visualization scripts:
+The `visualizations/` directory contains standalone visualization scripts:
 
 ```bash
-cd "Generate Graphs"
+cd visualizations
 python3 generate_table_graph_interactive.py  # Creates interactive HTML
 python3 generate_table_graph_mermaid.py      # Creates Mermaid diagram
 python3 generate_table_graph.py              # Creates DOT format
@@ -190,7 +210,7 @@ python3 generate_table_graph.py              # Creates DOT format
    - Check the token doesn't have extra spaces or quotes
 
 2. **Missing Child Tables**
-   - Use `retrieve_child_tables.py` instead of the original script
+   - Use `scripts/retrieve_complete_data_model.py` for full discovery
    - Child tables are nested and require special queries to discover
 
 3. **PNG Generation Fails**
@@ -236,4 +256,4 @@ For issues or questions:
 
 ---
 
-*Last updated: 2025-01-17*
+*Last updated: 2025-09-19*

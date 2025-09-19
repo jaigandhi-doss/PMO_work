@@ -13,6 +13,9 @@ from datetime import datetime
 from pathlib import Path
 
 # Import new modules
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+
 from config import get_auth_token
 from doss_api import DossAPI
 from data_discovery import DataDiscovery
