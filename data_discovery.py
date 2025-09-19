@@ -3,7 +3,7 @@ Data discovery module for comprehensive table and relationship extraction
 """
 
 import sys
-from typing import Dict, List, Set, Optional
+from typing import Dict, List, Set, Optional, Any
 from doss_api import DossAPI
 from data_model import DataModel, Table, Workspace
 from schema_parser import SchemaParser

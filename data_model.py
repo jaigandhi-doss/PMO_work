@@ -3,7 +3,7 @@ Core data structures for DOSS data model representation
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple, Set
+from typing import Dict, List, Optional, Tuple, Set, Any
 from enum import Enum
 
 

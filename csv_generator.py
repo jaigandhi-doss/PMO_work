@@ -3,7 +3,7 @@ CSV generator module for spec-compliant output
 """
 
 import csv
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from data_model import DataModel, Table, Column
 
 
@@ -169,7 +169,7 @@ class CSVGenerator:
         return row
 
     @staticmethod
-    def _get_workspace_owner(table: Table, data_model: DataModel) -> Optional[tuple[str, str]]:
+    def _get_workspace_owner(table: Table, data_model: DataModel) -> Optional[Tuple[str, str]]:
         """
         Find the table that owns the workspace this table appears on.
 
