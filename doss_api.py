@@ -113,8 +113,8 @@ class DossAPI:
         Returns:
             API response with table details
         """
-        query = """query getTable($id: ID!) {
-  table(id: $id) {
+        query = """query getTable($tableId: ID!) {
+  table(tableId: $tableId) {
     id
     name
     columns {
@@ -133,7 +133,7 @@ class DossAPI:
 
         return self._make_request(
             query=query,
-            variables={"id": table_id},
+            variables={"tableId": table_id},
             operation_name="getTable"
         )
 
@@ -206,8 +206,8 @@ class DossAPI:
         Returns:
             API response with workspace details
         """
-        query = """query getWorkspace($id: ID!) {
-  workspace(id: $id) {
+        query = """query getWorkspace($workspaceId: ID!) {
+  workspace(workspaceId: $workspaceId) {
     id
     name
     tables {
@@ -221,7 +221,7 @@ class DossAPI:
 
         return self._make_request(
             query=query,
-            variables={"id": workspace_id},
+            variables={"workspaceId": workspace_id},
             operation_name="getWorkspace"
         )
 
@@ -235,8 +235,8 @@ class DossAPI:
         Returns:
             API response with table and workspace data
         """
-        query = """query getTableWithWorkspace($id: ID!) {
-  table(id: $id) {
+        query = """query getTableWithWorkspace($tableId: ID!) {
+  table(tableId: $tableId) {
     id
     name
     workspace {
@@ -255,6 +255,6 @@ class DossAPI:
 
         return self._make_request(
             query=query,
-            variables={"id": table_id},
+            variables={"tableId": table_id},
             operation_name="getTableWithWorkspace"
         )
