@@ -45,6 +45,7 @@ pip-delete-this-directory.txt
 # Sensitive data (keeping the auth token private)
 credentials.json
 auth_token.txt
+config.json
 
 # Claude settings (local configuration)
 .claude/settings.local.json

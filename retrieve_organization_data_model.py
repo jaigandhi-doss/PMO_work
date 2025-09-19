@@ -14,9 +14,10 @@ import os
 import subprocess
 from pathlib import Path
 from typing import Dict, List, Tuple, Any, Optional
+from config import get_auth_token, API_URL
 
-# Hardcoded auth token - replace with your actual token
-HARDCODED_AUTH_TOKEN = "eyJhbGciOiJSUzI1NiIsImtpZCI6IjUwMDZlMjc5MTVhMTcwYWIyNmIxZWUzYjgxZDExNjU0MmYxMjRmMjAiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTWF0dGVvIENhcnJhYmJhIiwicGljdHVyZSI6Imh0dHBzOi8vbGgzLmdvb2dsZXVzZXJjb250ZW50LmNvbS9hL0FDZzhvY0lMOHNQWUNORENlQk41LWlndmVDVlJIT0E2eDJXeXpGNFZYQ01jZE1aMHJ2TEJCdz1zOTYtYyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9wcm9kdWN0aW9uLTM5NjAxNyIsImF1ZCI6InByb2R1Y3Rpb24tMzk2MDE3IiwiYXV0aF90aW1lIjoxNzU3MzcxNjY5LCJ1c2VyX2lkIjoiNnA5NHJLQ3J4TFRXTEJFYk5VMENUMVZad3g0MyIsInN1YiI6IjZwOTRyS0NyeExUV0xCRWJOVTBDVDFWWnd4NDMiLCJpYXQiOjE3NTgwNDk0NzMsImV4cCI6MTc1ODA1MzA3MywiZW1haWwiOiJtYXR0ZW9AZG9zcy5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjExNzE0NDk1MjEyNDg1ODY4NDgzOSJdLCJlbWFpbCI6WyJtYXR0ZW9AZG9zcy5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.iUPFFqXEpssl8ZLA3jEj3xkf9PEPS93zHKCEGUD61KOuWCuCZc_t8VEuUCKBG52nR-Vdq_nfc-P_mwa47krZPPjk_Ug_n0L0gHFR3wklbDYNgecE8SvrnatL8S9ouF7tFA-8dZ6vP7XQIfwCKCq4yD3ApXXsPwKuzL4hn5HmkFTVe9pyqUCwrBM80NJ5MGsvkXEMpMi8P03bwLqEXeMBOkqR-zPQ77r271-LZYkTN7o1T7QNV8-9NXAgM04QVht6VXmyt-VolS8JPxXtmMQIXBM0_NUDCdv_WknC6n7iDVzj27dobv548ZIwqumxilqHy5VuvERKmflcmVPwp-DtMw"
+
+
 
 def fetch_organization_info(org_id: str, auth_token: str) -> Dict[str, Any]:
     """
@@ -29,7 +30,7 @@ def fetch_organization_info(org_id: str, auth_token: str) -> Dict[str, Any]:
     Returns:
         API response as dictionary
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -75,7 +76,7 @@ def fetch_organization_tables(org_id: str, auth_token: str) -> Dict[str, Any]:
     Returns:
         API response as dictionary
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -129,7 +130,7 @@ def fetch_table_schema(table_id: str, auth_token: str) -> Dict[str, Any]:
     Returns:
         API response as dictionary
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -488,11 +489,11 @@ def main():
         sys.exit(1)
 
     org_id = sys.argv[1]
-    auth_token = HARDCODED_AUTH_TOKEN
+    auth_token = get_auth_token()
 
     # Validate auth token
-    if not auth_token or auth_token == "your_auth_token_here":
-        print("Error: Please update the HARDCODED_AUTH_TOKEN in this script with your actual token.", file=sys.stderr)
+    if not auth_token:
+        print("Error: No authentication token found. Please provide one using the methods shown above.", file=sys.stderr)
         sys.exit(1)
 
     print(f"Starting data model retrieval for organization: {org_id}")

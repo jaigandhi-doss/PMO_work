@@ -1,0 +1,319 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Cost Components",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": true,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        },
+        {
+          "columnName": "Description",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Type",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "2e5199f6-fc44-4050-a0cc-331c2247224a",
+              "name": "Type"
+            },
+            "table": {
+              "id": "9dad2723-0a52-4627-93bf-6f8d927857d9",
+              "name": "Cost Component Types"
+            },
+            "group": 9
+          }
+        },
+        {
+          "columnName": "Cost",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": true,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Lot",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "bece013a-a253-4251-833c-0ddb5d79e290",
+              "name": "ID"
+            },
+            "table": {
+              "id": "94e4604a-d044-4221-9f5a-9753ca9934aa",
+              "name": "Item Groups"
+            },
+            "group": 6
+          }
+        },
+        {
+          "columnName": "IN",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "16c343e7-11e8-4870-a600-320e4d98fac7",
+              "name": "Inbound Shipment ID"
+            },
+            "table": {
+              "id": "2f0e785a-a882-431e-a0ce-7a562250107b",
+              "name": "Inbound Shipments"
+            },
+            "group": 8
+          }
+        },
+        {
+          "columnName": "OUT",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "fd7e82dc-ba0a-4c34-9a65-0b881eab34e1",
+              "name": "ID"
+            },
+            "table": {
+              "id": "ca8dc010-cfb7-4f09-8263-17d2ed481c82",
+              "name": "Fulfillments / Pick Tickets"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "PO",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "bbc4e7a6-eadd-455f-867d-8c4cc9c5d22f",
+              "name": "PO ID"
+            },
+            "table": {
+              "id": "412af9b4-1975-44e8-8392-80f441d50dc9",
+              "name": "Purchase Orders"
+            },
+            "group": 4
+          }
+        },
+        {
+          "columnName": "WO",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "3631778e-c01f-4584-bc8c-eecf6ddd469a",
+              "name": "Work Order ID"
+            },
+            "table": {
+              "id": "c29abda5-f8b9-4d3b-aa29-4f6fb97d20df",
+              "name": "Work Orders"
+            },
+            "group": 5
+          }
+        },
+        {
+          "columnName": "SO",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "5004d7d5-0ac9-420e-b536-af7f96e7d740",
+              "name": "ID"
+            },
+            "table": {
+              "id": "e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6",
+              "name": "Sales Orders"
+            },
+            "group": 7
+          }
+        },
+        {
+          "columnName": "Bill",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "0b0edc5e-c8ef-477f-96d9-7068c1473777",
+              "name": "Bill Number"
+            },
+            "table": {
+              "id": "42f79a18-46ba-4fd1-b471-c92230207d07",
+              "name": "Vendor Bills"
+            },
+            "group": 2
+          }
+        },
+        {
+          "columnName": "Total Qty",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Cost Quantity",
+          "description": "Let's use this instead --> IMO a bit too cumbersome to reconcile with formulas given all of the different inputs",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Unit Cost",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": true,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Lot (multi-lookup) test",
+          "description": "",
+          "type": "ARRAY",
+          "innerType": "LOOKUP",
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "bece013a-a253-4251-833c-0ddb5d79e290",
+              "name": "ID"
+            },
+            "table": {
+              "id": "94e4604a-d044-4221-9f5a-9753ca9934aa",
+              "name": "Item Groups"
+            },
+            "group": 3
+          }
+        }
+      ]
+    }
+  }
+}

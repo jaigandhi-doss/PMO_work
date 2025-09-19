@@ -1,0 +1,79 @@
+REQUEST HEADERS:
+[
+    {
+      "name": "sec-ch-ua-platform",
+      "value": "\"macOS\""
+    },
+    {
+      "name": "authorization",
+      "value": "Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IjUwMDZlMjc5MTVhMTcwYWIyNmIxZWUzYjgxZDExNjU0MmYxMjRmMjAiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTWF0dGVvIENhcnJhYmJhIiwicGljdHVyZSI6Imh0dHBzOi8vbGgzLmdvb2dsZXVzZXJjb250ZW50LmNvbS9hL0FDZzhvY0lMOHNQWUNORENlQk41LWlndmVDVlJIT0E2eDJXeXpGNFZYQ01jZE1aMHJ2TEJCdz1zOTYtYyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9wcm9kdWN0aW9uLTM5NjAxNyIsImF1ZCI6InByb2R1Y3Rpb24tMzk2MDE3IiwiYXV0aF90aW1lIjoxNzU3MzcxNjY5LCJ1c2VyX2lkIjoiNnA5NHJLQ3J4TFRXTEJFYk5VMENUMVZad3g0MyIsInN1YiI6IjZwOTRyS0NyeExUV0xCRWJOVTBDVDFWWnd4NDMiLCJpYXQiOjE3NTgyMzQwNjAsImV4cCI6MTc1ODIzNzY2MCwiZW1haWwiOiJtYXR0ZW9AZG9zcy5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjExNzE0NDk1MjEyNDg1ODY4NDgzOSJdLCJlbWFpbCI6WyJtYXR0ZW9AZG9zcy5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.ZJBrRZxxx_jR9nLJE3gntgrNrHAv-MPAXYAQSdmJe11gZ6KbWx_K6wSbPDMqNlncJsy2dyH7jMAAIGycNaGfMsdA3nwqICrpatiNyPr3RoRoCMmHXAYvwgpQHI9MQ0mCbQ1CVgPzck6ABybmiPUR1W89OADBpanjgCECoX8KUGa4Un_zfxJJA58sx8Sqq7XLKe10jqqzS6RdpOcWPK2tkqVM-sOfil7FNDnQV8L3AR58a-loifQ6iZL7Wcx2x7W73109xcPMM_VnLU_ALym2mvcs0t4KFcwJpxG7DMdIPvg7DINKITaiv8m1S5fWOHKHMxpnlZZTlctKiUcw5PcTZA"
+    },
+    {
+      "name": "sec-ch-ua",
+      "value": "\"Chromium\";v=\"140\", \"Not=A?Brand\";v=\"24\", \"Google Chrome\";v=\"140\""
+    },
+    {
+      "name": "sec-ch-ua-mobile",
+      "value": "?0"
+    },
+    {
+      "name": "apollo-require-preflight",
+      "value": "true"
+    },
+    {
+      "name": "User-Agent",
+      "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "accept",
+      "value": "*/*"
+    },
+    {
+      "name": "content-type",
+      "value": "application/json"
+    }
+  ]
+
+  RESPONSE HEADERS:
+  [
+    {
+      "name": "access-control-allow-origin",
+      "value": "https://admin.doss.com"
+    },
+    {
+      "name": "cache-control",
+      "value": "no-store"
+    },
+    {
+      "name": "content-length",
+      "value": "4997"
+    },
+    {
+      "name": "content-type",
+      "value": "application/json; charset=utf-8"
+    },
+    {
+      "name": "date",
+      "value": "Thu, 18 Sep 2025 23:02:36 GMT"
+    },
+    {
+      "name": "etag",
+      "value": "W/\"1385-nF/ksrtc0td5aKGYXMJD0QSvl3A\""
+    },
+    {
+      "name": "server",
+      "value": "Google Frontend"
+    },
+    {
+      "name": "vary",
+      "value": "Origin"
+    },
+    {
+      "name": "x-cloud-trace-context",
+      "value": "dcda9fb0b7b4f97b314a398b89c4ea03;o=1"
+    },
+    {
+      "name": "x-powered-by",
+      "value": "Express"
+    }
+  ]

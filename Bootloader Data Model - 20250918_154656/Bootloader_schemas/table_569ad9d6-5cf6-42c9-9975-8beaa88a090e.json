@@ -1,0 +1,24 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Reference Sales Channels",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Channel name",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        }
+      ]
+    }
+  }
+}

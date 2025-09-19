@@ -1,0 +1,402 @@
+"""
+RJSF schema parsing module for extracting table and column information
+"""
+
+from typing import Dict, Any, List, Optional, Tuple
+from data_model import Table, Column, Workspace
+
+
+class SchemaParser:
+    """Parse RJSF schemas and extract structured data"""
+
+    @staticmethod
+    def parse_table_schema(schema: Dict[str, Any], table_id: str = None, table_name: str = None) -> Table:
+        """
+        Parse a complete table schema from downloadTableJson response.
+
+        Args:
+            schema: The schema dictionary from downloadTableJson
+            table_id: Optional table ID if not in schema
+            table_name: Optional table name if not in schema
+
+        Returns:
+            Table object with all columns parsed
+        """
+        # Extract basic table info
+        table_id = table_id or schema.get('id', '')
+        table_name = table_name or schema.get('name', schema.get('title', ''))
+
+        table = Table(id=table_id, name=table_name, raw_schema=schema)
+
+        # Parse columns from the schema
+        if 'properties' in schema:
+            table.columns = SchemaParser._parse_columns_from_properties(schema['properties'])
+        elif 'items' in schema and isinstance(schema['items'], dict) and 'properties' in schema['items']:
+            # Handle array-type schemas
+            table.columns = SchemaParser._parse_columns_from_properties(schema['items']['properties'])
+
+        # Extract parent table info if present
+        if 'parentTable' in schema:
+            parent_info = schema['parentTable']
+            if isinstance(parent_info, dict):
+                table.parent_table_id = parent_info.get('id')
+                table.parent_table_name = parent_info.get('name')
+            elif isinstance(parent_info, str):
+                table.parent_table_id = parent_info
+
+        # Extract child table IDs if present
+        if 'childTables' in schema:
+            child_tables = schema['childTables']
+            if isinstance(child_tables, list):
+                for child in child_tables:
+                    if isinstance(child, dict):
+                        table.child_table_ids.append(child.get('id', ''))
+                        table.child_table_names.append(child.get('name', ''))
+                    elif isinstance(child, str):
+                        table.child_table_ids.append(child)
+
+        return table
+
+    @staticmethod
+    def _parse_columns_from_properties(properties: Dict[str, Any]) -> List[Column]:
+        """
+        Parse columns from schema properties.
+
+        Args:
+            properties: The properties section of a schema
+
+        Returns:
+            List of Column objects
+        """
+        columns = []
+
+        for field_key, field_schema in properties.items():
+            column = SchemaParser._parse_single_column(field_key, field_schema)
+            if column:
+                columns.append(column)
+
+        return columns
+
+    @staticmethod
+    def _parse_single_column(field_id: str, field_schema: Dict[str, Any]) -> Optional[Column]:
+        """
+        Parse a single column from its schema definition.
+
+        Args:
+            field_id: The field/column ID
+            field_schema: The schema definition for this field
+
+        Returns:
+            Column object or None if parsing fails
+        """
+        # Extract basic column info
+        column_name = field_schema.get('title', field_id)
+        column_type = SchemaParser._determine_column_type(field_schema)
+
+        column = Column(
+            id=field_id,
+            name=column_name,
+            type=column_type,
+            raw_schema=field_schema
+        )
+
+        # Handle LOOKUP columns
+        if column_type in ["LOOKUP", "lookup"]:
+            lookup_info = SchemaParser._extract_lookup_info(field_schema)
+            if lookup_info:
+                column.lookup_table_id = lookup_info[0]
+                column.lookup_table_name = lookup_info[1]
+                column.lookup_column_id = lookup_info[2]
+                column.lookup_column_name = lookup_info[3]
+
+        # Handle ARRAY<LOOKUP> columns
+        elif column_type in ["ARRAY<LOOKUP>", "array"] and 'items' in field_schema:
+            items_schema = field_schema['items']
+            if isinstance(items_schema, dict):
+                lookup_info = SchemaParser._extract_lookup_info(items_schema)
+                if lookup_info:
+                    column.lookup_table_id = lookup_info[0]
+                    column.lookup_table_name = lookup_info[1]
+                    column.lookup_column_id = lookup_info[2]
+                    column.lookup_column_name = lookup_info[3]
+                    column.type = "ARRAY<LOOKUP>"
+
+        return column
+
+    @staticmethod
+    def _determine_column_type(field_schema: Dict[str, Any]) -> str:
+        """
+        Determine the column type from its schema.
+
+        Args:
+            field_schema: The field schema
+
+        Returns:
+            String representation of the column type
+        """
+        # Check for explicit type
+        if 'columnType' in field_schema:
+            return field_schema['columnType']
+
+        # Check for RJSF type
+        schema_type = field_schema.get('type', '')
+
+        # Check for lookup indicators
+        if 'lookupTableId' in field_schema or 'relatedTable' in field_schema:
+            return "LOOKUP"
+
+        # Check for array of lookups
+        if schema_type == 'array' and 'items' in field_schema:
+            items = field_schema['items']
+            if isinstance(items, dict):
+                if 'lookupTableId' in items or 'relatedTable' in items:
+                    return "ARRAY<LOOKUP>"
+
+        # Map JSON schema types to our types
+        type_mapping = {
+            'string': 'TEXT',
+            'number': 'NUMBER',
+            'integer': 'NUMBER',
+            'boolean': 'BOOLEAN',
+            'array': 'ARRAY',
+            'object': 'OBJECT'
+        }
+
+        return type_mapping.get(schema_type, schema_type.upper() if schema_type else 'TEXT')
+
+    @staticmethod
+    def _extract_lookup_info(schema: Dict[str, Any]) -> Optional[Tuple[str, str, str, str]]:
+        """
+        Extract lookup information from a schema.
+
+        Args:
+            schema: The field or items schema containing lookup info
+
+        Returns:
+            Tuple of (table_id, table_name, column_id, column_name) or None
+        """
+        table_id = None
+        table_name = None
+        column_id = None
+        column_name = None
+
+        # Try different possible locations for lookup info
+        if 'lookupTableId' in schema:
+            table_id = schema['lookupTableId']
+        elif 'relatedTable' in schema:
+            related = schema['relatedTable']
+            if isinstance(related, dict):
+                table_id = related.get('id')
+                table_name = related.get('name')
+            elif isinstance(related, str):
+                table_id = related
+
+        # Extract column info if available
+        if 'lookupColumnId' in schema:
+            column_id = schema['lookupColumnId']
+        elif 'lookupColumn' in schema:
+            lookup_col = schema['lookupColumn']
+            if isinstance(lookup_col, dict):
+                column_id = lookup_col.get('id')
+                column_name = lookup_col.get('name')
+            elif isinstance(lookup_col, str):
+                column_id = lookup_col
+        elif 'relatedColumn' in schema:
+            related_col = schema['relatedColumn']
+            if isinstance(related_col, dict):
+                column_id = related_col.get('id')
+                column_name = related_col.get('name')
+            elif isinstance(related_col, str):
+                column_id = related_col
+
+        # Also check for references in oneOf/anyOf structures
+        if not table_id:
+            for key in ['oneOf', 'anyOf']:
+                if key in schema and isinstance(schema[key], list):
+                    for option in schema[key]:
+                        if isinstance(option, dict) and 'const' in option:
+                            # This might contain the lookup ID
+                            pass
+
+        if table_id:
+            return (table_id, table_name or '', column_id or '', column_name or '')
+        return None
+
+    @staticmethod
+    def parse_table_detail_response(response: Dict[str, Any]) -> Tuple[Table, List[str]]:
+        """
+        Parse a getTable GraphQL response.
+
+        Args:
+            response: The complete GraphQL response
+
+        Returns:
+            Tuple of (Table object, list of child table IDs)
+        """
+        if not response or 'data' not in response or 'table' not in response['data']:
+            return None, []
+
+        table_data = response['data']['table']
+        if not table_data:
+            return None, []
+
+        table = Table(
+            id=table_data.get('id', ''),
+            name=table_data.get('name', '')
+        )
+
+        # Parse columns
+        columns_data = table_data.get('columns', [])
+        for col_data in columns_data:
+            column = Column(
+                id=col_data.get('id', ''),
+                name=col_data.get('name', ''),
+                type='TEXT'  # Default type, will be overridden by schema
+            )
+            table.columns.append(column)
+
+        # Extract child table IDs
+        child_table_ids = []
+        child_tables_data = table_data.get('childTables', [])
+        for child in child_tables_data:
+            if isinstance(child, dict):
+                child_id = child.get('id')
+                if child_id:
+                    child_table_ids.append(child_id)
+                    table.child_table_ids.append(child_id)
+                    table.child_table_names.append(child.get('name', ''))
+            elif isinstance(child, str):
+                child_table_ids.append(child)
+                table.child_table_ids.append(child)
+
+        return table, child_table_ids
+
+    @staticmethod
+    def parse_tables_list_response(response: Dict[str, Any]) -> List[Table]:
+        """
+        Parse a getTables GraphQL response.
+
+        Args:
+            response: The complete GraphQL response
+
+        Returns:
+            List of Table objects (basic info only)
+        """
+        tables = []
+
+        if not response or 'data' not in response or 'tables' not in response['data']:
+            return tables
+
+        tables_data = response['data']['tables']
+        if not isinstance(tables_data, list):
+            return tables
+
+        for table_data in tables_data:
+            table = Table(
+                id=table_data.get('id', ''),
+                name=table_data.get('name', '')
+            )
+
+            # Parse basic column info
+            columns_data = table_data.get('columns', [])
+            for col_data in columns_data:
+                column = Column(
+                    id=col_data.get('id', ''),
+                    name=col_data.get('name', ''),
+                    type='TEXT'  # Default, will be updated from schema
+                )
+                table.columns.append(column)
+
+            tables.append(table)
+
+        return tables
+
+    @staticmethod
+    def parse_workspace_response(response: Dict[str, Any]) -> Workspace:
+        """
+        Parse a workspace GraphQL response.
+
+        Args:
+            response: The workspace response data
+
+        Returns:
+            Workspace object
+        """
+        if not response or 'data' not in response:
+            return None
+
+        workspace_data = response.get('data', {}).get('workspace') or response.get('data', {}).get('workspaces', [])
+
+        if isinstance(workspace_data, dict):
+            # Single workspace
+            workspace = Workspace(
+                id=workspace_data.get('id', ''),
+                name=workspace_data.get('name', '')
+            )
+
+            tables_data = workspace_data.get('tables', [])
+            for table in tables_data:
+                if isinstance(table, dict):
+                    workspace.table_ids.append(table.get('id', ''))
+                    workspace.table_names.append(table.get('name', ''))
+                elif isinstance(table, str):
+                    workspace.table_ids.append(table)
+
+            return workspace
+
+        elif isinstance(workspace_data, list):
+            # Multiple workspaces - return first one for now
+            # This method should be called per workspace
+            if workspace_data:
+                return SchemaParser.parse_workspace_response({'data': {'workspace': workspace_data[0]}})
+
+        return None
+
+    @staticmethod
+    def merge_table_with_schema(table: Table, schema: Dict[str, Any]) -> Table:
+        """
+        Merge a table object with additional schema information.
+
+        Args:
+            table: Existing Table object
+            schema: Schema data from downloadTableJson
+
+        Returns:
+            Updated Table object with merged information
+        """
+        # Parse the schema
+        schema_table = SchemaParser.parse_table_schema(schema, table.id, table.name)
+
+        # Merge column information
+        column_map = {col.id: col for col in table.columns}
+        for schema_col in schema_table.columns:
+            if schema_col.id in column_map:
+                # Update existing column with schema info
+                existing_col = column_map[schema_col.id]
+                existing_col.type = schema_col.type
+                existing_col.lookup_table_id = schema_col.lookup_table_id
+                existing_col.lookup_table_name = schema_col.lookup_table_name
+                existing_col.lookup_column_id = schema_col.lookup_column_id
+                existing_col.lookup_column_name = schema_col.lookup_column_name
+                existing_col.raw_schema = schema_col.raw_schema
+            else:
+                # Add new column from schema
+                table.columns.append(schema_col)
+
+        # Merge parent/child information
+        if schema_table.parent_table_id:
+            table.parent_table_id = schema_table.parent_table_id
+            table.parent_table_name = schema_table.parent_table_name
+
+        if schema_table.child_table_ids:
+            # Merge child lists, avoiding duplicates
+            existing_children = set(table.child_table_ids)
+            for i, child_id in enumerate(schema_table.child_table_ids):
+                if child_id not in existing_children:
+                    table.child_table_ids.append(child_id)
+                    if i < len(schema_table.child_table_names):
+                        table.child_table_names.append(schema_table.child_table_names[i])
+
+        table.raw_schema = schema
+
+        return table

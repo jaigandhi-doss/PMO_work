@@ -1,0 +1,12 @@
+query getTables($organizationId: ID!) {
+  tables(organizationId: $organizationId) {
+    id
+    name
+    columns {
+      id
+      name
+      __typename
+    }
+    __typename
+  }
+}

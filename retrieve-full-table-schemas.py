@@ -5,14 +5,12 @@ import sys
 import csv
 import os
 from typing import List, Dict, Any, Optional
-
-# Hardcoded access token - replace with your actual token
-HARDCODED_AUTH_TOKEN = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImUzZWU3ZTAyOGUzODg1YTM0NWNlMDcwNTVmODQ2ODYyMjU1YTcwNDYiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTWF0dGVvIENhcnJhYmJhIiwicGljdHVyZSI6Imh0dHBzOi8vbGgzLmdvb2dsZXVzZXJjb250ZW50LmNvbS9hL0FDZzhvY0lMOHNQWUNORENlQk41LWlndmVDVlJIT0E2eDJXeXpGNFZYQ01jZE1aMHJ2TEJCdz1zOTYtYyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9wcm9kdWN0aW9uLTM5NjAxNyIsImF1ZCI6InByb2R1Y3Rpb24tMzk2MDE3IiwiYXV0aF90aW1lIjoxNzU3MzcxNjY5LCJ1c2VyX2lkIjoiNnA5NHJLQ3J4TFRXTEJFYk5VMENUMVZad3g0MyIsInN1YiI6IjZwOTRyS0NyeExUV0xCRWJOVTBDVDFWWnd4NDMiLCJpYXQiOjE3NTc3Mjk0MTUsImV4cCI6MTc1NzczMzAxNSwiZW1haWwiOiJtYXR0ZW9AZG9zcy5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjExNzE0NDk1MjEyNDg1ODY4NDgzOSJdLCJlbWFpbCI6WyJtYXR0ZW9AZG9zcy5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.OW5V1Wjud_pC4RJTz2yUp9FaJOcO1f5UJ8CmC5Tg1gOZzePDZesywRt9SVs2SfQgnhZlgVzseT9nCizlWRbcxJxTYg_N2jfOG3hhYmFVvn_YRB9uddMJ7F45u4naYHHBzndtjQreYg5PzTzsERdIkBMdlWVK1-qu9_6lAmzOvTRD0t5ihHRg-FoLMwWCHMHHAvBEaeHyhZt6m9YUSK7pYGsmuwSmyk531oO5eHRfqILSPRX0VBPdrmWTzatpNDUZdxrCpl3t_G6J0LcpHIlP9LPwdC-rt--Mrl-6ypZJ1sIbCg0ugqBkQ3DO92hUSLAUDKvKGLQ0qG2TuXLzJ3BM8g"
+from config import get_auth_token, API_URL
 
 def fetch_table_schema(table_id: str, auth_token: str) -> Dict[str, Any]:
     """Fetch schema for a single table."""
     
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
     
     headers = {
         "Content-Type": "application/json",
@@ -164,14 +162,11 @@ def main():
     
     args = parser.parse_args()
     
-    # Get auth token from hardcoded value, argument, or environment variable (in order of priority)
-    auth_token = HARDCODED_AUTH_TOKEN or args.token or os.environ.get('DOSS_AUTH_TOKEN')
-    
-    if not auth_token or auth_token == "your_auth_token_here":
-        print("Error: No valid auth token found. Please:", file=sys.stderr)
-        print("  1. Replace 'your_auth_token_here' in the script with your actual token, OR", file=sys.stderr)
-        print("  2. Use --token flag, OR", file=sys.stderr)
-        print("  3. Set DOSS_AUTH_TOKEN environment variable", file=sys.stderr)
+    # Get auth token from argument or config
+    auth_token = args.token or get_auth_token()
+
+    if not auth_token:
+        print("Error: No authentication token found. Please provide one using the methods shown above.", file=sys.stderr)
         sys.exit(1)
     
     # Read table IDs from CSV

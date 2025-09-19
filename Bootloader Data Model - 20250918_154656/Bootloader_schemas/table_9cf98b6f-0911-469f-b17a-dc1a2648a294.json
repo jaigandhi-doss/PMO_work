@@ -1,0 +1,24 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "COGS Systems",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Systems",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        }
+      ]
+    }
+  }
+}

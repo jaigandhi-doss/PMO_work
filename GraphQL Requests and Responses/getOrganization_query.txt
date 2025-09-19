@@ -1,0 +1,75 @@
+query getOrganization($organizationId: ID!) {
+  organization(organizationId: $organizationId) {
+    id
+    name
+    currency
+    locale
+    timeZone
+    startOfWeekDay
+    startOfFiscalYearMonth
+    status
+    hasApiKey
+    integrations {
+      id
+      type
+      createdAt
+      metadata
+      __typename
+    }
+    users {
+      id
+      firstName
+      lastName
+      email
+      phoneNumber
+      status
+      roles {
+        id
+        name
+        __typename
+      }
+      __typename
+    }
+    projects {
+      id
+      name
+      order
+      __typename
+    }
+    forms {
+      id
+      name
+      __typename
+    }
+    formsV2 {
+      id
+      name
+      blocks {
+        id
+        type
+        metadata
+        __typename
+      }
+      __typename
+    }
+    logo {
+      id
+      name
+      storageUrl
+      __typename
+    }
+    workflows {
+      id
+      name
+      description
+      status
+      __typename
+    }
+    roles {
+      id
+      name
+      __typename
+    }
+    __typename
+  }
+}

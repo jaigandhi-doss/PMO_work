@@ -1,0 +1,63 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "IH 3 Ex: Release",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": true,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        },
+        {
+          "columnName": "Name",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Product Line",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "9442747f-0876-4414-b59b-ed6c8fc44bb8",
+              "name": "Product Line Name"
+            },
+            "table": {
+              "id": "967b34f4-8cb1-430c-8e26-d0fd5abd8b00",
+              "name": "IH 2 Ex: Product Line"
+            },
+            "group": 1
+          }
+        }
+      ]
+    }
+  }
+}

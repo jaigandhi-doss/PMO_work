@@ -21,9 +21,8 @@ import re
 import csv
 from typing import Dict, List, Set, Any, Optional, Tuple
 from pathlib import Path
+from config import get_auth_token, API_URL
 
-# Hardcoded auth token - replace with your actual token
-HARDCODED_AUTH_TOKEN = "eyJhbGciOiJSUzI1NiIsImtpZCI6IjUwMDZlMjc5MTVhMTcwYWIyNmIxZWUzYjgxZDExNjU0MmYxMjRmMjAiLCJ0eXAiOiJKV1QifQ.eyJuYW1lIjoiTWF0dGVvIENhcnJhYmJhIiwicGljdHVyZSI6Imh0dHBzOi8vbGgzLmdvb2dsZXVzZXJjb250ZW50LmNvbS9hL0FDZzhvY0lMOHNQWUNORENlQk41LWlndmVDVlJIT0E2eDJXeXpGNFZYQ01jZE1aMHJ2TEJCdz1zOTYtYyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9wcm9kdWN0aW9uLTM5NjAxNyIsImF1ZCI6InByb2R1Y3Rpb24tMzk2MDE3IiwiYXV0aF90aW1lIjoxNzU3MzcxNjY5LCJ1c2VyX2lkIjoiNnA5NHJLQ3J4TFRXTEJFYk5VMENUMVZad3g0MyIsInN1YiI6IjZwOTRyS0NyeExUV0xCRWJOVTBDVDFWWnd4NDMiLCJpYXQiOjE3NTgxMjAyNjIsImV4cCI6MTc1ODEyMzg2MiwiZW1haWwiOiJtYXR0ZW9AZG9zcy5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJnb29nbGUuY29tIjpbIjExNzE0NDk1MjEyNDg1ODY4NDgzOSJdLCJlbWFpbCI6WyJtYXR0ZW9AZG9zcy5jb20iXX0sInNpZ25faW5fcHJvdmlkZXIiOiJnb29nbGUuY29tIn19.kYxFYlmej6EhFFMxTiLXYn_4CUEPNKBkvunU8qw_acCpQzh3dZm9sLhH1FpM5PLqvI5_3IOCh89kLmxTg3TRnrXytRo-4tV_nTfCq7C93_QqHS-HFtIW8Nlcy6SUbbWyaTrhq1aDpzIbD7kN_zVtPE1fh1CX-1AtMgsF5bKg2aMUoYFLkAbaOnl1cdKD-iqXifmGMZvEo4r3LFA9hyqS8u4nPjAamLJtF2zeKVvVA5QmcDv-4DBGlgaAzquATyqd9MHf0NSTIVH3LjJEYsSrN6UOl_KaoBVndVu_kbIS1ZybOA8txI7Zm2APRB8f9JAiZu1QetwNZMCG1HIM-Fb_eA"
 
 def fetch_organization_info(org_id: str, auth_token: str) -> Dict[str, Any]:
     """
@@ -36,7 +35,7 @@ def fetch_organization_info(org_id: str, auth_token: str) -> Dict[str, Any]:
     Returns:
         API response as dictionary
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -75,7 +74,7 @@ def fetch_organization_tables(org_id: str, auth_token: str) -> Dict[str, Any]:
     """
     Fetch the list of top-level tables for an organization.
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -122,7 +121,7 @@ def fetch_table_with_children(table_id: str, auth_token: str) -> Dict[str, Any]:
     Fetch detailed table information including child tables.
     Uses the getTable query which includes childTables field.
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -213,7 +212,7 @@ def fetch_table_schema(table_id: str, auth_token: str) -> Dict[str, Any]:
     """
     Fetch full schema for a single table using downloadTableJson.
     """
-    url = "https://api-admin.doss.com/graphql"
+    url = API_URL
 
     headers = {
         "Content-Type": "application/json",
@@ -842,11 +841,11 @@ def main():
         sys.exit(1)
 
     org_id = sys.argv[1]
-    auth_token = HARDCODED_AUTH_TOKEN
+    auth_token = get_auth_token()
 
     # Validate auth token
-    if not auth_token or auth_token == "your_auth_token_here":
-        print("Error: Please update the HARDCODED_AUTH_TOKEN in this script.", file=sys.stderr)
+    if not auth_token:
+        print("Error: No authentication token found. Please provide one using the methods shown above.", file=sys.stderr)
         sys.exit(1)
 
     print(f"Starting child table discovery for organization: {org_id}")

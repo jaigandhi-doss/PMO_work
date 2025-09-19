@@ -1,0 +1,152 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "HIDDEN - Vendor Bill Helper",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "ID",
+          "description": "",
+          "type": "ID",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": true,
+          "showCurrency": false,
+          "indexAutogenerate": true,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NUMBER"
+        },
+        {
+          "columnName": "SKU",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Qty",
+          "description": "",
+          "type": "NUMBER",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        },
+        {
+          "columnName": "Invoice",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "0b0edc5e-c8ef-477f-96d9-7068c1473777",
+              "name": "Bill Number"
+            },
+            "table": {
+              "id": "42f79a18-46ba-4fd1-b471-c92230207d07",
+              "name": "Vendor Bills"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Invoice Date",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "74288a5a-e1dc-4c53-ae10-3e4edb91d62f",
+              "name": "Bill Date"
+            },
+            "table": {
+              "id": "42f79a18-46ba-4fd1-b471-c92230207d07",
+              "name": "Vendor Bills"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "Status",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "55daeb1e-8439-44c6-9c7d-c4775988fb4b",
+              "name": "Status"
+            },
+            "table": {
+              "id": "42f79a18-46ba-4fd1-b471-c92230207d07",
+              "name": "Vendor Bills"
+            },
+            "group": 1
+          }
+        },
+        {
+          "columnName": "PO",
+          "description": "",
+          "type": "LOOKUP",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE",
+          "lookupColumn": {
+            "column": {
+              "id": "bbc4e7a6-eadd-455f-867d-8c4cc9c5d22f",
+              "name": "PO ID"
+            },
+            "table": {
+              "id": "412af9b4-1975-44e8-8392-80f441d50dc9",
+              "name": "Purchase Orders"
+            },
+            "group": 2
+          }
+        }
+      ]
+    }
+  }
+}

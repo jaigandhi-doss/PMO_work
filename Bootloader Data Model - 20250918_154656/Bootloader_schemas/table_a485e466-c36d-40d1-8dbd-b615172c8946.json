@@ -1,0 +1,24 @@
+{
+  "data": {
+    "downloadTableJson": {
+      "tableName": "Pricing Tiers",
+      "description": null,
+      "columns": [
+        {
+          "columnName": "Price Tier Name",
+          "description": "",
+          "type": "STRING",
+          "innerType": null,
+          "isNullable": true,
+          "isReadOnly": false,
+          "showCurrency": false,
+          "indexAutogenerate": false,
+          "enumOptions": [],
+          "indexPrefix": "",
+          "indexSuffix": "",
+          "indexType": "NONE"
+        }
+      ]
+    }
+  }
+}
