@@ -120,9 +120,42 @@ class DossAPI:
     columns {
       id
       name
+      type
+      innerType
+      isNullable
+      lookupColumn {
+        id
+        name
+        type
+        table {
+          id
+          name
+          __typename
+        }
+        __typename
+      }
+      lookupColumnGroup {
+        id
+        lookupTable {
+          id
+          name
+          __typename
+        }
+        columns {
+          id
+          name
+          __typename
+        }
+        __typename
+      }
       __typename
     }
     childTables {
+      id
+      name
+      __typename
+    }
+    parentTable {
       id
       name
       __typename

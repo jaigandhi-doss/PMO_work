@@ -245,26 +245,75 @@ class SchemaParser:
             name=table_data.get('name', '')
         )
 
-        # Parse columns
+        # Parse parent table info
+        parent_data = table_data.get('parentTable')
+        if parent_data and isinstance(parent_data, dict):
+            table.parent_table_id = parent_data.get('id')
+            table.parent_table_name = parent_data.get('name')
+
+        # Parse columns with full details
         columns_data = table_data.get('columns', [])
         for col_data in columns_data:
+            # Get the actual column type from the response
+            column_type = col_data.get('type', 'TEXT')
+
             column = Column(
                 id=col_data.get('id', ''),
                 name=col_data.get('name', ''),
-                type='TEXT'  # Default type, will be overridden by schema
+                type=column_type
             )
+
+            # Handle LOOKUP columns
+            lookup_col = col_data.get('lookupColumn')
+            lookup_group = col_data.get('lookupColumnGroup')
+
+            if lookup_col and isinstance(lookup_col, dict):
+                # Direct lookup column
+                column.lookup_column_id = lookup_col.get('id')
+                column.lookup_column_name = lookup_col.get('name')
+
+                lookup_table = lookup_col.get('table')
+                if lookup_table and isinstance(lookup_table, dict):
+                    column.lookup_table_id = lookup_table.get('id')
+                    column.lookup_table_name = lookup_table.get('name')
+                    # Mark as LOOKUP type if not already
+                    if column_type == 'ARRAY':
+                        column.type = 'ARRAY<LOOKUP>'
+                    elif column_type not in ['LOOKUP', 'ARRAY<LOOKUP>']:
+                        column.type = 'LOOKUP'
+
+            elif lookup_group and isinstance(lookup_group, dict):
+                # Lookup column group
+                lookup_table = lookup_group.get('lookupTable')
+                if lookup_table and isinstance(lookup_table, dict):
+                    column.lookup_table_id = lookup_table.get('id')
+                    column.lookup_table_name = lookup_table.get('name')
+
+                    # Use first column from group if available
+                    group_columns = lookup_group.get('columns', [])
+                    if group_columns and isinstance(group_columns[0], dict):
+                        column.lookup_column_id = group_columns[0].get('id')
+                        column.lookup_column_name = group_columns[0].get('name')
+
+                    # Mark as LOOKUP type if not already
+                    if column_type == 'ARRAY':
+                        column.type = 'ARRAY<LOOKUP>'
+                    elif column_type not in ['LOOKUP', 'ARRAY<LOOKUP>']:
+                        column.type = 'LOOKUP'
+
             table.columns.append(column)
 
-        # Extract child table IDs
+        # Extract child table IDs and names
         child_table_ids = []
         child_tables_data = table_data.get('childTables', [])
         for child in child_tables_data:
             if isinstance(child, dict):
                 child_id = child.get('id')
+                child_name = child.get('name', '')
                 if child_id:
                     child_table_ids.append(child_id)
                     table.child_table_ids.append(child_id)
-                    table.child_table_names.append(child.get('name', ''))
+                    table.child_table_names.append(child_name)
             elif isinstance(child, str):
                 child_table_ids.append(child)
                 table.child_table_ids.append(child)
@@ -372,12 +421,20 @@ class SchemaParser:
         for schema_col in schema_table.columns:
             if schema_col.id in column_map:
                 # Update existing column with schema info
+                # Only update if we don't already have better info
                 existing_col = column_map[schema_col.id]
-                existing_col.type = schema_col.type
-                existing_col.lookup_table_id = schema_col.lookup_table_id
-                existing_col.lookup_table_name = schema_col.lookup_table_name
-                existing_col.lookup_column_id = schema_col.lookup_column_id
-                existing_col.lookup_column_name = schema_col.lookup_column_name
+
+                # Only update type if existing is generic TEXT
+                if existing_col.type == 'TEXT' and schema_col.type != 'TEXT':
+                    existing_col.type = schema_col.type
+
+                # Only update lookup info if not already set
+                if not existing_col.lookup_table_id and schema_col.lookup_table_id:
+                    existing_col.lookup_table_id = schema_col.lookup_table_id
+                    existing_col.lookup_table_name = schema_col.lookup_table_name
+                    existing_col.lookup_column_id = schema_col.lookup_column_id
+                    existing_col.lookup_column_name = schema_col.lookup_column_name
+
                 existing_col.raw_schema = schema_col.raw_schema
             else:
                 # Add new column from schema

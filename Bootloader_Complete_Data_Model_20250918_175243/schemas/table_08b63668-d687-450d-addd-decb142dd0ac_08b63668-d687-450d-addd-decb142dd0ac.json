@@ -1,0 +1,335 @@
+{
+  "tableName": "Outbound Shipment Line Items",
+  "description": "",
+  "columns": [
+    {
+      "columnName": "Line Number",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SKU",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c135e4c5-06d2-4b01-b72e-0991b4fd5dcc",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Description",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cdee2c50-354f-47ea-9a70-a2a5a9d71393",
+          "name": "Description"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Shipped Quantity",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipped Quantity UoM",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoiced Quantity - make formula",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoiced Quantity UoM",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ordered Quantity",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ordered Quantity UoM",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Unit Price",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Line Item Tax",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Line Item Subtotal",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Line Item Total",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c5fb4237-46f4-4a78-b044-74eae40ecb6d",
+          "name": "Ship To Location"
+        },
+        "table": {
+          "id": "742f03d0-e7d5-462d-961b-4bd2a4aea054",
+          "name": "Outbound Shipments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "de5f32f6-bec2-4a76-bc1c-b0e6f5904e62",
+          "name": "Ship From Location"
+        },
+        "table": {
+          "id": "742f03d0-e7d5-462d-961b-4bd2a4aea054",
+          "name": "Outbound Shipments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Outbound Shipment ID",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "adeb6c48-6408-4dcc-9511-c7624fc192a2",
+          "name": "Outbound Shipment ID"
+        },
+        "table": {
+          "id": "742f03d0-e7d5-462d-961b-4bd2a4aea054",
+          "name": "Outbound Shipments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Fulfillment / Pick Ticket ID",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "5071af08-8e7a-497c-b659-8583517c86ef",
+          "name": "Fulfillment / Pick Ticket ID"
+        },
+        "table": {
+          "id": "742f03d0-e7d5-462d-961b-4bd2a4aea054",
+          "name": "Outbound Shipments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Sales Order ID",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "2dea087c-7ea6-4ee8-b062-a51e2c4b4434",
+          "name": "Sales Order ID"
+        },
+        "table": {
+          "id": "742f03d0-e7d5-462d-961b-4bd2a4aea054",
+          "name": "Outbound Shipments"
+        },
+        "group": 2
+      }
+    }
+  ]
+}

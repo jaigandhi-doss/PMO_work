@@ -68,29 +68,44 @@ class DataDiscovery:
                 continue
             checked_tables.add(table_id)
 
-            # Fetch table detail to find children
+            # Fetch table detail to find children and get column details
             detail_response = self.api.fetch_table_detail(table_id)
-            _, child_ids = self.parser.parse_table_detail_response(detail_response)
+            detailed_table, child_ids = self.parser.parse_table_detail_response(detail_response)
 
-            for child_id in child_ids:
+            # Update or add the table with full details
+            if detailed_table:
+                existing_table = data_model.get_table(table_id)
+                if existing_table:
+                    # Merge the detailed information
+                    existing_table.columns = detailed_table.columns
+                    existing_table.child_table_ids = detailed_table.child_table_ids
+                    existing_table.child_table_names = detailed_table.child_table_names
+                    if detailed_table.parent_table_id:
+                        existing_table.parent_table_id = detailed_table.parent_table_id
+                        existing_table.parent_table_name = detailed_table.parent_table_name
+                else:
+                    # Add new table with details
+                    data_model.add_table(detailed_table)
+
+            for i, child_id in enumerate(child_ids):
                 if child_id not in all_table_ids:
-                    print(f"  Found child table: {child_id}")
+                    child_name = detailed_table.child_table_names[i] if i < len(detailed_table.child_table_names) else child_id
+                    print(f"  Found child table: {child_name} ({child_id})")
                     all_table_ids.add(child_id)
                     tables_to_check.append(child_id)
 
-                    # Create child table entry
-                    child_table = Table(id=child_id, name=child_id)  # Name will be updated from schema
-                    child_table.parent_table_id = table_id
-
-                    # Get parent table name
-                    parent_table = data_model.get_table(table_id)
-                    if parent_table:
-                        child_table.parent_table_name = parent_table.name
-                        # Update parent's child list
-                        if child_id not in parent_table.child_table_ids:
-                            parent_table.child_table_ids.append(child_id)
-
-                    data_model.add_table(child_table)
+                    # Create or update child table entry
+                    child_table = data_model.get_table(child_id)
+                    if not child_table:
+                        child_table = Table(id=child_id, name=child_name)
+                        child_table.parent_table_id = table_id
+                        child_table.parent_table_name = detailed_table.name if detailed_table else table_id
+                        data_model.add_table(child_table)
+                    else:
+                        # Update parent info if not set
+                        if not child_table.parent_table_id:
+                            child_table.parent_table_id = table_id
+                            child_table.parent_table_name = detailed_table.name if detailed_table else table_id
 
         print(f"Total tables discovered: {len(all_table_ids)}")
 

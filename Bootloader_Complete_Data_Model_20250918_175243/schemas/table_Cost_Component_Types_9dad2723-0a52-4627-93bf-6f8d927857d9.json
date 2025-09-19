@@ -1,0 +1,34 @@
+{
+  "tableName": "Cost Component Types",
+  "description": "Type",
+  "columns": [
+    {
+      "columnName": "Type",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Type ID",
+      "description": "",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "CCT-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "tableName": "Fulfillment Line Items by Item Group",
+  "description": "",
+  "columns": [
+    {
+      "columnName": "LOT",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bece013a-a253-4251-833c-0ddb5d79e290",
+          "name": "ID"
+        },
+        "table": {
+          "id": "94e4604a-d044-4221-9f5a-9753ca9934aa",
+          "name": "Item Groups"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Consumed Quantity by Lot",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Quantity UoM",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Item Group Unit Price",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "2e60cfae-ca39-463e-92c9-31be3838dd2f",
+          "name": "Item Price (INV)"
+        },
+        "table": {
+          "id": "94e4604a-d044-4221-9f5a-9753ca9934aa",
+          "name": "Item Groups"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Fulfillment Consumption ID",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d193f7e8-e180-4cc9-81af-fac8fc341399",
+          "name": "ID"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "SKU",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4f6ad2e4-70f1-4a00-96f2-a7307f1224d1",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Description",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "41e63bd5-8dec-461e-ad8e-b0e96d9cde34",
+          "name": "Description"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f92e6a97-7085-492f-a490-1fec10c9883e",
+          "name": "Location"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "FO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ada34326-db2d-438e-b62b-f1d5b8bc492f",
+          "name": "FO"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "SO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d7acf343-e0aa-408a-9885-2d5b047b4733",
+          "name": "SO"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "TO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f3b4829d-084f-486e-8826-33f0070ac40b",
+          "name": "TO"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "WO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f821ee67-99cd-43ff-a763-1261ed9ae172",
+          "name": "WO"
+        },
+        "table": {
+          "id": "8fbc5617-827f-4264-97d3-ae016d526877",
+          "name": "Lots Consumed"
+        },
+        "group": 1
+      }
+    }
+  ]
+}
