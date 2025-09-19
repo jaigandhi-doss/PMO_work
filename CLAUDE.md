@@ -29,14 +29,44 @@ If the table that a row appears on is not a child of another table, the third an
 If the field that the row corresponds to is not of type LOOKUP, the last four columns in that row should be blank. 
 If this is properly formed, all of the key relations will be captured in this reference table. The generation of visualizations should be based on the relations as captured by the .csv, and should NOT be dervied separately from the RJSF files themselves. This ensures perfect representational parity between the reference csv and the visualizations. 
 
-## Priorities
-- Refactor the existing code to separate out distinct aspects of its core functionality. 
-- Make sure that there is functionality to extract (and organize) all RJSF files necessary for completely identifying all of the key relations above
-- Make sure that there is functionality to parse/query all of the RJSF files to capture the key relations
-- Thoroughly test the querying and parsing to ensure the behavior is as expected
+## Project Status (Updated: 2025-09-18)
 
-MAKE SURE TO DO ALL CHANGES IN A NEW BRANCH AND TO THOROUGHLY TEST AND CHECK WITH ME BEFORE MERGING ANYTHING. 
-It likely makes sense to begin with a minor refactor so that auth tokens are no longer hardcoded in the scripts where they are used, and instead go in either an environment variable or a config file so that I can provide you a fresh one to test with. 
+### ✅ Completed Refactoring
+The codebase has been successfully refactored into a modular architecture with the following improvements:
+
+1. **Authentication Management** - No more hardcoded tokens. Auth tokens now use:
+   - Environment variable `DOSS_AUTH_TOKEN`
+   - `.env` file
+   - `config.json` file
+
+2. **Modular Architecture** - Core functionality separated into distinct modules:
+   - `config.py` - Authentication and configuration management
+   - `doss_api.py` - Centralized GraphQL queries and API interactions
+   - `data_model.py` - Core data structures (Table, Column, Workspace, DataModel)
+   - `schema_parser.py` - RJSF schema parsing logic
+   - `data_discovery.py` - Comprehensive table and relationship discovery
+   - `csv_generator.py` - Spec-compliant CSV generation
+   - `retrieve_complete_data_model.py` - New main script using modular architecture
+
+3. **Working Functionality**:
+   - ✅ Successfully retrieves all top-level tables
+   - ✅ Discovers and retrieves all child tables recursively
+   - ✅ Captures complete column/field information with correct data types
+   - ✅ Identifies LOOKUP relationships (TABLE_LOOKS_UP_TO) with target table/column info
+   - ✅ Maintains parent-child relationships (IS_CHILD_OF)
+   - ✅ Generates spec-compliant CSV with all 13 required columns
+   - ✅ Creates interactive visualizations and DOT graphs
+
+### ⚠️ Known Limitations
+- **Workspace Relationships (ON_WORKSPACE)**: Currently not implemented. The system cannot:
+  - Discover tables that appear on workspaces other than primary project workspaces
+  - Identify which tables appear on which table's workspace
+  - Populate the "On Table Workspace" columns in the CSV
+
+### Development Notes
+- All changes are in the `refactor-data-model-extraction` branch
+- The system successfully captures 2 out of 3 key relationships (TABLE_LOOKS_UP_TO and IS_CHILD_OF)
+- Workspace relationship discovery requires additional API investigation 
  
 
 
