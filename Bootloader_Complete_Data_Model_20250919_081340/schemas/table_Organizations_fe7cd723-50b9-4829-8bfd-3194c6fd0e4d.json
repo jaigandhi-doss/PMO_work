@@ -1,0 +1,432 @@
+{
+  "tableName": "Organizations",
+  "description": null,
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Org Code",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Type",
+      "description": "",
+      "type": "ARRAY",
+      "innerType": "ENUM",
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Customer",
+        "Vendor",
+        "Co-Manufacturer",
+        "3PL",
+        "Service Provider",
+        "Contractor",
+        "Other",
+        "HQ"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Status",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Active",
+        "Inactive",
+        "Pending Approval"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Notes",
+      "description": "Internal-facing",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Email Domain Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Website",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "LinkedIn",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Payment Terms",
+      "description": "Lookup to payment terms table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b4b4f945-5dea-4f17-8173-2d9a38d31cb3",
+          "name": "Term"
+        },
+        "table": {
+          "id": "65399f38-68ba-4bd1-8040-d3abd5a4c1ac",
+          "name": "Terms and Discounts"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Payment Terms (Days)",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7546befa-8f3f-48ad-8190-8e36644504f8",
+          "name": "Days for Calculation"
+        },
+        "table": {
+          "id": "65399f38-68ba-4bd1-8040-d3abd5a4c1ac",
+          "name": "Terms and Discounts"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Legal Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Default Payment Method",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "ACH",
+        "Wire Transfer",
+        "Credit Card",
+        "Other"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Default Freight/Incoterms",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "645fb6b7-dd9c-4706-8a77-19117a80f04b",
+          "name": "Incoterm"
+        },
+        "table": {
+          "id": "51f6c59f-cb7b-4ee1-9775-c44ac15910b0",
+          "name": "Incoterms"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Taxable/Non-Taxable",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Taxable",
+        "Exempt"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Tax ID",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Price Tier",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "baa64ed2-fbf2-4405-88c4-de32cd5b40f0",
+          "name": "Price Tier Name"
+        },
+        "table": {
+          "id": "a485e466-c36d-40d1-8dbd-b615172c8946",
+          "name": "Pricing Tiers"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Currency",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "21ca6e94-808b-46a2-99f3-e758430623f9",
+          "name": "Currency Code"
+        },
+        "table": {
+          "id": "2116ebf2-544a-4284-ae9e-54f80b889c28",
+          "name": "Countries and Currencies"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Billing: ATTN",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Address 1",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Address 2",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing City",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing State/Province",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Post Code",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Country",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

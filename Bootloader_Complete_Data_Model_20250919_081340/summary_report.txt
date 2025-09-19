@@ -1,0 +1,175 @@
+============================================================
+DATA MODEL SUMMARY FOR Bootloader
+============================================================
+
+TABLES:
+  Total Tables: 79
+  Top-Level Tables: 57
+  Child Tables: 22
+
+RELATIONSHIPS:
+  Lookup Relationships: 250
+  Parent-Child Relationships: 22
+  Workspace Relationships: 36
+
+FIELDS:
+  Total Fields: 817
+  Lookup Fields: 250
+
+TOP-LEVEL TABLES:
+  - Addresses (e2769064-7409-49f9-bd7c-e2a2f551a60c)
+      Fields: 14, Lookups: 3, Children: 0
+  - Adjustments Log (0220a337-19df-48a4-8b0e-c9ef0b7bad3a)
+      Fields: 7, Lookups: 3, Children: 0
+  - BOMs - archive (eb8de9cc-3dcf-47a1-a81f-f3f4a66d96b5)
+      Fields: 11, Lookups: 2, Children: 1
+  - COGS Systems (9cf98b6f-0911-469f-b17a-dc1a2648a294)
+      Fields: 1, Lookups: 0, Children: 0
+  - Catalog Settings (36751813-a88f-4daa-8ffd-7b0b1167514b)
+      Fields: 0, Lookups: 0, Children: 0
+  - Contacts (c8bcc72e-75f0-4ab5-9e23-5e039aa597af)
+      Fields: 13, Lookups: 2, Children: 1
+  - Cost Book (01f781e9-07f1-4295-a4d5-79633ed69350)
+      Fields: 10, Lookups: 3, Children: 0
+  - Cost Component Types (9dad2723-0a52-4627-93bf-6f8d927857d9)
+      Fields: 2, Lookups: 0, Children: 0
+  - Cost Components (1fc3dfd0-7b3b-44b3-9c4f-2d405b6b0569)
+      Fields: 15, Lookups: 9, Children: 1
+  - Countries and Currencies (2116ebf2-544a-4284-ae9e-54f80b889c28)
+      Fields: 17, Lookups: 0, Children: 0
+  - Customer Invoices (748f98e4-e886-49b1-9b40-4a96e18cd19d)
+      Fields: 22, Lookups: 8, Children: 2
+  - Customer Payment Applications (bc21b445-fb18-4a2d-a1e8-93cc985750b0)
+      Fields: 10, Lookups: 3, Children: 0
+  - Customer Payments (129bef98-eaf3-4990-8f61-2aa06a850311)
+      Fields: 15, Lookups: 2, Children: 0
+  - DDM Objects (865aafa0-199e-4ceb-bde0-e4c1eaf5246c)
+      Fields: 6, Lookups: 0, Children: 0
+  - DELETE (bd119286-9ba4-44d2-adea-89754a8fa0e2)
+      Fields: 0, Lookups: 0, Children: 0
+  - Email Send From Settings (bde07581-4c45-46ab-a1f7-f10f29ec900d)
+      Fields: 9, Lookups: 0, Children: 0
+  - Email Settings (f1d588dd-2e9b-464b-b827-f102853d4ef3)
+      Fields: 0, Lookups: 0, Children: 0
+  - Entities (f529b449-0048-43b7-93aa-a4b295b5674e)
+      Fields: 33, Lookups: 10, Children: 0
+  - File Inputs (485991de-ef44-4e92-9822-b19338ab18d1)
+      Fields: 0, Lookups: 0, Children: 0
+  - Fulfillments / Pick Tickets (ca8dc010-cfb7-4f09-8263-17d2ed481c82)
+      Fields: 10, Lookups: 6, Children: 0
+  - HIDDEN - Vendor Bill Helper (e0657df3-75e5-48b0-81f9-dc0274a4b05a)
+      Fields: 7, Lookups: 4, Children: 0
+  - IH 1 Ex: Color (d849f85f-7c9b-4c6a-8979-41e9d98f5691)
+      Fields: 2, Lookups: 0, Children: 0
+  - IH 2 Ex: Product Line (967b34f4-8cb1-430c-8e26-d0fd5abd8b00)
+      Fields: 2, Lookups: 0, Children: 0
+  - IH 3 Ex: Release (04499110-b34f-4a42-b511-72dbaf92f027)
+      Fields: 3, Lookups: 1, Children: 0
+  - Inbound Shipments (2f0e785a-a882-431e-a0ce-7a562250107b)
+      Fields: 16, Lookups: 5, Children: 1
+  - Incoterms (51f6c59f-cb7b-4ee1-9775-c44ac15910b0)
+      Fields: 5, Lookups: 0, Children: 0
+  - Inventory (6b85d28c-c5d2-4105-8009-cfc4dfdde270)
+      Fields: 10, Lookups: 5, Children: 0
+  - Inventory Log (756dbb1f-dbc7-4ab7-83d7-66ec94fc538b)
+      Fields: 17, Lookups: 13, Children: 0
+  - Invoice Routing Info (7a385ca1-35bd-43e5-9bf2-f7ee18161e08)
+      Fields: 5, Lookups: 0, Children: 0
+  - Item Group Log (d0cde68a-5996-4947-a7dd-b8efeadabeea)
+      Fields: 18, Lookups: 14, Children: 0
+  - Item Groups (94e4604a-d044-4221-9f5a-9753ca9934aa)
+      Fields: 24, Lookups: 13, Children: 0
+  - Lots Consumed (8fbc5617-827f-4264-97d3-ae016d526877)
+      Fields: 16, Lookups: 9, Children: 1
+  - Organization Company Info (813116be-89a9-4a81-beb5-1c6630c07e32)
+      Fields: 2, Lookups: 0, Children: 0
+  - Organizations (fe7cd723-50b9-4829-8bfd-3194c6fd0e4d)
+      Fields: 25, Lookups: 5, Children: 0
+  - Outbound Shipments (742f03d0-e7d5-462d-961b-4bd2a4aea054)
+      Fields: 27, Lookups: 8, Children: 2
+  - Payment Methods [CONSIDER ARCHIVING] (4693133c-49d2-4c5d-b17d-57898414499b)
+      Fields: 6, Lookups: 0, Children: 0
+  - Price Book (4e2dee85-789b-4e9b-9c31-7f924e868a2e)
+      Fields: 8, Lookups: 4, Children: 0
+  - Pricing Tiers (a485e466-c36d-40d1-8dbd-b615172c8946)
+      Fields: 1, Lookups: 0, Children: 0
+  - Product Catalog (94c7c176-6ba6-47e2-b331-18c12ed43603)
+      Fields: 3, Lookups: 0, Children: 0
+  - Purchase Orders (412af9b4-1975-44e8-8392-80f441d50dc9)
+      Fields: 21, Lookups: 4, Children: 2
+  - Receiving Tickets (a3164f75-a4be-4405-8425-97e7aa508623)
+      Fields: 16, Lookups: 12, Children: 1
+  - Reference Sales Channels (569ad9d6-5cf6-42c9-9975-8beaa88a090e)
+      Fields: 1, Lookups: 0, Children: 0
+  - Return Orders (f4339bce-1325-4008-b966-bdefece51bde)
+      Fields: 4, Lookups: 2, Children: 1
+  - Returns (0ddf2617-791c-4f7e-8d69-fc7147f666d6)
+      Fields: 1, Lookups: 0, Children: 0
+  - SKU Alias (a6cb42fc-dbba-4c34-9973-6cdee87c2d7c)
+      Fields: 8, Lookups: 5, Children: 0
+  - SKU Reference (63ebf98e-dab7-4f38-ad95-c4d7c1d9fb3d)
+      Fields: 1, Lookups: 0, Children: 0
+  - SKU Types (c3908cfc-a646-4abf-a614-ca67c5a59ba2)
+      Fields: 1, Lookups: 0, Children: 0
+  - SKUs (bd13d9d6-7bc0-45ae-8a2d-6b960f45d390)
+      Fields: 20, Lookups: 5, Children: 1
+  - Sales Orders (e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6)
+      Fields: 46, Lookups: 5, Children: 1
+  - Terms and Discounts (65399f38-68ba-4bd1-8040-d3abd5a4c1ac)
+      Fields: 5, Lookups: 0, Children: 1
+  - Test_Table (d9464be2-d7b4-4310-bcf2-fd9039a40c09)
+      Fields: 3, Lookups: 0, Children: 0
+  - Transfers (8f2008cf-5af9-47f0-bff0-1e57215e7315)
+      Fields: 8, Lookups: 3, Children: 1
+  - Units of Measure (5bfe7e94-ffe4-4bb7-87a2-f7643ad49865)
+      Fields: 8, Lookups: 0, Children: 0
+  - Vendor Bills (42f79a18-46ba-4fd1-b471-c92230207d07)
+      Fields: 20, Lookups: 4, Children: 1
+  - Vendor Payment Applications (8fbb8475-6462-4c89-a14e-14f8f5f451af)
+      Fields: 11, Lookups: 4, Children: 0
+  - Vendor Payments (2ef68e8b-fe17-4c20-a12a-924130a0cccb)
+      Fields: 18, Lookups: 2, Children: 0
+  - Work Orders (c29abda5-f8b9-4d3b-aa29-4f6fb97d20df)
+      Fields: 36, Lookups: 3, Children: 4
+
+CHILD TABLES BY PARENT:
+  Cost Components:
+    - Updates log (d527f8a0-ee86-49aa-8742-bcd301ba1a8c)
+  Contacts:
+    - Additional Contact Info (c89f1f63-77bf-46fd-8020-90b36ebe759f)
+  BOMs - archive:
+    - BOM Lines (0462f3b0-9a8e-4e00-b6e1-e57b3918ee1f)
+  Receiving Tickets:
+    - Receiving Ticket Line Items (466c6c7e-8f3d-49c7-9c28-72eb9c74a93a)
+  Vendor Bills:
+    - Vendor Bill Lines (0f23919a-3fe2-466a-8848-9c0f93803ced)
+  Transfers:
+    - Transfer Line Items (583cd23f-1b72-4b74-a67e-31aacb7b0e83)
+  Purchase Orders:
+    - PO Email Recipients (8ab4a7aa-a1cf-4aac-9dcc-db3873de95d6)
+    - PO Line Items (17e8e487-08be-4c74-85cf-dca13650fb7d)
+  Customer Invoices:
+    - Customer Invoice Line Items (5fd4188d-bb7f-41bc-a32f-283572a36aed)
+    - Invoice Email Recipients (419be7b4-4058-4658-a7b3-51222278d4ec)
+  Lots Consumed:
+    - Fulfillment Line Items by Item Group (1bf2acb1-dd9d-48eb-a610-a73b8c513bf7)
+  Inbound Shipments:
+    - Inbound Shipments: Line Items (117d225e-5970-4198-a108-788d4dc48f9e)
+  Return Orders:
+    - Return Order Line Items (95ae7e32-1899-49e7-acad-ca1efee7c7d4)
+  Work Orders:
+    - Input Line Items (0786eb86-f7f8-48d3-ac8c-7f72a0a42863)
+    - Output Line Items (dbcfa08f-93ca-42d1-9604-869f24ab5fe4)
+    - Production History (16455c67-e655-49d8-a85d-451024d910bf)
+    - Work Order Operations (cd0b70d3-31eb-4756-a431-c60e2339bc13)
+  Sales Orders:
+    - Sales Order Line Items (896e470d-5ad2-4680-9098-83a043beb5d4)
+  SKUs:
+    - SKU Bill of Materials (40c00b58-fa2a-427e-b814-4d4f2f001b1b)
+  Outbound Shipments:
+    - Outbound Shipment Line Items (08b63668-d687-450d-addd-decb142dd0ac)
+    - Shipment Email Recipients (614414ca-6dec-4809-9c3f-c995444da99a)
+  Terms and Discounts:
+    - Installment Schedule (a5914a3e-fbeb-422a-96a3-609da9714566)
+
+VALIDATION: No issues found

@@ -166,48 +166,152 @@ class DataDiscovery:
     def _discover_workspace_relationships(self, data_model: DataModel, org_id: str):
         """
         Discover workspace relationships (ON_WORKSPACE).
+        A workspace relationship exists when Table A appears on Table B's workspace.
 
         Args:
             data_model: DataModel to update
             org_id: Organization ID
         """
+        print("  Fetching all workspaces for organization...")
+
         try:
-            # Fetch workspaces
-            workspaces_response = self.api.fetch_workspaces(org_id)
+            # Fetch ALL workspaces for the organization
+            response = self.api.fetch_workspaces(org_id)
 
-            if workspaces_response and 'data' in workspaces_response and 'workspaces' in workspaces_response['data']:
-                workspaces_data = workspaces_response['data']['workspaces']
+            if not response or 'data' not in response or 'workspaces' not in response['data']:
+                print("    No workspaces found")
+                return
 
-                if isinstance(workspaces_data, list):
-                    print(f"  Found {len(workspaces_data)} workspaces")
+            workspaces = response['data']['workspaces']
+            print(f"  Found {len(workspaces)} workspaces")
 
-                    for ws_data in workspaces_data:
-                        workspace = Workspace(
-                            id=ws_data.get('id', ''),
-                            name=ws_data.get('name', '')
-                        )
+            workspace_count = 0
+            tables_on_workspaces = set()
+            workspace_to_table = {}  # Map workspace ID to owning table
 
-                        # Extract tables on this workspace
-                        tables_data = ws_data.get('tables', [])
-                        for table_info in tables_data:
-                            if isinstance(table_info, dict):
-                                table_id = table_info.get('id')
-                                table_name = table_info.get('name', '')
-                                if table_id:
-                                    workspace.table_ids.append(table_id)
-                                    workspace.table_names.append(table_name)
+            # First pass: identify which table owns each workspace
+            for ws in workspaces:
+                ws_id = ws.get('id')
+                ws_table = ws.get('table')
 
-                                    # Update table with workspace info
-                                    table = data_model.get_table(table_id)
-                                    if table:
-                                        if workspace.id not in table.workspace_ids:
-                                            table.workspace_ids.append(workspace.id)
-                                            table.workspace_names.append(workspace.name)
+                if ws_id and ws_table and isinstance(ws_table, dict):
+                    owner_table_id = ws_table.get('id')
+                    owner_table_name = ws_table.get('name', '')
 
-                        data_model.add_workspace(workspace)
+                    if owner_table_id:
+                        workspace_to_table[ws_id] = (owner_table_id, owner_table_name)
+                        workspace_count += 1
+
+            print(f"  Found {workspace_count} workspaces owned by tables")
+
+            # Second pass: process views to find tables appearing on workspaces
+            for ws in workspaces:
+                ws_id = ws.get('id')
+                views = ws.get('views', [])
+
+                if ws_id not in workspace_to_table:
+                    continue
+
+                owner_table_id, owner_table_name = workspace_to_table[ws_id]
+
+                for view in views:
+                    if view.get('viewableObjectType') == 'TABLE':
+                        view_table = view.get('table')
+
+                        if view_table and isinstance(view_table, dict):
+                            view_table_id = view_table.get('id')
+                            view_table_name = view_table.get('name', '')
+
+                            # Skip if table appears on its own workspace
+                            if view_table_id and view_table_id != owner_table_id:
+                                tables_on_workspaces.add(view_table_id)
+
+                                # Update or create the table that appears on the workspace
+                                target_table = data_model.get_table(view_table_id)
+
+                                if target_table:
+                                    if owner_table_id not in target_table.workspace_ids:
+                                        target_table.workspace_ids.append(owner_table_id)
+                                        target_table.workspace_names.append(owner_table_name)
+                                        print(f"    Found: {view_table_name} appears on {owner_table_name}'s workspace")
+                                else:
+                                    # Create a new table entry for tables we haven't seen yet
+                                    new_table = Table(id=view_table_id, name=view_table_name)
+                                    new_table.workspace_ids.append(owner_table_id)
+                                    new_table.workspace_names.append(owner_table_name)
+                                    data_model.add_table(new_table)
+                                    print(f"    Discovered new table: {view_table_name} on {owner_table_name}'s workspace")
+
+            # Third pass: fetch detailed workspace info for workspaces with potential child workspaces
+            # This is optional but can find additional relationships
+            for ws_id in list(workspace_to_table.keys())[:10]:  # Limit to avoid too many requests
+                try:
+                    self._check_workspace_children(data_model, ws_id, workspace_to_table[ws_id])
+                except:
+                    pass  # Silently continue if there's an error
+
+            print(f"  Found {len(tables_on_workspaces)} tables appearing on other tables' workspaces")
 
         except Exception as e:
             print(f"  Error discovering workspaces: {e}", file=sys.stderr)
+
+    def _check_workspace_children(self, data_model: DataModel, workspace_id: str, owner_info: tuple):
+        """
+        Check child workspaces for additional tables.
+
+        Args:
+            data_model: DataModel to update
+            workspace_id: The workspace ID to check
+            owner_info: Tuple of (owner_table_id, owner_table_name)
+        """
+        try:
+            response = self.api.fetch_workspace_detail(workspace_id)
+
+            if response and 'data' in response and 'workspaceWithChildren' in response['data']:
+                workspace_data = response['data']['workspaceWithChildren']
+                owner_table_id, owner_table_name = owner_info
+
+                # Check child workspaces
+                child_workspaces = workspace_data.get('childWorkspaces', [])
+                for child_ws in child_workspaces:
+                    child_table_info = child_ws.get('table')
+                    if child_table_info and isinstance(child_table_info, dict):
+                        child_table_id = child_table_info.get('id')
+                        child_table_name = child_table_info.get('name', '')
+
+                        # This child workspace's table also appears on the owner's workspace conceptually
+                        if child_table_id and child_table_id != owner_table_id:
+                            target_table = data_model.get_table(child_table_id)
+                            if target_table:
+                                if owner_table_id not in target_table.workspace_ids:
+                                    target_table.workspace_ids.append(owner_table_id)
+                                    target_table.workspace_names.append(owner_table_name)
+
+                    # Also check views in child workspace
+                    views = child_ws.get('views', [])
+                    for view in views:
+                        if view.get('viewableObjectType') == 'TABLE':
+                            view_table = view.get('table')
+                            if view_table and isinstance(view_table, dict):
+                                view_table_id = view_table.get('id')
+                                view_table_name = view_table.get('name', '')
+
+                                if view_table_id and view_table_id != owner_table_id:
+                                    target_table = data_model.get_table(view_table_id)
+                                    if target_table:
+                                        if owner_table_id not in target_table.workspace_ids:
+                                            target_table.workspace_ids.append(owner_table_id)
+                                            target_table.workspace_names.append(owner_table_name)
+                                    else:
+                                        # Create a minimal table entry if it doesn't exist
+                                        new_table = Table(id=view_table_id, name=view_table_name)
+                                        new_table.workspace_ids.append(owner_table_id)
+                                        new_table.workspace_names.append(owner_table_name)
+                                        data_model.add_table(new_table)
+
+        except Exception as e:
+            # Silently continue if there's an error fetching child workspaces
+            pass
 
     def discover_child_tables_only(self, parent_table_ids: List[str]) -> Dict[str, List[str]]:
         """

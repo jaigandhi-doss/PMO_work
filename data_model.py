@@ -127,13 +127,14 @@ class Relationship:
     """Represents a relationship between tables"""
     source_table_id: str
     source_table_name: str
-    source_column_id: str
-    source_column_name: str
     target_table_id: str
     target_table_name: str
+    relationship_type: str = "LOOKUP"  # LOOKUP, PARENT_CHILD, WORKSPACE
+    # Column information (only for LOOKUP relationships)
+    source_column_id: Optional[str] = None
+    source_column_name: Optional[str] = None
     target_column_id: Optional[str] = None
     target_column_name: Optional[str] = None
-    relationship_type: str = "LOOKUP"  # LOOKUP, PARENT_CHILD, WORKSPACE
 
 
 class DataModel:
@@ -181,13 +182,13 @@ class DataModel:
                     rel = Relationship(
                         source_table_id=table.id,
                         source_table_name=table.name,
-                        source_column_id=column.id,
-                        source_column_name=column.name,
                         target_table_id=column.lookup_table_id,
                         target_table_name=column.lookup_table_name or column.lookup_table_id,
+                        relationship_type="LOOKUP",
+                        source_column_id=column.id,
+                        source_column_name=column.name,
                         target_column_id=column.lookup_column_id,
-                        target_column_name=column.lookup_column_name,
-                        relationship_type="LOOKUP"
+                        target_column_name=column.lookup_column_name
                     )
                     relationships.append(rel)
         return relationships
@@ -203,8 +204,6 @@ class DataModel:
                 rel = Relationship(
                     source_table_id=table.id,
                     source_table_name=table.name,
-                    source_column_id=None,
-                    source_column_name=None,
                     target_table_id=table.parent_table_id,
                     target_table_name=table.parent_table_name or table.parent_table_id,
                     relationship_type="PARENT_CHILD"
@@ -218,17 +217,23 @@ class DataModel:
         Returns list of relationships where a table appears on another table's workspace.
         """
         relationships = []
-        # Note: This will need to be populated from workspace data
-        # during the discovery phase
+
+        # For each table, check if it appears on any other table's workspace
         for table in self.tables.values():
-            for workspace_id in table.workspace_ids:
-                # Find the table that owns this workspace
-                workspace = self.workspaces.get(workspace_id)
-                if workspace:
-                    for owner_table in self.tables.values():
-                        # Check if this workspace belongs to owner_table
-                        # This logic may need adjustment based on actual data structure
-                        pass
+            # workspace_ids contains the IDs of tables whose workspaces this table appears on
+            for i, workspace_owner_id in enumerate(table.workspace_ids):
+                workspace_owner_name = table.workspace_names[i] if i < len(table.workspace_names) else ""
+
+                # Create a relationship: table appears on workspace_owner's workspace
+                rel = Relationship(
+                    source_table_id=table.id,
+                    source_table_name=table.name,
+                    target_table_id=workspace_owner_id,
+                    target_table_name=workspace_owner_name,
+                    relationship_type="ON_WORKSPACE"
+                )
+                relationships.append(rel)
+
         return relationships
 
     def get_all_relationships(self) -> List[Relationship]:

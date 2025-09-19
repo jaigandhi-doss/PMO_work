@@ -1,0 +1,394 @@
+{
+  "tableName": "Inventory Log",
+  "description": null,
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c135e4c5-06d2-4b01-b72e-0991b4fd5dcc",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cdee2c50-354f-47ea-9a70-a2a5a9d71393",
+          "name": "Description"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "5066096c-8130-40a8-a47e-806f88bdb445",
+          "name": "Name"
+        },
+        "table": {
+          "id": "f529b449-0048-43b7-93aa-a4b295b5674e",
+          "name": "Entities"
+        },
+        "group": 11
+      }
+    },
+    {
+      "columnName": "Type",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Receiving Ticket",
+        "Fulfillment Order",
+        "Purchase Order",
+        "Work Order",
+        "Sales Order",
+        "Manual Adjustment"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Reference TXN ID",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "On Hand",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "225a10f7-a1d0-4757-a180-83bb7e053df5",
+          "name": "Order ID"
+        },
+        "table": {
+          "id": "e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6",
+          "name": "Sales Orders"
+        },
+        "group": 12
+      }
+    },
+    {
+      "columnName": "TO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d68803a3-81f1-4252-a644-add3cbe84ad5",
+          "name": "ID"
+        },
+        "table": {
+          "id": "8f2008cf-5af9-47f0-bff0-1e57215e7315",
+          "name": "Transfers"
+        },
+        "group": 8
+      }
+    },
+    {
+      "columnName": "OUT",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "adeb6c48-6408-4dcc-9511-c7624fc192a2",
+          "name": "Outbound Shipment ID"
+        },
+        "table": {
+          "id": "742f03d0-e7d5-462d-961b-4bd2a4aea054",
+          "name": "Outbound Shipments"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "PO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bbc4e7a6-eadd-455f-867d-8c4cc9c5d22f",
+          "name": "PO ID"
+        },
+        "table": {
+          "id": "412af9b4-1975-44e8-8392-80f441d50dc9",
+          "name": "Purchase Orders"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "WO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3631778e-c01f-4584-bc8c-eecf6ddd469a",
+          "name": "Work Order ID"
+        },
+        "table": {
+          "id": "c29abda5-f8b9-4d3b-aa29-4f6fb97d20df",
+          "name": "Work Orders"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "RT",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "70867010-7189-4c11-b4f4-d1485cbc3e74",
+          "name": "ID"
+        },
+        "table": {
+          "id": "a3164f75-a4be-4405-8425-97e7aa508623",
+          "name": "Receiving Tickets"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "FO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "fd7e82dc-ba0a-4c34-9a65-0b881eab34e1",
+          "name": "ID"
+        },
+        "table": {
+          "id": "ca8dc010-cfb7-4f09-8263-17d2ed481c82",
+          "name": "Fulfillments / Pick Tickets"
+        },
+        "group": 9
+      }
+    },
+    {
+      "columnName": "RMA",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "90a41e3f-9397-4079-a529-26856f346881",
+          "name": "ID"
+        },
+        "table": {
+          "id": "0ddf2617-791c-4f7e-8d69-fc7147f666d6",
+          "name": "Returns"
+        },
+        "group": 10
+      }
+    },
+    {
+      "columnName": "ADJ",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "663058e3-2acd-484b-97d6-13b3a05cc202",
+          "name": "ID"
+        },
+        "table": {
+          "id": "0220a337-19df-48a4-8b0e-c9ef0b7bad3a",
+          "name": "Adjustments Log"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Inventory ID",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "0d9e5127-305f-406e-ab3a-bc43dd45e2a2",
+          "name": "ID"
+        },
+        "table": {
+          "id": "6b85d28c-c5d2-4105-8009-cfc4dfdde270",
+          "name": "Inventory"
+        },
+        "group": 6
+      }
+    }
+  ]
+}

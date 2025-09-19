@@ -202,24 +202,29 @@ class DossAPI:
 
     def fetch_workspaces(self, org_id: str) -> Dict[str, Any]:
         """
-        Fetch list of workspaces for an organization.
+        Fetch all workspaces for an organization with view details.
 
         Args:
             org_id: The organization ID
 
         Returns:
-            API response with workspaces list
+            API response with workspaces list including views
         """
-        query = """query getWorkspaces($organizationId: ID!) {
+        query = """query getWorkspaces($organizationId: ID) {
   workspaces(organizationId: $organizationId) {
     id
-    name
-    tables {
+    table {
       id
       name
-      __typename
     }
-    __typename
+    views {
+      id
+      viewableObjectType
+      table {
+        id
+        name
+      }
+    }
   }
 }"""
 
@@ -229,26 +234,49 @@ class DossAPI:
             operation_name="getWorkspaces"
         )
 
+
     def fetch_workspace_detail(self, workspace_id: str) -> Dict[str, Any]:
         """
-        Fetch detailed information about a workspace including tables.
+        Fetch detailed information about a workspace including tables on its views.
 
         Args:
             workspace_id: The workspace ID
 
         Returns:
-            API response with workspace details
+            API response with workspace details and child workspaces
         """
         query = """query getWorkspace($workspaceId: ID!) {
-  workspace(workspaceId: $workspaceId) {
-    id
-    name
-    tables {
+  workspaceWithChildren(workspaceId: $workspaceId) {
+    workspace {
       id
-      name
-      __typename
+      table {
+        id
+        name
+      }
+      views {
+        id
+        viewableObjectType
+        table {
+          id
+          name
+        }
+      }
     }
-    __typename
+    childWorkspaces {
+      id
+      table {
+        id
+        name
+      }
+      views {
+        id
+        viewableObjectType
+        table {
+          id
+          name
+        }
+      }
+    }
   }
 }"""
 

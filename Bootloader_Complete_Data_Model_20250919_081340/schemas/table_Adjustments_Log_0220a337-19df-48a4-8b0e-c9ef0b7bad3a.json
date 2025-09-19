@@ -1,0 +1,137 @@
+{
+  "tableName": "Adjustments Log",
+  "description": null,
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c135e4c5-06d2-4b01-b72e-0991b4fd5dcc",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "5066096c-8130-40a8-a47e-806f88bdb445",
+          "name": "Name"
+        },
+        "table": {
+          "id": "f529b449-0048-43b7-93aa-a4b295b5674e",
+          "name": "Entities"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Notes",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "On Hand +/-",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "InvLog",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3df289b2-d99c-4a65-b21d-46001569729c",
+          "name": "ID"
+        },
+        "table": {
+          "id": "d0cde68a-5996-4947-a7dd-b8efeadabeea",
+          "name": "Item Group Log"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Logged by",
+      "description": "",
+      "type": "USER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

@@ -184,24 +184,19 @@ class CSVGenerator:
         if not table.workspace_ids:
             return None
 
-        # For now, return the first workspace
-        # In the future, we might need to determine which table "owns" each workspace
-        # This might require additional API calls or data structure improvements
-        workspace_id = table.workspace_ids[0]
-        workspace = data_model.get_workspace(workspace_id)
+        # The workspace_ids list contains the IDs of tables whose workspaces this table appears on
+        # The workspace_names list contains the corresponding table names
+        # Return the first one (could be multiple in theory)
+        if table.workspace_ids and table.workspace_names:
+            return (table.workspace_names[0], table.workspace_ids[0])
 
-        if workspace:
-            # Try to find the owner table
-            # Assumption: The workspace might be named after its owner table
-            # or we need to check which table has this workspace as its primary workspace
-            # This logic needs refinement based on actual data structure
-            for potential_owner in data_model.tables.values():
-                # Check if this table might own the workspace
-                # This is a placeholder - actual logic depends on how workspaces are associated
-                if workspace.name and potential_owner.name in workspace.name:
-                    return (potential_owner.name, potential_owner.id)
+        # If we only have IDs but not names, try to look up the name
+        if table.workspace_ids:
+            owner_id = table.workspace_ids[0]
+            owner_table = data_model.get_table(owner_id)
+            if owner_table:
+                return (owner_table.name, owner_id)
 
-        # If we can't determine the owner, return empty
         return None
 
     @staticmethod
