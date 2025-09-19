@@ -1,0 +1,62 @@
+{
+  "tableName": "Installment Schedule",
+  "description": "Details on installment schedule",
+  "columns": [
+    {
+      "columnName": "Installment Number",
+      "description": "",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Installment Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Date Type",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Payment Percentage",
+      "description": "Percentage of balance due on date",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

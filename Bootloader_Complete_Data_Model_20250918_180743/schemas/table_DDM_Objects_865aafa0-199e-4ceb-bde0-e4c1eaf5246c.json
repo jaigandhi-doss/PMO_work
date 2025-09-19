@@ -1,0 +1,99 @@
+{
+  "tableName": "DDM Objects",
+  "description": "DOSS Data Model Object Reference",
+  "columns": [
+    {
+      "columnName": "Object ID",
+      "description": "Unique slug for object",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "STRING"
+    },
+    {
+      "columnName": "Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Type",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "MD",
+        "TX",
+        "GD"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Parent/Child",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Backlinked To",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Status",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Draft",
+        "Build",
+        "Approved",
+        "Live"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

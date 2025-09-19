@@ -1,0 +1,133 @@
+{
+  "tableName": "Production History",
+  "description": "Child table for tracking work order status changes, production updates and audit trail",
+  "columns": [
+    {
+      "columnName": "History ID",
+      "description": "System-generated identifier. Format WO-ID-Status-date-time",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Work Order",
+      "description": "Reference to parent work order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3631778e-c01f-4584-bc8c-eecf6ddd469a",
+          "name": "Work Order ID"
+        },
+        "table": {
+          "id": "c29abda5-f8b9-4d3b-aa29-4f6fb97d20df",
+          "name": "Work Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "From Status",
+      "description": "Previous status before change",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Draft",
+        "Planned",
+        "Released",
+        "In Progress",
+        "On Hold",
+        "Complete",
+        "Cancelled",
+        "Closed"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "To Status",
+      "description": "New status after change",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Draft",
+        "Planned",
+        "Released",
+        "In Progress",
+        "On Hold",
+        "Complete",
+        "Cancelled",
+        "Closed"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Changed At",
+      "description": "Date and time when status change occurred",
+      "type": "DATE_TIME",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Changed By",
+      "description": "User who made the status change",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Reason",
+      "description": "Reason or notes for the status change",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

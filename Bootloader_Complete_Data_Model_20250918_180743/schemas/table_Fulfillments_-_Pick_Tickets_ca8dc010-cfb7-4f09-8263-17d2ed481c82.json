@@ -1,0 +1,212 @@
+{
+  "tableName": "Fulfillments / Pick Tickets",
+  "description": null,
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": null,
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "PICK-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Created",
+      "description": "",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "5066096c-8130-40a8-a47e-806f88bdb445",
+          "name": "Name"
+        },
+        "table": {
+          "id": "f529b449-0048-43b7-93aa-a4b295b5674e",
+          "name": "Sub-Entities"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "5066096c-8130-40a8-a47e-806f88bdb445",
+          "name": "Name"
+        },
+        "table": {
+          "id": "f529b449-0048-43b7-93aa-a4b295b5674e",
+          "name": "Sub-Entities"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Generate Pick Ticket File",
+      "description": "",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Pick Ticket File",
+      "description": "",
+      "type": "FILE_URL",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SO#",
+      "description": null,
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "225a10f7-a1d0-4757-a180-83bb7e053df5",
+          "name": "Order ID"
+        },
+        "table": {
+          "id": "e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6",
+          "name": "Sales Orders"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "SO Status",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f9e7ea26-daa6-4392-adcc-55f8a0ca0772",
+          "name": "Order Status"
+        },
+        "table": {
+          "id": "e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6",
+          "name": "Sales Orders"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "TO#",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d68803a3-81f1-4252-a644-add3cbe84ad5",
+          "name": "ID"
+        },
+        "table": {
+          "id": "8f2008cf-5af9-47f0-bff0-1e57215e7315",
+          "name": "Transfers"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "TO Status",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3bbea55c-369d-475c-87c8-60409b480986",
+          "name": "Status"
+        },
+        "table": {
+          "id": "8f2008cf-5af9-47f0-bff0-1e57215e7315",
+          "name": "Transfers"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

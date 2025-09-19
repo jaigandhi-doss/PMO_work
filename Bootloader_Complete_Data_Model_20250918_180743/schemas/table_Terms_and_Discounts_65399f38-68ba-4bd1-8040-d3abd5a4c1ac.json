@@ -1,0 +1,84 @@
+{
+  "tableName": "Terms and Discounts",
+  "description": "All applicable payment terms and discounts for AP / AR management purposes",
+  "columns": [
+    {
+      "columnName": "Term",
+      "description": "Name for term / discount",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "STRING"
+    },
+    {
+      "columnName": "Type",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Payment Term",
+        "Discount Term"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Date Type",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Order Date",
+        "Shipping Date",
+        "Receiving Date",
+        "Invoice Date"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Days for Calculation",
+      "description": "Number of days to add to date type to calculate due / discount date",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Discount Percentage",
+      "description": "Percentage (number) for the discount (e.g. 8 = 8%). Default to zero if not applicable",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

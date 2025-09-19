@@ -1,0 +1,243 @@
+{
+  "tableName": "Customer Invoice Line Items",
+  "description": "Child table for customer invoice line items with pricing, taxes, and accounting",
+  "columns": [
+    {
+      "columnName": "Line Number",
+      "description": "Display sequence number for this line item",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Product or service being invoiced",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c135e4c5-06d2-4b01-b72e-0991b4fd5dcc",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Description",
+      "description": "Line item description",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cdee2c50-354f-47ea-9a70-a2a5a9d71393",
+          "name": "Description"
+        },
+        "table": {
+          "id": "bd13d9d6-7bc0-45ae-8a2d-6b960f45d390",
+          "name": "SKUs"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Invoiced Quantity",
+      "description": "Units sold",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoiced Quantity UoM",
+      "description": "Units for quantity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Lot Number",
+      "description": "Lot number for lot tracking",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bece013a-a253-4251-833c-0ddb5d79e290",
+          "name": "ID"
+        },
+        "table": {
+          "id": "94e4604a-d044-4221-9f5a-9753ca9934aa",
+          "name": "Item Groups"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Unit Price",
+      "description": "Price per unit",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Discount Percent",
+      "description": "Line discount percentage",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Line Amount Total",
+      "description": "Total line amount after discount (calculated field)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoice ID",
+      "description": "Reference to parent customer invoice",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a24798ec-d3d0-4b9d-be3a-41b5d92e0a8c",
+          "name": "Invoice ID"
+        },
+        "table": {
+          "id": "748f98e4-e886-49b1-9b40-4a96e18cd19d",
+          "name": "Customer Invoices"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Order ID",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "225a10f7-a1d0-4757-a180-83bb7e053df5",
+          "name": "Order ID"
+        },
+        "table": {
+          "id": "e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "QBO SKU",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "QBO Description",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

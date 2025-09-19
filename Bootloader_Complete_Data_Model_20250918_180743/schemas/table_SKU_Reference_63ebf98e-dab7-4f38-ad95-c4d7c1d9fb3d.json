@@ -1,0 +1,20 @@
+{
+  "tableName": "SKU Reference",
+  "description": null,
+  "columns": [
+    {
+      "columnName": "Label",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}
