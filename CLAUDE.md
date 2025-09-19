@@ -29,10 +29,10 @@ If the table that a row appears on is not a child of another table, the third an
 If the field that the row corresponds to is not of type LOOKUP, the last four columns in that row should be blank. 
 If this is properly formed, all of the key relations will be captured in this reference table. The generation of visualizations should be based on the relations as captured by the .csv, and should NOT be dervied separately from the RJSF files themselves. This ensures perfect representational parity between the reference csv and the visualizations. 
 
-## Project Status (Updated: 2025-09-18)
+## Project Status (Updated: 2025-09-19)
 
-### ✅ Completed Refactoring
-The codebase has been successfully refactored into a modular architecture with the following improvements:
+### ✅ Complete Implementation - All Features Working
+The codebase has been successfully refactored into a modular architecture and now captures ALL three key relationships:
 
 1. **Authentication Management** - No more hardcoded tokens. Auth tokens now use:
    - Environment variable `DOSS_AUTH_TOKEN`
@@ -42,31 +42,32 @@ The codebase has been successfully refactored into a modular architecture with t
 2. **Modular Architecture** - Core functionality separated into distinct modules:
    - `config.py` - Authentication and configuration management
    - `doss_api.py` - Centralized GraphQL queries and API interactions
-   - `data_model.py` - Core data structures (Table, Column, Workspace, DataModel)
+   - `data_model.py` - Core data structures (Table, Column, Workspace, DataModel, Relationship)
    - `schema_parser.py` - RJSF schema parsing logic
    - `data_discovery.py` - Comprehensive table and relationship discovery
    - `csv_generator.py` - Spec-compliant CSV generation
-   - `retrieve_complete_data_model.py` - New main script using modular architecture
+   - `retrieve_complete_data_model.py` - Main script using modular architecture
 
-3. **Working Functionality**:
+3. **Full Working Functionality**:
    - ✅ Successfully retrieves all top-level tables
    - ✅ Discovers and retrieves all child tables recursively
    - ✅ Captures complete column/field information with correct data types
    - ✅ Identifies LOOKUP relationships (TABLE_LOOKS_UP_TO) with target table/column info
    - ✅ Maintains parent-child relationships (IS_CHILD_OF)
-   - ✅ Generates spec-compliant CSV with all 13 required columns
-   - ✅ Creates interactive visualizations and DOT graphs
+   - ✅ **NEW: Discovers workspace relationships (ON_WORKSPACE)** - tables appearing on other tables' workspaces
+   - ✅ Generates spec-compliant CSV with all 13 required columns properly populated
+   - ✅ Creates interactive visualizations and DOT graphs showing all relationship types
 
-### ⚠️ Known Limitations
-- **Workspace Relationships (ON_WORKSPACE)**: Currently not implemented. The system cannot:
-  - Discover tables that appear on workspaces other than primary project workspaces
-  - Identify which tables appear on which table's workspace
-  - Populate the "On Table Workspace" columns in the CSV
+### Recent Fixes (2025-09-19)
+- Fixed workspace relationship discovery by using correct `workspaces(organizationId:)` GraphQL query
+- Implemented proper workspace view parsing to identify tables appearing on other tables' workspaces
+- Updated Relationship dataclass to support all three relationship types
+- All "On Table Workspace" columns in CSV now correctly populated
 
 ### Development Notes
-- All changes are in the `refactor-data-model-extraction` branch
-- The system successfully captures 2 out of 3 key relationships (TABLE_LOOKS_UP_TO and IS_CHILD_OF)
-- Workspace relationship discovery requires additional API investigation 
+- Latest changes in `fix-workspace-relationships` branch successfully tested
+- The system now captures all 3 key relationships (TABLE_LOOKS_UP_TO, IS_CHILD_OF, and ON_WORKSPACE)
+- Successfully identifies tables like "SKU Alias" appearing on "SKUs" workspace 
  
 
 
@@ -74,19 +75,23 @@ The codebase has been successfully refactored into a modular architecture with t
 
 ### Primary Data Retrieval (Recommended)
 
-**Retrieve complete data model with child tables:**
+**Retrieve complete data model with all relationships:**
 ```bash
-python3 retrieve_child_tables.py <organization_id>
-# Example: python3 retrieve_child_tables.py 42477070-7a61-40b6-aad7-45467081bd80
+python3 retrieve_complete_data_model.py <organization_id>
+# Example: python3 retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
 ```
-This creates a directory `{OrganizationName}_child_tables_{timestamp}/` with all outputs.
+This creates a directory `{OrganizationName}_Complete_Data_Model_{timestamp}/` with:
+- Complete CSV with all tables, fields, and relationships
+- Individual JSON schemas for each table
+- Interactive HTML visualization
+- GraphViz DOT file and PNG diagram
+- Summary report with statistics
 
-**Retrieve basic data model (without child tables):**
+**Legacy scripts (still available):**
 ```bash
-python3 retrieve_organization_data_model.py <organization_id>
-# Example: python3 retrieve_organization_data_model.py 7f003700-c3b0-45bf-b3c1-38d2f58afcca
+python3 retrieve_child_tables.py <organization_id>  # Older version
+python3 retrieve_organization_data_model.py <organization_id>  # Basic version
 ```
-This creates a directory `{OrganizationName} Data Model - {timestamp}/` with basic outputs.
 
 ### Manual Pipeline Steps (Legacy)
 

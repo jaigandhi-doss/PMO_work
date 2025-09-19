@@ -1,25 +1,37 @@
-# Table Navigation - Database Schema Visualization Tools
+# DOSS Data Model Analysis Tools
 
-A comprehensive suite of Python tools for analyzing and visualizing table relationships in the Verve inventory management system. This project fetches table schemas via GraphQL API, analyzes relationships through LOOKUP columns, and generates multiple visualization formats.
+A comprehensive suite of Python tools for analyzing and visualizing table relationships in the DOSS inventory management platform. This project fetches table schemas via GraphQL API, analyzes all three types of relationships (LOOKUP, parent-child, and workspace associations), and generates multiple visualization formats.
 
 ## 🎯 Key Features
 
-- **Complete Schema Discovery**: Fetches all table schemas including hidden child tables
-- **Relationship Mapping**: Identifies and visualizes both LOOKUP and parent-child relationships
+- **Complete Schema Discovery**: Fetches all table schemas including hidden child tables and workspace-associated tables
+- **Full Relationship Mapping**: Identifies and visualizes:
+  - **LOOKUP relationships** (TABLE_LOOKS_UP_TO) with source/target table and column info
+  - **Parent-child relationships** (IS_CHILD_OF) for hierarchical table structures
+  - **Workspace relationships** (ON_WORKSPACE) for tables appearing on other tables' workspaces
 - **Multiple Output Formats**: CSV, JSON, HTML, DOT, and PNG visualizations
 - **Child Table Detection**: Discovers nested tables that don't appear in standard queries
+- **Workspace Discovery**: Finds tables that only appear on other tables' workspaces
 - **Organization-Aware**: Uses organization names for user-friendly file naming
+- **No Hardcoded Tokens**: Supports environment variables, .env files, and config.json for authentication
 
 ## 📁 Project Structure
 
 ```
-Table Navigation/
-├── retrieve_organization_data_model.py  # Original comprehensive data model retrieval
-├── retrieve_child_tables.py            # Enhanced version with child table discovery
-├── CLAUDE.md                           # AI assistant instructions
-├── Cycle Identification/               # Tools for detecting circular dependencies
-├── Generate Graphs/                    # Visualization generation scripts
-└── Sharable Get_Org_DM/               # Shareable version of the retrieval script
+Data Model Analysis/
+├── retrieve_complete_data_model.py     # Main script - complete data model with all relationships
+├── config.py                           # Authentication and configuration management
+├── doss_api.py                        # GraphQL API client
+├── data_model.py                      # Core data structures
+├── schema_parser.py                   # RJSF schema parsing
+├── data_discovery.py                  # Table and relationship discovery
+├── csv_generator.py                   # CSV generation with all 13 columns
+├── retrieve_child_tables.py           # Legacy enhanced version
+├── retrieve_organization_data_model.py # Legacy basic version
+├── CLAUDE.md                          # AI assistant instructions
+├── GraphQL Requests and Responses/    # Example API queries and responses
+├── Cycle Identification/              # Tools for detecting circular dependencies
+└── Generate Graphs/                   # Visualization generation scripts
 ```
 
 ## 🚀 Quick Start
@@ -39,70 +51,89 @@ Table Navigation/
 
 ### Authentication Setup
 
-1. Get your authentication token from the Verve admin interface
-2. Update the `HARDCODED_AUTH_TOKEN` variable in the script:
-   ```python
-   HARDCODED_AUTH_TOKEN = "your_token_here"
+Choose one of these methods:
+
+1. **Environment Variable** (recommended):
+   ```bash
+   export DOSS_AUTH_TOKEN="your_token_here"
    ```
+
+2. **Create .env file**:
+   ```bash
+   echo 'DOSS_AUTH_TOKEN="your_token_here"' > .env
+   ```
+
+3. **Create config.json**:
+   ```json
+   {"DOSS_AUTH_TOKEN": "your_token_here"}
+   ```
+
+To get a token:
+- Open admin.doss.com and log in
+- Open browser Developer Tools (F12)
+- Go to Network tab, find any GraphQL request
+- Copy the token from Authorization header (after 'Bearer ')
 
 ### Basic Usage
 
-#### Retrieve Child Tables (Recommended)
+#### Retrieve Complete Data Model (Recommended)
 ```bash
-python3 retrieve_child_tables.py <organization_id>
+python3 retrieve_complete_data_model.py <organization_id>
 
 # Example
-python3 retrieve_child_tables.py 42477070-7a61-40b6-aad7-45467081bd80
+python3 retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
 ```
 
-#### Retrieve Full Data Model
-```bash
-python3 retrieve_organization_data_model.py <organization_id>
-
-# Example
-python3 retrieve_organization_data_model.py 7f003700-c3b0-45bf-b3c1-38d2f58afcca
-```
+This discovers:
+- All top-level tables
+- All child tables (recursively)
+- Tables appearing only on workspaces
+- All three relationship types
 
 ## 📊 Output Files
 
-### retrieve_child_tables.py Output
+### retrieve_complete_data_model.py Output (Recommended)
 
-Creates a directory named `{OrganizationName}_child_tables_{timestamp}/` containing:
-
-| File | Description |
-|------|-------------|
-| `{org}_tables_and_fields.csv` | Complete table/field inventory with parent relationships |
-| `{org}_complete_table_list.json` | Full table metadata and relationships |
-| `{org}_table_hierarchy.txt` | Human-readable parent-child hierarchy |
-| `{org}_schemas/` | Directory containing all table schemas |
-| `{org}_table_relationships.html` | Interactive visualization (draggable) |
-| `{org}_table_relationships.dot` | GraphViz format for custom rendering |
-| `{org}_table_relationships.png` | Static relationship diagram |
-
-### retrieve_organization_data_model.py Output
-
-Creates a directory named `{OrganizationName} Data Model - {timestamp}/` containing:
+Creates a directory named `{OrganizationName}_Complete_Data_Model_{timestamp}/` containing:
 
 | File | Description |
 |------|-------------|
-| `{org}_tables_and_fields.csv` | Table and field inventory |
-| `{org}_schemas/` | Directory with individual schema JSON files |
-| `{org}_table_relationships.dot` | GraphViz relationship graph |
-| `{org}_table_relationships.png` | Visual relationship diagram |
+| `{org}_tables_and_fields.csv` | **Complete CSV with all 13 columns** including workspace relationships |
+| `complete_data_model.json` | Full data model with all tables, fields, and relationships |
+| `summary_report.txt` | Statistics on tables, fields, and all three relationship types |
+| `schemas/` | Directory containing individual JSON schemas for each table |
+| `visualizations/table_relationships.html` | Interactive visualization (draggable nodes) |
+| `visualizations/table_relationships.dot` | GraphViz format for custom rendering |
+| `visualizations/table_relationships.png` | Static relationship diagram |
 
-## 🔍 Key Differences Between Scripts
+The CSV includes all 13 required columns:
+- On Table Workspace (Table Name/ID) - NEW: Now properly populated
+- Is Child Of (Table Name/ID)
+- Table Name/ID
+- Field Name/ID
+- Field Type
+- Field Looks Up to Table/Field (Name/ID)
 
-### retrieve_child_tables.py (Enhanced Version)
-- ✅ Discovers child tables (nested tables under parent tables)
-- ✅ Shows parent-child relationships in visualizations
-- ✅ Includes parent table info in CSV output
-- ✅ Color-coded visualizations (blue for top-level, peach for children)
-- ✅ More comprehensive relationship discovery
+## 🔍 Key Features by Script
 
-### retrieve_organization_data_model.py (Original Version)
-- ❌ Misses child tables
+### retrieve_complete_data_model.py (Latest Version)
+- ✅ **All three relationship types**: LOOKUP, parent-child, and workspace
+- ✅ Discovers tables appearing only on workspaces
+- ✅ Complete field type detection (TEXT, NUMBER, LOOKUP, ARRAY<LOOKUP>, etc.)
+- ✅ Modular architecture with clean separation of concerns
+- ✅ No hardcoded tokens - uses env vars or config files
+- ✅ Comprehensive error handling and validation
+
+### retrieve_child_tables.py (Legacy Enhanced)
+- ✅ Discovers child tables
+- ✅ Parent-child relationships
+- ❌ No workspace relationships
+- ⚠️ Uses hardcoded tokens
+
+### retrieve_organization_data_model.py (Legacy Basic)
+- ❌ Misses child tables and workspace tables
 - ✅ Simpler, faster execution
-- ✅ Good for basic table inventory
+- ⚠️ Uses hardcoded tokens
 - ❌ Less complete relationship mapping
 
 ## 📈 Example Output
