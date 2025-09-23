@@ -62,3 +62,19 @@ output/
 *_table_relationships.*
 *_complete_table_list.json
 *_table_hierarchy.txt
+all_verve_schemas/
+verve_tables_and_fields.csv
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
