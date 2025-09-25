@@ -32,6 +32,8 @@ class Column:
     lookup_table_name: Optional[str] = None
     lookup_column_id: Optional[str] = None
     lookup_column_name: Optional[str] = None
+    # For ENUM columns
+    enum_options: List[str] = field(default_factory=list)
     # Original schema data if needed
     raw_schema: Optional[Dict] = None
 
@@ -39,6 +41,11 @@ class Column:
     def is_lookup(self) -> bool:
         """Check if this column is a lookup type"""
         return self.type in ["LOOKUP", "ARRAY<LOOKUP>", "lookup", "array"]
+
+    @property
+    def is_enum(self) -> bool:
+        """Check if this column is an enum type"""
+        return self.type == "ENUM" or bool(self.enum_options)
 
     @property
     def field_type_enum(self) -> FieldType:

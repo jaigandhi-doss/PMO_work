@@ -21,6 +21,7 @@ from doss_api import DossAPI
 from data_discovery import DataDiscovery
 from csv_generator import CSVGenerator
 from data_model import DataModel
+from enum_extractor import EnumExtractor
 
 
 def sanitize_filename(name: str) -> str:
@@ -313,6 +314,29 @@ def main():
         # Save complete data model
         print("\nSaving complete data model...")
         save_data_model_json(data_model, output_dir)
+
+        # Extract and save enum fields
+        print("\nExtracting enum fields...")
+        enum_extractor = EnumExtractor(data_model)
+        enum_fields = enum_extractor.extract_from_data_model(data_model)
+
+        if enum_fields:
+            enum_dir = Path(output_dir) / 'enum_analysis'
+            enum_dir.mkdir(exist_ok=True)
+
+            # Save enum analysis
+            enum_csv_path = enum_dir / 'enum_fields.csv'
+            enum_json_path = enum_dir / 'enum_fields.json'
+
+            enum_extractor.export_to_csv(str(enum_csv_path))
+            enum_extractor.export_to_json(str(enum_json_path))
+
+            stats = enum_extractor.get_enum_statistics()
+            print(f"  Found {stats['total_enum_fields']} enum fields across {stats['tables_with_enums']} tables")
+            print(f"  Total unique enum values: {stats['total_unique_values']}")
+            print(f"  Enum analysis saved to: {enum_dir}")
+        else:
+            print("  No enum fields found in data model")
 
         # Generate visualizations
         print("\nGenerating visualizations...")

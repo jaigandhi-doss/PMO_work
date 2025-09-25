@@ -100,6 +100,13 @@ class SchemaParser:
             raw_schema=field_schema
         )
 
+        # Extract enum options if present
+        enum_options = field_schema.get('enumOptions', [])
+        if enum_options:
+            column.enum_options = enum_options
+            if column_type != 'ENUM':
+                column.type = 'ENUM'
+
         # Handle LOOKUP columns
         if column_type in ["LOOKUP", "lookup"]:
             lookup_info = SchemaParser._extract_lookup_info(field_schema)
@@ -262,6 +269,13 @@ class SchemaParser:
                 name=col_data.get('name', ''),
                 type=column_type
             )
+
+            # Extract enum options if present
+            enum_options = col_data.get('enumOptions', [])
+            if enum_options:
+                column.enum_options = enum_options
+                if column_type != 'ENUM':
+                    column.type = 'ENUM'
 
             # Handle LOOKUP columns
             lookup_col = col_data.get('lookupColumn')
