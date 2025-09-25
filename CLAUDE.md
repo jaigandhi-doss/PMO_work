@@ -55,10 +55,19 @@ The codebase has been successfully refactored into a modular architecture and no
    - ✅ Identifies LOOKUP relationships (TABLE_LOOKS_UP_TO) with target table/column info
    - ✅ Maintains parent-child relationships (IS_CHILD_OF)
    - ✅ **NEW: Discovers workspace relationships (ON_WORKSPACE)** - tables appearing on other tables' workspaces
+   - ✅ **NEW: Extracts ENUM fields with all allowed options** - identifies and exports enum fields with their values
    - ✅ Generates spec-compliant CSV with all 13 required columns properly populated
    - ✅ Creates interactive visualizations and DOT graphs showing all relationship types
+   - ✅ Exports enum analysis with complete table and column IDs
 
-### Recent Fixes (2025-09-19)
+### Recent Fixes (2025-09-25)
+- Added enum field extraction capability with `EnumExtractor` module
+- Fixed schema parser to handle both RJSF and columns array formats
+- Improved column merging to match by name when IDs unavailable
+- Enum options now properly captured and exported with full IDs
+- Added `enum_options` field to Column dataclass
+
+### Previous Fixes (2025-09-19)
 - Fixed workspace relationship discovery by using correct `workspaces(organizationId:)` GraphQL query
 - Implemented proper workspace view parsing to identify tables appearing on other tables' workspaces
 - Updated Relationship dataclass to support all three relationship types
@@ -86,6 +95,9 @@ This creates a directory `{OrganizationName}_Complete_Data_Model_{timestamp}/` w
 - Interactive HTML visualization
 - GraphViz DOT file and PNG diagram
 - Summary report with statistics
+- **Enum analysis** in `enum_analysis/` subdirectory:
+  - `enum_fields.csv` - All enum fields with table/column IDs and allowed values
+  - `enum_fields.json` - JSON export with statistics and unique values
 
 **Legacy scripts (still available):**
 ```bash
@@ -141,15 +153,25 @@ No automated tests exist. To verify changes:
 
 ### Key Scripts
 
-**Primary Scripts:**
-- `retrieve_child_tables.py` - Complete data model with child table discovery (recommended)
-- `retrieve_organization_data_model.py` - Basic data model retrieval
+**Primary Script:**
+- `scripts/retrieve_complete_data_model.py` - Main script using modular architecture (recommended)
 
-**Legacy Scripts:**
-- `retrieve-full-table-schemas.py` - Fetches schemas via GraphQL (contains hardcoded auth token)
+**Core Modules (in src/):**
+- `config.py` - Authentication and configuration management
+- `doss_api.py` - GraphQL API client for DOSS platform
+- `data_model.py` - Core data structures (Table, Column, Workspace, DataModel, Relationship)
+- `schema_parser.py` - Parse RJSF schemas and column formats
+- `data_discovery.py` - Discover tables, relationships, and workspaces
+- `csv_generator.py` - Generate spec-compliant CSV output
+- `enum_extractor.py` - Extract and analyze enum fields with allowed options
+
+**Legacy Scripts (in legacy/):**
+- `retrieve_child_tables.py` - Older complete data model script
+- `retrieve_organization_data_model.py` - Basic data model retrieval
+- `retrieve-full-table-schemas.py` - Fetches schemas via GraphQL
 - `parse_tables.py` - Converts JSON schemas to CSV
 
-**Visualization Generators (in Generate Graphs/):**
+**Visualization Generators (in visualizations/):**
 - `generate_table_graph_interactive.py` - Creates draggable web visualization
 - `generate_table_graph.py` - Creates GraphViz DOT format
 - `generate_table_graph_mermaid.py` - Creates Mermaid diagram format
