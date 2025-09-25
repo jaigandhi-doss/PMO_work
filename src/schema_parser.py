@@ -29,7 +29,13 @@ class SchemaParser:
         table = Table(id=table_id, name=table_name, raw_schema=schema)
 
         # Parse columns from the schema
-        if 'properties' in schema:
+        if 'columns' in schema:
+            # Handle the columns array format (from downloadTableJson)
+            table.columns = SchemaParser._parse_columns_from_array(schema['columns'])
+            # Also store table name if present
+            if 'tableName' in schema:
+                table.name = schema['tableName']
+        elif 'properties' in schema:
             table.columns = SchemaParser._parse_columns_from_properties(schema['properties'])
         elif 'items' in schema and isinstance(schema['items'], dict) and 'properties' in schema['items']:
             # Handle array-type schemas
@@ -56,6 +62,54 @@ class SchemaParser:
                         table.child_table_ids.append(child)
 
         return table
+
+    @staticmethod
+    def _parse_columns_from_array(columns_array: List[Dict[str, Any]]) -> List[Column]:
+        """
+        Parse columns from columns array format (from downloadTableJson).
+
+        Args:
+            columns_array: Array of column definitions
+
+        Returns:
+            List of Column objects
+        """
+        columns = []
+
+        for col_def in columns_array:
+            # Extract column information
+            column_name = col_def.get('columnName', '')
+            column_type = col_def.get('type', 'TEXT')
+            enum_options = col_def.get('enumOptions', [])
+
+            # Note: Column IDs are not available in this format
+            # They need to come from the getTable query
+            column = Column(
+                id='',  # Will be populated from getTable response
+                name=column_name,
+                type=column_type,
+                enum_options=enum_options,
+                raw_schema=col_def
+            )
+
+            # Handle LOOKUP columns
+            if column_type == 'LOOKUP' or 'lookupColumn' in col_def:
+                lookup_col = col_def.get('lookupColumn', {})
+                if isinstance(lookup_col, dict):
+                    lookup_col_info = lookup_col.get('column', {})
+                    lookup_table_info = lookup_col.get('table', {})
+
+                    if isinstance(lookup_col_info, dict):
+                        column.lookup_column_id = lookup_col_info.get('id', '')
+                        column.lookup_column_name = lookup_col_info.get('name', '')
+
+                    if isinstance(lookup_table_info, dict):
+                        column.lookup_table_id = lookup_table_info.get('id', '')
+                        column.lookup_table_name = lookup_table_info.get('name', '')
+
+            columns.append(column)
+
+        return columns
 
     @staticmethod
     def _parse_columns_from_properties(properties: Dict[str, Any]) -> List[Column]:
@@ -431,18 +485,30 @@ class SchemaParser:
         schema_table = SchemaParser.parse_table_schema(schema, table.id, table.name)
 
         # Merge column information
-        column_map = {col.id: col for col in table.columns}
-        for schema_col in schema_table.columns:
-            if schema_col.id in column_map:
-                # Update existing column with schema info
-                # Only update if we don't already have better info
-                existing_col = column_map[schema_col.id]
+        # Try to match by ID first, then by name
+        column_map_by_id = {col.id: col for col in table.columns if col.id}
+        column_map_by_name = {col.name: col for col in table.columns}
 
-                # Only update type if existing is generic TEXT
-                if existing_col.type == 'TEXT' and schema_col.type != 'TEXT':
+        for schema_col in schema_table.columns:
+            existing_col = None
+
+            # Try to find matching column
+            if schema_col.id and schema_col.id in column_map_by_id:
+                existing_col = column_map_by_id[schema_col.id]
+            elif schema_col.name in column_map_by_name:
+                existing_col = column_map_by_name[schema_col.name]
+
+            if existing_col:
+                # Update existing column with schema info
+                # Update type if schema has more specific type
+                if schema_col.type and (existing_col.type == 'TEXT' or schema_col.type == 'ENUM'):
                     existing_col.type = schema_col.type
 
-                # Only update lookup info if not already set
+                # IMPORTANT: Merge enum options
+                if schema_col.enum_options:
+                    existing_col.enum_options = schema_col.enum_options
+
+                # Update lookup info if not already set
                 if not existing_col.lookup_table_id and schema_col.lookup_table_id:
                     existing_col.lookup_table_id = schema_col.lookup_table_id
                     existing_col.lookup_table_name = schema_col.lookup_table_name
@@ -451,7 +517,10 @@ class SchemaParser:
 
                 existing_col.raw_schema = schema_col.raw_schema
             else:
-                # Add new column from schema
+                # Add new column from schema (shouldn't normally happen)
+                # But set the ID from existing column if we can find it by name
+                if schema_col.name in column_map_by_name:
+                    schema_col.id = column_map_by_name[schema_col.name].id
                 table.columns.append(schema_col)
 
         # Merge parent/child information
