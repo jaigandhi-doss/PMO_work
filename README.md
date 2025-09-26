@@ -9,6 +9,11 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
   - **LOOKUP relationships** (TABLE_LOOKS_UP_TO) with source/target table and column info
   - **Parent-child relationships** (IS_CHILD_OF) for hierarchical table structures
   - **Workspace relationships** (ON_WORKSPACE) for tables appearing on other tables' workspaces
+- **Data Migration Validation** (NEW): Pre-validates CSV data before DOSS upload:
+  - Schema validation against target tables
+  - Lookup reference integrity checking
+  - Enum value validation
+  - Dependency-based upload ordering
 - **Multiple Output Formats**: CSV, JSON, HTML, DOT, and PNG visualizations
 - **Child Table Detection**: Discovers nested tables that don't appear in standard queries
 - **Workspace Discovery**: Finds tables that only appear on other tables' workspaces
@@ -27,7 +32,10 @@ Data Model Analysis/
 │   ├── data_discovery.py              # Table and relationship discovery
 │   └── csv_generator.py               # CSV generation with all 13 columns
 ├── scripts/                            # Main executable scripts
-│   └── retrieve_complete_data_model.py # Main script - complete data model with all relationships
+│   ├── retrieve_complete_data_model.py # Main script - complete data model with all relationships
+│   ├── validate_migration.py          # Data migration validation tool (NEW)
+│   ├── setup_migration_example.py     # Create basic test migration data
+│   └── create_realistic_migration.py  # Create realistic migration examples
 ├── visualizations/                     # Visualization generators
 │   ├── generate_table_graph_interactive.py # Interactive HTML visualization
 │   ├── generate_table_graph.py        # GraphViz DOT format
@@ -38,6 +46,7 @@ Data Model Analysis/
 ├── examples/                           # API examples and documentation
 │   └── (GraphQL query/response examples)
 ├── docs/                               # Additional documentation
+│   ├── MIGRATION_VALIDATOR.md         # Migration validation documentation (NEW)
 │   ├── README_retrieve_organization_data_model.md
 │   ├── request_and_response_headers.txt
 │   └── Where_to_get_auth_token.png
@@ -110,6 +119,30 @@ This discovers:
 - Tables appearing only on workspaces
 - All three relationship types
 
+#### Validate Migration Data (NEW)
+```bash
+# Step 1: Extract data model
+python3 scripts/retrieve_complete_data_model.py <organization_id>
+
+# Step 2: Create migration directory and add CSVs
+mkdir <extracted_model_dir>/migration
+# Add CSV files named after target tables (e.g., Contacts.csv, Products.csv)
+
+# Step 3: Validate migration data
+python3 scripts/validate_migration.py <extracted_model_dir>
+
+# Example with test data
+python3 scripts/create_realistic_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
+python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+The validator will:
+- Check that CSV columns match table schemas
+- Verify all lookup values exist in referenced tables
+- Validate enum values against allowed options
+- Generate an optimal upload order based on dependencies
+- Create detailed error reports with row-level issues
+
 ## 📊 Output Files
 
 ### retrieve_complete_data_model.py Output (Recommended)
@@ -134,6 +167,21 @@ The CSV includes all 13 required columns:
 - Field Type
 - Field Looks Up to Table/Field (Name/ID)
 
+### validate_migration.py Output (NEW)
+
+When validating migration data, creates:
+
+| File | Description |
+|------|-------------|
+| `migration/validation_errors.csv` | Detailed list of all validation errors with row numbers |
+| `migration/upload_order.txt` | Dependency-based upload sequence for DOSS |
+| Console output | Summary report with statistics and key validation issues |
+
+Error types detected:
+- **LOOKUP_NOT_FOUND**: Referenced value doesn't exist in target table
+- **ENUM_INVALID**: Value not in allowed enum options
+- **SCHEMA_MISMATCH**: Missing required columns or type mismatches
+
 ## 🔍 Key Features by Script
 
 ### scripts/retrieve_complete_data_model.py (Latest Version)
@@ -143,6 +191,14 @@ The CSV includes all 13 required columns:
 - ✅ Modular architecture with clean separation of concerns
 - ✅ No hardcoded tokens - uses env vars or config files
 - ✅ Comprehensive error handling and validation
+
+### scripts/validate_migration.py (NEW)
+- ✅ **Pre-upload validation**: Catches errors before attempting DOSS upload
+- ✅ Validates lookup references across tables
+- ✅ Checks enum values against schema definitions
+- ✅ Generates dependency-based upload order
+- ✅ Detailed error reporting with row numbers
+- ✅ Supports partial migrations (subset of tables)
 
 ### legacy/retrieve_child_tables.py (Legacy Enhanced)
 - ✅ Discovers child tables
@@ -256,4 +312,4 @@ For issues or questions:
 
 ---
 
-*Last updated: 2025-09-19*
+*Last updated: 2025-09-25*

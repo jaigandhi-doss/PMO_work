@@ -60,12 +60,23 @@ The codebase has been successfully refactored into a modular architecture and no
    - ✅ Creates interactive visualizations and DOT graphs showing all relationship types
    - ✅ Exports enum analysis with complete table and column IDs
 
-### Recent Fixes (2025-09-25)
+### Recent Updates (2025-09-25)
+
+**Data Model Extraction:**
 - Added enum field extraction capability with `EnumExtractor` module
 - Fixed schema parser to handle both RJSF and columns array formats
 - Improved column merging to match by name when IDs unavailable
 - Enum options now properly captured and exported with full IDs
 - Added `enum_options` field to Column dataclass
+
+**NEW: Migration Validation Tool:**
+- Added `validate_migration.py` script for pre-upload data validation
+- Validates CSV data against extracted DOSS schema
+- Checks lookup column references for data integrity
+- Validates enum values against allowed options
+- Generates dependency-based upload order using topological sorting
+- Creates detailed error reports with row-level validation issues
+- Supports partial migrations (subset of tables)
 
 ### Previous Fixes (2025-09-19)
 - Fixed workspace relationship discovery by using correct `workspaces(organizationId:)` GraphQL query
@@ -86,8 +97,8 @@ The codebase has been successfully refactored into a modular architecture and no
 
 **Retrieve complete data model with all relationships:**
 ```bash
-python3 retrieve_complete_data_model.py <organization_id>
-# Example: python3 retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
+python3 scripts/retrieve_complete_data_model.py <organization_id>
+# Example: python3 scripts/retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
 ```
 This creates a directory `{OrganizationName}_Complete_Data_Model_{timestamp}/` with:
 - Complete CSV with all tables, fields, and relationships
@@ -98,6 +109,43 @@ This creates a directory `{OrganizationName}_Complete_Data_Model_{timestamp}/` w
 - **Enum analysis** in `enum_analysis/` subdirectory:
   - `enum_fields.csv` - All enum fields with table/column IDs and allowed values
   - `enum_fields.json` - JSON export with statistics and unique values
+
+### Data Migration Validation (NEW)
+
+**Validate data before uploading to DOSS:**
+```bash
+# First, extract the data model
+python3 scripts/retrieve_complete_data_model.py <organization_id>
+
+# Create migration directory and add CSV files
+mkdir <extracted_data_model_dir>/migration
+# Add CSV files named after target tables (e.g., Contacts.csv, Products.csv)
+
+# Run validation
+python3 scripts/validate_migration.py <extracted_data_model_dir>
+# Example: python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+The migration validator:
+- **Validates schemas** - Ensures CSV columns match target table definitions
+- **Checks lookups** - Verifies all lookup values exist in referenced tables
+- **Validates enums** - Ensures enum values match allowed options
+- **Generates upload order** - Creates dependency-based upload sequence
+- **Produces error reports** - Detailed CSV with all validation issues
+
+Output files:
+- `migration/validation_errors.csv` - Detailed error list with row numbers
+- `migration/upload_order.txt` - Recommended upload sequence
+- Console report with summary statistics
+
+**Create test migration data:**
+```bash
+# Basic example with generic tables
+python3 scripts/setup_migration_example.py <extracted_data_model_dir>
+
+# Realistic example with actual DOSS tables
+python3 scripts/create_realistic_migration.py <extracted_data_model_dir>
+```
 
 **Legacy scripts (still available):**
 ```bash
@@ -153,8 +201,13 @@ No automated tests exist. To verify changes:
 
 ### Key Scripts
 
-**Primary Script:**
-- `scripts/retrieve_complete_data_model.py` - Main script using modular architecture (recommended)
+**Primary Scripts:**
+- `scripts/retrieve_complete_data_model.py` - Main script for extracting data models (recommended)
+- `scripts/validate_migration.py` - Validates migration data before DOSS upload (NEW)
+
+**Migration Helper Scripts:**
+- `scripts/setup_migration_example.py` - Creates basic test migration data
+- `scripts/create_realistic_migration.py` - Creates realistic migration data with actual table names
 
 **Core Modules (in src/):**
 - `config.py` - Authentication and configuration management
