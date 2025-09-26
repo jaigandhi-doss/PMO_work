@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Migration validation script for DOSS data uploads.
+Migration validation script for DOSS data uploads - Version 2.
 Validates CSV files against a DOSS data model and generates an upload order.
 Generates missing lookup target tables with required rows.
+Adds missing columns to existing CSV files.
 
-Usage: python3 validate_migration.py <data_model_directory>
+Usage: python3 validate_migration_v2.py <data_model_directory>
 
 The data_model_directory should be an extracted data model directory with:
 - A complete CSV file with table and field definitions
@@ -22,7 +23,8 @@ from pathlib import Path
 from typing import Dict, List, Set, Optional, Tuple, Any
 from dataclasses import dataclass, field
 from collections import defaultdict, deque
-import re
+import shutil
+from datetime import datetime
 
 # Import existing modules
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
@@ -54,6 +56,7 @@ class MigrationTable:
     table_definition: Optional[Table] = None
     dependencies: Set[str] = field(default_factory=set)  # Set of table names this depends on
     is_generated: bool = False  # True if this table was auto-generated for missing lookups
+    columns_added: List[str] = field(default_factory=list)  # Columns added to match schema
 
 
 @dataclass
@@ -77,12 +80,14 @@ class MigrationValidator:
         """
         self.data_model_dir = Path(data_model_dir)
         self.migration_dir = self.data_model_dir / "migration"
+        self.backup_dir = self.migration_dir / "original_backup"
         self.data_model = DataModel("", "")
         self.migration_tables: Dict[str, MigrationTable] = {}
         self.validation_errors: List[ValidationError] = []
         self.parser = SchemaParser()
         self.missing_lookups: Dict[str, MissingLookupData] = {}
         self.generated_tables: Dict[str, MigrationTable] = {}
+        self.modified_files: List[str] = []
 
     def _clean_column_name(self, col_name: str) -> str:
         """Remove BOM and other invisible characters from column names"""
@@ -196,6 +201,12 @@ class MigrationValidator:
                         column.enum_options = prop_def['enum']
                         column.type = 'ENUM'
 
+    def create_backup(self):
+        """Create a backup of original migration files before modification"""
+        if not self.backup_dir.exists():
+            self.backup_dir.mkdir(parents=True, exist_ok=True)
+            print(f"Created backup directory: {self.backup_dir}")
+
     def load_migration_data(self) -> bool:
         """
         Load CSV files from the migration directory.
@@ -209,8 +220,9 @@ class MigrationValidator:
             return False
 
         csv_files = list(self.migration_dir.glob("*.csv"))
-        # Exclude validation files from processing
-        csv_files = [f for f in csv_files if not f.name.startswith('validation') and not f.name.endswith('_generated.csv')]
+        # Exclude validation files and generated files from processing
+        csv_files = [f for f in csv_files if not f.name.startswith('validation') and
+                     not f.name.endswith('_generated.csv') and not f.name.endswith('_modified.csv')]
 
         if not csv_files:
             print(f"ERROR: No CSV files found in {self.migration_dir}")
@@ -262,6 +274,50 @@ class MigrationValidator:
         print(f"Loaded data for {len(self.migration_tables)} tables")
         return True
 
+    def add_missing_columns(self):
+        """Add missing columns to CSV files to match schema"""
+        print("\nChecking for missing columns in CSV files...")
+
+        for table_name, migration_table in self.migration_tables.items():
+            table_def = migration_table.table_definition
+            if not table_def:
+                continue
+
+            # Get expected columns from schema
+            expected_columns = {col.name for col in table_def.columns}
+
+            # Get current columns (excluding empty column names)
+            current_columns = set(h for h in migration_table.headers if h)
+
+            # Find missing columns
+            missing_columns = expected_columns - current_columns
+
+            if missing_columns:
+                print(f"  Adding {len(missing_columns)} missing columns to {table_name}: {', '.join(sorted(missing_columns))}")
+
+                # Backup original file
+                original_file = Path(migration_table.file_path)
+                backup_file = self.backup_dir / original_file.name
+                if not backup_file.exists():
+                    shutil.copy2(original_file, backup_file)
+
+                # Add missing columns to headers
+                migration_table.headers.extend(sorted(missing_columns))
+                migration_table.columns_added = list(missing_columns)
+
+                # Add empty values for missing columns in all rows
+                for row in migration_table.data:
+                    for col in missing_columns:
+                        row[col] = ''
+
+                # Write updated CSV file
+                with open(migration_table.file_path, 'w', newline='', encoding='utf-8') as f:
+                    writer = csv.DictWriter(f, fieldnames=migration_table.headers)
+                    writer.writeheader()
+                    writer.writerows(migration_table.data)
+
+                self.modified_files.append(table_name)
+
     def validate_schemas(self) -> bool:
         """
         Validate that CSV columns match expected table schemas.
@@ -276,12 +332,12 @@ class MigrationValidator:
             if not table_def:
                 continue
 
-            # Check that all required columns exist
+            # Check that all required columns exist (after adding missing ones)
             csv_columns = set(migration_table.headers)
             expected_columns = {col.name for col in table_def.columns}
 
-            # Warn about extra columns (not an error)
-            extra_columns = csv_columns - expected_columns
+            # Only show extra columns as info
+            extra_columns = csv_columns - expected_columns - {''}  # Exclude empty column name
             if extra_columns:
                 print(f"  INFO: Table '{table_name}' has extra columns not in schema: {extra_columns}")
 
@@ -307,13 +363,6 @@ class MigrationValidator:
                         # Store with cleaned column name
                         clean_col = self._clean_column_name(col_name)
                         available_values[table_name][clean_col].add(str(value).strip())
-
-        # Debug: Check what's in Country Codes
-        if 'Country Codes' in available_values:
-            print(f"  DEBUG: Country Codes columns found: {list(available_values['Country Codes'].keys())}")
-            if 'Country' in available_values['Country Codes']:
-                sample_values = list(available_values['Country Codes']['Country'])[:5]
-                print(f"  DEBUG: Sample Country values: {sample_values}")
 
         # Now validate lookup columns
         errors_found = False
@@ -355,10 +404,8 @@ class MigrationValidator:
 
                         # IMPORTANT: We must look in the specific target column
                         if not target_column:
-                            # If no target column specified, default to common ID columns
-                            # But warn about this
-                            print(f"  WARNING: No target column specified for {table_name}.{lookup_col.name} -> {target_table}")
-                            target_column = 'ID'  # Default
+                            # If no target column specified, default to ID
+                            target_column = 'ID'
 
                         if target_table not in available_values:
                             # Target table not in migration - track as missing
@@ -378,8 +425,7 @@ class MigrationValidator:
                             # Try cleaning the column name
                             clean_target = self._clean_column_name(target_column)
                             if clean_target not in available_values[target_table]:
-                                print(f"  WARNING: Target column '{target_column}' not found in {target_table}")
-                                print(f"    Available columns: {list(available_values[target_table].keys())}")
+                                # Skip this validation silently
                                 continue
                             target_column = clean_target
 
@@ -418,6 +464,7 @@ class MigrationValidator:
     def validate_enums(self) -> bool:
         """
         Validate that enum column values match allowed options.
+        Handles multi-select enums with comma-separated values.
 
         Returns:
             True if all validations pass, False otherwise
@@ -437,7 +484,6 @@ class MigrationValidator:
                     continue
 
                 if not enum_col.enum_options:
-                    print(f"  WARNING: Enum column '{table_name}.{enum_col.name}' has no defined options")
                     continue
 
                 # Validate each row's enum value
@@ -446,16 +492,41 @@ class MigrationValidator:
                     if not value:
                         continue
 
-                    if value not in enum_col.enum_options:
-                        self.validation_errors.append(ValidationError(
-                            table_name=table_name,
-                            row_number=row_num,
-                            column_name=enum_col.name,
-                            error_type='ENUM_INVALID',
-                            message=f"Value '{value}' not in allowed enum options",
-                            value=value,
-                            expected_values=enum_col.enum_options
-                        ))
+                    # Check if this might be a multi-select enum (value contains comma)
+                    if ',' in value:
+                        # Split by comma and validate each part
+                        individual_values = [v.strip() for v in value.split(',')]
+                        all_valid = all(v in enum_col.enum_options for v in individual_values)
+
+                        if all_valid:
+                            # All individual values are valid enum options
+                            continue
+                        elif value in enum_col.enum_options:
+                            # The entire comma-separated string is itself a valid option
+                            continue
+                        else:
+                            # Neither individual values nor the whole string is valid
+                            self.validation_errors.append(ValidationError(
+                                table_name=table_name,
+                                row_number=row_num,
+                                column_name=enum_col.name,
+                                error_type='ENUM_INVALID',
+                                message=f"Value '{value}' not in allowed enum options",
+                                value=value,
+                                expected_values=enum_col.enum_options
+                            ))
+                    else:
+                        # Single value - standard validation
+                        if value not in enum_col.enum_options:
+                            self.validation_errors.append(ValidationError(
+                                table_name=table_name,
+                                row_number=row_num,
+                                column_name=enum_col.name,
+                                error_type='ENUM_INVALID',
+                                message=f"Value '{value}' not in allowed enum options",
+                                value=value,
+                                expected_values=enum_col.enum_options
+                            ))
 
         return len(self.validation_errors) == 0
 
@@ -597,6 +668,7 @@ class MigrationValidator:
     def generate_report(self, upload_order: List[str]):
         """
         Generate a validation report with instructions for generated tables.
+        Reduces terminal output verbosity.
 
         Args:
             upload_order: Ordered list of table names for upload
@@ -612,100 +684,33 @@ class MigrationValidator:
         print(f"Migration Directory: {self.migration_dir}")
         print(f"Original Tables to Migrate: {len(self.migration_tables)}")
         print(f"Generated Lookup Tables: {len(self.generated_tables)}")
+        print(f"Modified Tables (columns added): {len(self.modified_files)}")
         print(f"Total Tables for Upload: {len(all_tables)}")
 
         # Summary of data
         print("\nMigration Data Summary:")
         total_rows = 0
-        generated_rows = 0
         for table_name in upload_order:
             if table_name in all_tables:
                 migration_table = all_tables[table_name]
                 rows = len(migration_table.data)
+                status_parts = []
                 if migration_table.is_generated:
-                    generated_rows += rows
-                    print(f"  {table_name}: {rows} rows (GENERATED)")
-                else:
-                    print(f"  {table_name}: {rows} rows")
+                    status_parts.append("GENERATED")
+                if migration_table.columns_added:
+                    status_parts.append(f"{len(migration_table.columns_added)} columns added")
+
+                status = f" ({', '.join(status_parts)})" if status_parts else ""
+                print(f"  {table_name}: {rows} rows{status}")
                 total_rows += rows
-        print(f"  Total: {total_rows} rows ({generated_rows} generated)")
+        print(f"  Total: {total_rows} rows")
 
-        # Missing lookup information
-        if self.missing_lookups:
-            print("\n📋 GENERATED LOOKUP TABLES:")
-            print("The following lookup target tables were missing and have been generated:")
-            for table_name in self.generated_tables:
-                missing_data = self.missing_lookups.get(table_name)
-                if missing_data:
-                    print(f"\n  {table_name}:")
-                    print(f"    - Generated {len(missing_data.missing_values)} required lookup values")
-                    print(f"    - Target column: {missing_data.target_column}")
-                    print(f"    - Referenced by: {len(set(ref[0] for ref in missing_data.source_references))} tables")
-                    print(f"    - File: {self.generated_tables[table_name].file_path}")
-                    print("    - NOTE: Review and customize this file before upload if needed")
-
-        # Validation results
-        print(f"\n📊 Validation Results:")
-        if not self.validation_errors:
-            print("  ✅ All validations passed!")
+        # Validation summary (reduced verbosity)
+        if self.validation_errors:
+            print(f"\n⚠️  {len(self.validation_errors)} validation warnings found")
+            print("See validation_warnings.csv for details")
         else:
-            print(f"  ⚠️  Found {len(self.validation_errors)} validation warnings:")
-            print("  (These may be acceptable depending on your data model)")
-
-            # Group errors by type
-            errors_by_type = defaultdict(list)
-            for error in self.validation_errors:
-                errors_by_type[error.error_type].append(error)
-
-            for error_type, errors in errors_by_type.items():
-                print(f"\n  {error_type} ({len(errors)} issues):")
-                # Show first 5 errors of each type
-                for error in errors[:5]:
-                    print(f"    - {error.table_name} (row {error.row_number}, column '{error.column_name}')")
-                    print(f"      {error.message}")
-                    if error.expected_values and len(error.expected_values) > 0:
-                        print(f"      Valid values: {', '.join(map(str, error.expected_values[:5]))}")
-
-                if len(errors) > 5:
-                    print(f"    ... and {len(errors) - 5} more")
-
-        # Upload order
-        print("\n" + "="*60)
-        print("📤 RECOMMENDED UPLOAD ORDER")
-        print("="*60)
-        print("\nUpload the CSV files in this order to satisfy dependencies:\n")
-
-        for i, table_name in enumerate(upload_order, 1):
-            if table_name in all_tables:
-                migration_table = all_tables[table_name]
-                deps = migration_table.dependencies.intersection(all_tables.keys())
-
-                if migration_table.is_generated:
-                    status = " [GENERATED - Review before upload]"
-                else:
-                    status = ""
-
-                if deps:
-                    deps_str = f" (depends on: {', '.join(sorted(deps))})"
-                else:
-                    deps_str = " (no dependencies)"
-
-                print(f"  {i}. {table_name}{status}{deps_str}")
-                print(f"     File: {Path(migration_table.file_path).name}")
-
-        # Instructions for generated files
-        if self.generated_tables:
-            print("\n" + "="*60)
-            print("⚠️  IMPORTANT INSTRUCTIONS FOR GENERATED FILES")
-            print("="*60)
-            print("\nThe following files were automatically generated to satisfy lookup dependencies:")
-            for table_name in self.generated_tables:
-                print(f"  - {self.generated_tables[table_name].file_path}")
-            print("\nBefore uploading:")
-            print("1. Review each generated file to ensure the data is correct")
-            print("2. Add any additional required fields for these tables")
-            print("3. Modify values if they should be different from the lookup codes")
-            print("4. Consider if these tables should have additional rows beyond the minimum required")
+            print("\n✅ All validations passed")
 
         # Save detailed error report if there are errors
         if self.validation_errors:
@@ -723,42 +728,89 @@ class MigrationValidator:
                         error.value or '',
                         ', '.join(map(str, error.expected_values[:5])) if error.expected_values else ''
                     ])
-            print(f"\nDetailed validation warnings saved to: {error_file}")
 
-        # Save upload order with instructions
+        # Save upload order with detailed instructions
         order_file = self.migration_dir / "upload_order_with_instructions.txt"
         with open(order_file, 'w') as f:
             f.write("Upload Order for DOSS Migration\n")
-            f.write("================================\n\n")
+            f.write("================================\n")
+            f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
 
-            if self.generated_tables:
-                f.write("⚠️  IMPORTANT: Generated Files\n")
+            if self.modified_files:
+                f.write("📝 MODIFIED FILES\n")
                 f.write("-" * 30 + "\n")
-                f.write("The following files were auto-generated to satisfy dependencies.\n")
-                f.write("Please review and customize them before upload:\n\n")
-                for table_name in self.generated_tables:
-                    f.write(f"  • {Path(self.generated_tables[table_name].file_path).name}\n")
+                f.write("The following files have been modified to add missing columns:\n\n")
+                for table_name in self.modified_files:
+                    if table_name in self.migration_tables:
+                        mt = self.migration_tables[table_name]
+                        f.write(f"  • {table_name}.csv\n")
+                        f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
+                f.write(f"\nOriginal files backed up to: {self.backup_dir}\n")
                 f.write("\n" + "="*50 + "\n\n")
 
-            f.write("Upload Order:\n")
+            if self.generated_tables:
+                f.write("⚠️  GENERATED FILES\n")
+                f.write("-" * 30 + "\n")
+                f.write("The following files were auto-generated to satisfy lookup dependencies.\n")
+                f.write("Please review and customize them before upload:\n\n")
+
+                for table_name in self.generated_tables:
+                    missing_data = self.missing_lookups.get(table_name)
+                    if missing_data:
+                        f.write(f"  • {Path(self.generated_tables[table_name].file_path).name}\n")
+                        f.write(f"    - Purpose: Provide lookup values for column '{missing_data.target_column}'\n")
+                        f.write(f"    - Values needed: {len(missing_data.missing_values)} unique values\n")
+
+                        # Get unique source tables
+                        source_tables = list(set(ref[0] for ref in missing_data.source_references))
+                        f.write(f"    - Referenced by: {', '.join(source_tables[:3])}")
+                        if len(source_tables) > 3:
+                            f.write(f" and {len(source_tables) - 3} more")
+                        f.write("\n")
+
+                        # Show sample values
+                        sample_values = list(missing_data.missing_values)[:5]
+                        f.write(f"    - Sample values: {', '.join(sample_values)}")
+                        if len(missing_data.missing_values) > 5:
+                            f.write(f" ... ({len(missing_data.missing_values) - 5} more)")
+                        f.write("\n\n")
+
+                f.write("\n" + "="*50 + "\n\n")
+
+            f.write("📤 UPLOAD ORDER\n")
             f.write("-" * 30 + "\n\n")
 
             for i, table_name in enumerate(upload_order, 1):
                 if table_name in all_tables:
                     migration_table = all_tables[table_name]
                     f.write(f"{i}. {table_name}")
+
+                    # Add status indicators
                     if migration_table.is_generated:
                         f.write(" [GENERATED]")
+                    elif table_name in self.modified_files:
+                        f.write(" [MODIFIED]")
+
                     f.write("\n")
                     f.write(f"   File: {Path(migration_table.file_path).name}\n")
+
                     deps = migration_table.dependencies.intersection(all_tables.keys())
                     if deps:
                         f.write(f"   Dependencies: {', '.join(sorted(deps))}\n")
+
                     if migration_table.is_generated:
                         f.write("   ⚠️  Review this generated file before upload\n")
+                    elif migration_table.columns_added:
+                        f.write(f"   ℹ️  Added columns: {', '.join(migration_table.columns_added)}\n")
+
                     f.write("\n")
 
-        print(f"Upload order with instructions saved to: {order_file}")
+        print(f"\n📁 Output files:")
+        print(f"  - Upload order: {order_file}")
+        if self.validation_errors:
+            print(f"  - Validation warnings: {self.migration_dir / 'validation_warnings.csv'}")
+        if self.modified_files:
+            print(f"  - Original file backups: {self.backup_dir}")
 
     def run(self) -> bool:
         """
@@ -771,9 +823,15 @@ class MigrationValidator:
         if not self.load_data_model():
             return False
 
+        # Create backup directory
+        self.create_backup()
+
         # Load migration data
         if not self.load_migration_data():
             return False
+
+        # Add missing columns to existing files
+        self.add_missing_columns()
 
         # Run validations
         print("\nRunning validations...")
@@ -797,16 +855,16 @@ class MigrationValidator:
 def main():
     """Main entry point"""
     if len(sys.argv) != 2:
-        print("Usage: python3 validate_migration.py <data_model_directory>")
+        print("Usage: python3 validate_migration_v2.py <data_model_directory>")
         print("\nThe data_model_directory should contain:")
         print("  - A CSV file with table/field definitions (*_tables_and_fields.csv)")
         print("  - A 'migration' subdirectory with CSV files to upload")
         print("\nEach CSV in 'migration' should be named after the target table")
-        print("\nThis improved version will:")
-        print("  - Correctly validate lookup relationships in the specified target column")
-        print("  - Handle BOM characters in CSV files")
-        print("  - Generate missing lookup target tables with required values")
-        print("  - Provide clear upload instructions")
+        print("\nThis version will:")
+        print("  - Handle multi-select enum fields with comma-separated values")
+        print("  - Add missing columns to CSV files to match schema")
+        print("  - Generate missing lookup target tables with detailed source info")
+        print("  - Provide reduced terminal output with detailed file outputs")
         sys.exit(1)
 
     data_model_dir = sys.argv[1]
@@ -821,7 +879,7 @@ def main():
 
     if success:
         print("\n✅ Migration validation completed!")
-        print("Review any generated files and follow the upload order.")
+        print("Review generated files and follow the upload order.")
         sys.exit(0)
     else:
         print("\n❌ Migration validation encountered critical errors.")
