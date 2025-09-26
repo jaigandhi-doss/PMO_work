@@ -220,9 +220,10 @@ class MigrationValidator:
             return False
 
         csv_files = list(self.migration_dir.glob("*.csv"))
-        # Exclude validation files and generated files from processing
+        # Exclude validation files, generated files, and updated files from processing
         csv_files = [f for f in csv_files if not f.name.startswith('validation') and
-                     not f.name.endswith('_generated.csv') and not f.name.endswith('_modified.csv')]
+                     not f.name.endswith('_generated.csv') and
+                     not f.name.endswith('_updated.csv')]
 
         if not csv_files:
             print(f"ERROR: No CSV files found in {self.migration_dir}")
@@ -310,12 +311,17 @@ class MigrationValidator:
                     for col in missing_columns:
                         row[col] = ''
 
-                # Write updated CSV file
-                with open(migration_table.file_path, 'w', newline='', encoding='utf-8') as f:
+                # Create new filename with _updated suffix
+                updated_file = original_file.parent / f"{original_file.stem}_updated{original_file.suffix}"
+
+                # Write updated CSV file with new name
+                with open(updated_file, 'w', newline='', encoding='utf-8') as f:
                     writer = csv.DictWriter(f, fieldnames=migration_table.headers)
                     writer.writeheader()
                     writer.writerows(migration_table.data)
 
+                # Update the file path in migration table
+                migration_table.file_path = str(updated_file)
                 self.modified_files.append(table_name)
 
     def validate_schemas(self) -> bool:
