@@ -496,9 +496,9 @@ class MigrationValidator:
                     if ',' in value:
                         # Split by comma and validate each part
                         individual_values = [v.strip() for v in value.split(',')]
-                        all_valid = all(v in enum_col.enum_options for v in individual_values)
+                        all_valid = all(v in enum_col.enum_options for v in individual_values if v)  # Skip empty values
 
-                        if all_valid:
+                        if all_valid and individual_values:  # Ensure we have at least one value
                             # All individual values are valid enum options
                             continue
                         elif value in enum_col.enum_options:
@@ -506,12 +506,19 @@ class MigrationValidator:
                             continue
                         else:
                             # Neither individual values nor the whole string is valid
+                            # Provide helpful error message
+                            invalid_parts = [v for v in individual_values if v and v not in enum_col.enum_options]
+                            if invalid_parts:
+                                msg = f"Value '{value}' contains invalid options: {', '.join(invalid_parts)}"
+                            else:
+                                msg = f"Value '{value}' not in allowed enum options"
+
                             self.validation_errors.append(ValidationError(
                                 table_name=table_name,
                                 row_number=row_num,
                                 column_name=enum_col.name,
                                 error_type='ENUM_INVALID',
-                                message=f"Value '{value}' not in allowed enum options",
+                                message=msg,
                                 value=value,
                                 expected_values=enum_col.enum_options
                             ))
