@@ -80,7 +80,6 @@ class MigrationValidator:
         """
         self.data_model_dir = Path(data_model_dir)
         self.migration_dir = self.data_model_dir / "migration"
-        self.backup_dir = self.migration_dir / "original_backup"
         self.data_model = DataModel("", "")
         self.migration_tables: Dict[str, MigrationTable] = {}
         self.validation_errors: List[ValidationError] = []
@@ -88,6 +87,7 @@ class MigrationValidator:
         self.missing_lookups: Dict[str, MissingLookupData] = {}
         self.generated_tables: Dict[str, MigrationTable] = {}
         self.modified_files: List[str] = []
+        self.backup_dir: Optional[Path] = None
 
     def _clean_column_name(self, col_name: str) -> str:
         """Remove BOM and other invisible characters from column names"""
@@ -201,11 +201,6 @@ class MigrationValidator:
                         column.enum_options = prop_def['enum']
                         column.type = 'ENUM'
 
-    def create_backup(self):
-        """Create a backup of original migration files before modification"""
-        if not self.backup_dir.exists():
-            self.backup_dir.mkdir(parents=True, exist_ok=True)
-            print(f"Created backup directory: {self.backup_dir}")
 
     def load_migration_data(self) -> bool:
         """
@@ -220,7 +215,7 @@ class MigrationValidator:
             return False
 
         csv_files = list(self.migration_dir.glob("*.csv"))
-        # Exclude validation files, generated files, and updated files from processing
+        # Exclude validation files, generated files, original backups, and updated files from processing
         csv_files = [f for f in csv_files if not f.name.startswith('validation') and
                      not f.name.endswith('_generated.csv') and
                      not f.name.endswith('_updated.csv')]
@@ -275,9 +270,18 @@ class MigrationValidator:
         print(f"Loaded data for {len(self.migration_tables)} tables")
         return True
 
+    def create_backup(self):
+        """Create backup directory and copy original files"""
+        self.backup_dir = self.migration_dir / 'original_backup'
+        self.backup_dir.mkdir(exist_ok=True)
+        return self.backup_dir
+
     def add_missing_columns(self):
         """Add missing columns to CSV files to match schema"""
         print("\nChecking for missing columns in CSV files...")
+
+        # Create backup directory if we'll be modifying any files
+        backup_created = False
 
         for table_name, migration_table in self.migration_tables.items():
             table_def = migration_table.table_definition
@@ -294,12 +298,18 @@ class MigrationValidator:
             missing_columns = expected_columns - current_columns
 
             if missing_columns:
+                # Create backup directory on first modification
+                if not backup_created:
+                    self.create_backup()
+                    backup_created = True
+
                 print(f"  Adding {len(missing_columns)} missing columns to {table_name}: {', '.join(sorted(missing_columns))}")
 
-                # Backup original file
                 original_file = Path(migration_table.file_path)
+
+                # Copy original file to backup directory
                 backup_file = self.backup_dir / original_file.name
-                if not backup_file.exists():
+                if not backup_file.exists():  # Only backup if we haven't already
                     shutil.copy2(original_file, backup_file)
 
                 # Add missing columns to headers
@@ -758,7 +768,8 @@ class MigrationValidator:
                         mt = self.migration_tables[table_name]
                         f.write(f"  • {table_name}.csv\n")
                         f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
-                f.write(f"\nOriginal files backed up to: {self.backup_dir}\n")
+                if self.backup_dir and self.backup_dir.exists():
+                    f.write(f"\nOriginal files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}\n")
                 f.write("\n" + "="*50 + "\n\n")
 
             if self.generated_tables:
@@ -822,8 +833,8 @@ class MigrationValidator:
         print(f"  - Upload order: {order_file}")
         if self.validation_errors:
             print(f"  - Validation warnings: {self.migration_dir / 'validation_warnings.csv'}")
-        if self.modified_files:
-            print(f"  - Original file backups: {self.backup_dir}")
+        if self.backup_dir and self.backup_dir.exists():
+            print(f"  - Original files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}")
 
     def run(self) -> bool:
         """
@@ -835,9 +846,6 @@ class MigrationValidator:
         # Load data model
         if not self.load_data_model():
             return False
-
-        # Create backup directory
-        self.create_backup()
 
         # Load migration data
         if not self.load_migration_data():

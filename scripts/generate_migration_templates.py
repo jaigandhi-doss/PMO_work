@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""
+Generate migration template CSVs from extracted data model folders.
+
+Creates a 'migration_schemas' folder containing CSV templates for each table,
+with headers and a type hint row to guide data entry.
+"""
+
+import os
+import sys
+import csv
+import json
+from pathlib import Path
+from typing import Dict, List, Any, Optional
+import re
+
+
+def find_reference_csv(data_model_dir: Path) -> Optional[Path]:
+    """Find the tables and fields reference CSV in the data model directory."""
+    # Look for CSV files with expected naming patterns
+    patterns = [
+        '*_tables_and_fields.csv',
+        '*_complete_tables_and_fields.csv',
+        'tables_and_fields.csv'
+    ]
+
+    for pattern in patterns:
+        csv_files = list(data_model_dir.glob(pattern))
+        if csv_files:
+            return csv_files[0]
+
+    # If no pattern matches, look for any CSV with the right columns
+    for csv_file in data_model_dir.glob('*.csv'):
+        try:
+            with open(csv_file, 'r', encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                headers = reader.fieldnames
+                # Check for expected columns
+                if headers and 'Table Name' in headers and 'Field Name' in headers:
+                    return csv_file
+        except Exception:
+            continue
+
+    return None
+
+
+def find_enum_analysis(data_model_dir: Path) -> Optional[Path]:
+    """Find the enum analysis CSV file if it exists."""
+    enum_dir = data_model_dir / 'enum_analysis'
+    if enum_dir.exists():
+        enum_csv = enum_dir / 'enum_fields.csv'
+        if enum_csv.exists():
+            return enum_csv
+    return None
+
+
+def load_enum_data(enum_csv_path: Path) -> Dict[str, Dict[str, str]]:
+    """Load enum data from the enum analysis CSV."""
+    enum_data = {}
+    try:
+        with open(enum_csv_path, 'r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                table_name = row.get('Table Name', '')
+                field_name = row.get('Column Name', '')
+                allowed_values = row.get('Allowed Values', '')
+
+                if table_name and field_name and allowed_values:
+                    if table_name not in enum_data:
+                        enum_data[table_name] = {}
+                    # Format as set notation for clarity
+                    enum_data[table_name][field_name] = allowed_values
+    except Exception as e:
+        print(f"Warning: Could not load enum data: {e}")
+
+    return enum_data
+
+
+def parse_reference_csv(csv_path: Path) -> Dict[str, List[Dict[str, Any]]]:
+    """Parse the reference CSV and organize fields by table."""
+    tables = {}
+
+    with open(csv_path, 'r', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+
+        for row in reader:
+            table_name = row.get('Table Name', '').strip()
+            if not table_name:
+                continue
+
+            if table_name not in tables:
+                tables[table_name] = []
+
+            field_info = {
+                'field_name': row.get('Field Name', '').strip(),
+                'field_type': row.get('Field Type', '').strip(),
+                'lookup_field': row.get('Field Looks Up to Field (Name)', '').strip(),
+                'lookup_table': row.get('Field Looks Up to Table (Name)', '').strip()
+            }
+
+            # Only add if field has a name
+            if field_info['field_name']:
+                tables[table_name].append(field_info)
+
+    return tables
+
+
+def generate_type_hint(field_info: Dict[str, Any], enum_data: Dict[str, Dict[str, str]], table_name: str) -> str:
+    """Generate the type hint for a field based on its type and metadata."""
+    field_name = field_info['field_name']
+    field_type = field_info['field_type'].upper() if field_info['field_type'] else ''
+
+    # Check for ID field
+    if field_type == 'ID' or field_name.lower() == 'id':
+        return 'DOSS ID - delete before upload'
+
+    # Check for LOOKUP
+    if 'LOOKUP' in field_type:
+        if field_info['lookup_table'] and field_info['lookup_field']:
+            return f"LOOKUP TO: {field_info['lookup_field']} ON {field_info['lookup_table']}"
+        else:
+            return 'LOOKUP (reference table unknown)'
+
+    # Check for ENUM
+    if field_type == 'ENUM' or field_type == 'SELECT':
+        # First check enum_data
+        if table_name in enum_data and field_name in enum_data[table_name]:
+            allowed_values = enum_data[table_name][field_name]
+            return f"ENUM: {{{allowed_values}}}"
+        else:
+            return 'ENUM (options not found)'
+
+    # Common field types with hints
+    type_hints = {
+        'STRING': 'TEXT',
+        'TEXT': 'TEXT',
+        'NUMBER': 'NUMBER',
+        'INTEGER': 'INTEGER',
+        'FLOAT': 'DECIMAL',
+        'BOOLEAN': 'TRUE/FALSE',
+        'BOOL': 'TRUE/FALSE',
+        'DATE': 'DATE (YYYY-MM-DD)',
+        'DATETIME': 'DATETIME (YYYY-MM-DD HH:MM:SS)',
+        'TIMESTAMP': 'TIMESTAMP',
+        'EMAIL': 'EMAIL',
+        'URL': 'URL',
+        'PHONE': 'PHONE',
+        'CURRENCY': 'CURRENCY',
+        'PERCENTAGE': 'PERCENTAGE',
+        'JSON': 'JSON',
+        'ARRAY': 'ARRAY/LIST'
+    }
+
+    # Check for array types
+    if field_type.startswith('ARRAY'):
+        inner_type = field_type.replace('ARRAY<', '').replace('>', '').strip()
+        if inner_type:
+            return f"ARRAY of {inner_type}"
+        return 'ARRAY/LIST'
+
+    # Return mapped type or original type
+    return type_hints.get(field_type, field_type if field_type else 'TEXT')
+
+
+def sanitize_filename(name: str) -> str:
+    """Sanitize table name for use as filename."""
+    # Replace problematic characters
+    sanitized = re.sub(r'[<>:"/\\|?*]', '_', name)
+    # Remove leading/trailing spaces and dots
+    sanitized = sanitized.strip(' .')
+    # Limit length
+    if len(sanitized) > 200:
+        sanitized = sanitized[:200]
+    return sanitized
+
+
+def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] = None, debug: bool = False):
+    """Create migration template CSVs from data model directory."""
+
+    # Find reference CSV
+    reference_csv = find_reference_csv(data_model_dir)
+    if not reference_csv:
+        print(f"Error: Could not find reference CSV in {data_model_dir}")
+        sys.exit(1)
+
+    print(f"Found reference CSV: {reference_csv.name}")
+
+    # Load enum data if available
+    enum_csv = find_enum_analysis(data_model_dir)
+    enum_data = {}
+    if enum_csv:
+        print(f"Found enum analysis: {enum_csv.name}")
+        enum_data = load_enum_data(enum_csv)
+
+    # Parse reference CSV
+    tables = parse_reference_csv(reference_csv)
+    print(f"Found {len(tables)} tables in data model")
+
+    if debug:
+        print("\nDebug: Tables found:")
+        for table_name, fields in tables.items():
+            field_count = len([f for f in fields if f['field_name']])
+            print(f"  - {table_name}: {field_count} fields")
+
+    # Create output directory
+    if output_dir is None:
+        output_dir = data_model_dir / 'migration_schemas'
+
+    output_dir.mkdir(exist_ok=True)
+    print(f"\nCreating migration templates in: {output_dir}")
+
+    # Generate template CSV for each table
+    created_files = []
+    skipped_tables = []
+
+    for table_name, fields in tables.items():
+        if not fields:
+            skipped_tables.append((table_name, "No fields found"))
+            continue
+
+        # Get field names for headers
+        field_names = [field['field_name'] for field in fields if field['field_name']]
+
+        if not field_names:
+            skipped_tables.append((table_name, "All fields have empty names"))
+            continue
+
+        # Create CSV filename
+        safe_name = sanitize_filename(table_name)
+        csv_filename = output_dir / f"{safe_name}.csv"
+
+        # Write CSV with headers and type hint row
+        try:
+            with open(csv_filename, 'w', newline='', encoding='utf-8') as f:
+                writer = csv.writer(f)
+
+                # Write headers
+                writer.writerow(field_names)
+
+                # Write type hint row
+                type_hints = []
+                for field in fields:
+                    if field['field_name']:
+                        hint = generate_type_hint(field, enum_data, table_name)
+                        type_hints.append(hint)
+
+                writer.writerow(type_hints)
+
+                # Optionally add a blank row for actual data entry
+                writer.writerow([''] * len(field_names))
+
+            created_files.append((table_name, csv_filename.name))
+        except Exception as e:
+            skipped_tables.append((table_name, f"Error writing file: {e}"))
+
+    # Create summary file
+    summary_file = output_dir / 'TEMPLATE_GUIDE.md'
+    with open(summary_file, 'w', encoding='utf-8') as f:
+        f.write("# Migration Template Guide\n\n")
+        f.write("This folder contains CSV templates for data migration.\n\n")
+        f.write("## How to Use\n\n")
+        f.write("1. Each CSV file corresponds to a table in the data model\n")
+        f.write("2. The first row contains the field names (column headers)\n")
+        f.write("3. The second row contains type hints:\n")
+        f.write("   - `DOSS ID - delete before upload`: System-generated ID, remove this column\n")
+        f.write("   - `LOOKUP TO: field ON table`: Reference to another table's field\n")
+        f.write("   - `ENUM: {option1, option2, ...}`: Must be one of the listed values\n")
+        f.write("   - Other types: Follow the format indicated (TEXT, NUMBER, DATE, etc.)\n")
+        f.write("4. Add your data starting from row 3\n\n")
+        f.write("## Important Notes\n\n")
+        f.write("- Remove ID columns before uploading to DOSS\n")
+        f.write("- Ensure LOOKUP values exist in referenced tables\n")
+        f.write("- ENUM values must match exactly (case-sensitive)\n")
+        f.write("- Upload tables in dependency order (referenced tables first)\n\n")
+        f.write("## Tables in this Migration\n\n")
+        for table_name, filename in sorted(created_files):
+            f.write(f"- **{table_name}**: `{filename}`\n")
+
+    print(f"\n✅ Created {len(created_files)} template CSV files")
+
+    if skipped_tables:
+        print(f"\n⚠️  Skipped {len(skipped_tables)} tables:")
+        for table_name, reason in skipped_tables:
+            print(f"   - {table_name}: {reason}")
+
+    print(f"\n📄 Guide saved to: {summary_file.name}")
+    print("\nMigration templates ready for data entry!")
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python generate_migration_templates.py <data_model_directory> [output_directory] [--debug]")
+        print("\nExample:")
+        print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000")
+        print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000 --debug")
+        print("\nThis will create a 'migration_schemas' folder with CSV templates for each table.")
+        sys.exit(1)
+
+    data_model_dir = Path(sys.argv[1])
+
+    if not data_model_dir.exists():
+        print(f"Error: Directory '{data_model_dir}' does not exist")
+        sys.exit(1)
+
+    output_dir = None
+    debug = False
+
+    # Parse additional arguments
+    for arg in sys.argv[2:]:
+        if arg == '--debug':
+            debug = True
+        elif not output_dir:
+            output_dir = Path(arg)
+
+    create_migration_templates(data_model_dir, output_dir, debug)
+
+
+if __name__ == "__main__":
+    main()
