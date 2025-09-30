@@ -57,6 +57,7 @@ class MigrationTable:
     dependencies: Set[str] = field(default_factory=set)  # Set of table names this depends on
     is_generated: bool = False  # True if this table was auto-generated for missing lookups
     columns_added: List[str] = field(default_factory=list)  # Columns added to match schema
+    had_type_hint_row: bool = False  # True if a type hint row was found and removed
 
 
 @dataclass
@@ -93,6 +94,51 @@ class MigrationValidator:
         """Remove BOM and other invisible characters from column names"""
         # Remove BOM character if present
         return col_name.replace('\ufeff', '').strip()
+
+    def _is_type_hint_row(self, row: Dict[str, str]) -> bool:
+        """
+        Detect if a row is a type hint row from the migration template.
+
+        Type hint rows contain hints like "LOOKUP TO:", "ENUM:", "TEXT", etc.
+        We check if multiple cells match common type hint patterns.
+        """
+        type_hint_patterns = [
+            'LOOKUP TO:',
+            'ENUM:',
+            'DOSS ID - delete before upload',
+            'TEXT',
+            'NUMBER',
+            'INTEGER',
+            'DECIMAL',
+            'TRUE/FALSE',
+            'DATE (',
+            'DATETIME (',
+            'TIMESTAMP',
+            'EMAIL',
+            'URL',
+            'PHONE',
+            'CURRENCY',
+            'PERCENTAGE',
+            'JSON',
+            'ARRAY',
+            '(options not found)'
+        ]
+
+        # Count how many cells match type hint patterns
+        matches = 0
+        non_empty_cells = 0
+
+        for value in row.values():
+            if value and value.strip():
+                non_empty_cells += 1
+                value_upper = value.strip().upper()
+                for pattern in type_hint_patterns:
+                    if pattern.upper() in value_upper:
+                        matches += 1
+                        break
+
+        # If more than 50% of non-empty cells match type hint patterns, it's a type hint row
+        return non_empty_cells > 0 and matches >= max(2, non_empty_cells * 0.5)
 
     def load_data_model(self) -> bool:
         """
@@ -272,19 +318,42 @@ class MigrationValidator:
                     migration_table.headers = [self._clean_column_name(col) for col in reader.fieldnames]
                     # Create a mapping from original to cleaned names
                     col_mapping = {orig: clean for orig, clean in zip(reader.fieldnames, migration_table.headers)}
-                    # Read data with cleaned column names
+                    # Read data with cleaned column names, filtering out type hint rows
                     migration_table.data = []
-                    for row in reader:
+                    for row_num, row in enumerate(reader, start=1):
                         cleaned_row = {col_mapping.get(k, k): v for k, v in row.items()}
+
+                        # Check if this is a type hint row
+                        if self._is_type_hint_row(cleaned_row):
+                            migration_table.had_type_hint_row = True
+                            continue  # Skip this row
+
+                        # Skip completely empty rows
+                        if all(not v or not v.strip() for v in cleaned_row.values()):
+                            continue
+
                         migration_table.data.append(cleaned_row)
                 else:
                     migration_table.headers = []
                     migration_table.data = []
 
             self.migration_tables[matching_table.name] = migration_table
-            print(f"  Loaded {len(migration_table.data)} rows for table '{matching_table.name}'")
+            rows_text = f"{len(migration_table.data)} rows"
+            if migration_table.had_type_hint_row:
+                rows_text += " (type hint row removed)"
+            print(f"  Loaded {rows_text} for table '{matching_table.name}'")
 
         print(f"Loaded data for {len(self.migration_tables)} tables")
+
+        # Warn about tables with type hint rows
+        tables_with_hints = [name for name, table in self.migration_tables.items() if table.had_type_hint_row]
+        if tables_with_hints:
+            print(f"\n⚠️  WARNING: {len(tables_with_hints)} table(s) contain type hint rows:")
+            for table_name in sorted(tables_with_hints):
+                print(f"   - {table_name}")
+            print("\nType hint rows have been automatically excluded from validation.")
+            print("Please remove the type hint row (typically row 2) from these CSV files before uploading to DOSS.")
+
         return True
 
     def create_backup(self):
@@ -726,6 +795,12 @@ class MigrationValidator:
         print(f"Original Tables to Migrate: {len(self.migration_tables)}")
         print(f"Generated Lookup Tables: {len(self.generated_tables)}")
         print(f"Modified Tables (columns added): {len(self.modified_files)}")
+
+        # Report type hint rows
+        tables_with_hints = [name for name, table in self.migration_tables.items() if table.had_type_hint_row]
+        if tables_with_hints:
+            print(f"Tables with type hint rows: {len(tables_with_hints)}")
+
         print(f"Total Tables for Upload: {len(all_tables)}")
 
         # Summary of data
@@ -788,6 +863,19 @@ class MigrationValidator:
                         f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
                 if self.backup_dir and self.backup_dir.exists():
                     f.write(f"\nOriginal files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}\n")
+                f.write("\n" + "="*50 + "\n\n")
+
+            # Check for type hint rows
+            tables_with_hints = [name for name, table in self.migration_tables.items() if table.had_type_hint_row]
+            if tables_with_hints:
+                f.write("⚠️  TYPE HINT ROWS DETECTED\n")
+                f.write("-" * 30 + "\n")
+                f.write("The following files contain type hint rows (row 2) that should be removed before upload:\n\n")
+                for table_name in sorted(tables_with_hints):
+                    f.write(f"  • {table_name}.csv\n")
+                f.write("\nType hint rows have been automatically excluded from validation,\n")
+                f.write("but you should manually delete them from the CSV files before uploading to DOSS.\n")
+                f.write("These rows typically contain values like 'TEXT', 'LOOKUP TO:', 'ENUM:', etc.\n")
                 f.write("\n" + "="*50 + "\n\n")
 
             if self.generated_tables:
