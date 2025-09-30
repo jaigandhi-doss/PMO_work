@@ -132,7 +132,6 @@ mkdir <extracted_model_dir>/migration
 python3 scripts/validate_migration.py <extracted_model_dir>
 
 # Example with test data
-python3 scripts/create_realistic_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
 python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
 ```
 
