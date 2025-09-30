@@ -6,19 +6,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Python-based database schema visualization tool that extracts and describes the data model for a specified organization on the DOSS platform. The project fetches table schemas via GraphQL API, analyzes relationships through LOOKUP columns and parent-child hierarchies, and generates multiple visualization formats.
 
-DOSS organizes its data model using tables, lookup columns, child tables, and tables that appear on workspaces. The objective of this project is to retrieve all of the tables and their schemas (along with their ids) and create two things:
-1. An easy reference guide, in the form of a csv that records all of the tables, their fields, and relations between fields
-2. A visualization (or a couple of them) of that schema
+DOSS organizes its data model using tables, lookup columns, child tables, and tables that appear on workspaces. This project supports a 3-step workflow for data model analysis and migration:
 
-Later extensions of the project could see the addition of more sophisticated analytical tools, but this is strictly optional and not a priority. Currently the project includes some code for a cycle detection algorithm, but the current priority should be getting the core functionality working. The codebase needs to be refactored to separate out key functionality so that it can be developed and debugged independently. Currently, the code does not successfully retreive child tables, or tables which appear on other table's workspaces.
+1. **Data Model Extraction**: Retrieve all tables and schemas (including child tables and workspace relationships) and generate:
+   - Easy reference CSV with all tables, fields, and relations
+   - Interactive visualizations of the schema
+   - Analysis of enum fields with allowed values
+
+2. **Migration Template Generation**: Generate pre-formatted CSV templates for data migration based on the extracted schema
+
+3. **Migration Validation**: Validate planned migration data against the schema, checking lookup references, enum values, and generating upload order
 
 These are the key relations between tables:
-1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B. 
+1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B.
       This depends on the more specific relation: FIELD_LOOKS_UP_TO(A.X, B.Y), which holds if field X on Table A looks up to field Y on Table B
 2. IS_CHILD_OF(A, B). This holds if Table A is a child table of Table B. Note that child tables are children of exactly one parent, and never themselves have children.
 3. ON_WORKSPACE(A, B). This holds if Table A appears on the workspace associated with Table B.
 
-The subdirectory /GraphQL\ Requests\ and\ Responses contains examples of the sorts of GraphQL queries and responses that can be used to identify these relationships. 
+The `examples/` directory contains sample GraphQL queries and responses that demonstrate how to identify these relationships. 
 
 ### Spec for the Reference CSV
 The csv should have the following headers: On Table Workspace (Table Name), On Table Workspace (Table ID), Is Child Of (Table Name), Is Child Of (Table ID), Table Name, Table ID, Field Name, Field ID, Field Type, Field Looks Up to Table (Name), Field Looks Up to Table (ID), Field Looks Up to Field (Name), Field Looks Up to Field (ID). 
@@ -93,38 +98,54 @@ The codebase has been successfully refactored into a modular architecture and no
 
 ## Commands
 
-### Primary Data Retrieval (Recommended)
+### Step 1: Data Model Extraction (Required First Step)
 
 **Retrieve complete data model with all relationships:**
 ```bash
 python3 scripts/retrieve_complete_data_model.py <organization_id>
 # Example: python3 scripts/retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
 ```
+
 This creates a directory `{OrganizationName}_Complete_Data_Model_{timestamp}/` with:
-- Complete CSV with all tables, fields, and relationships
-- Individual JSON schemas for each table
-- Interactive HTML visualization
-- GraphViz DOT file and PNG diagram
-- Summary report with statistics
-- **Enum analysis** in `enum_analysis/` subdirectory:
+- **Complete reference CSV** - All tables, fields, and relationships (13 columns per spec)
+- **Individual JSON schemas** - One file per table in `schemas/` subdirectory
+- **Interactive HTML visualization** - Draggable graph showing relationships
+- **GraphViz files** - DOT format and PNG diagram
+- **Summary report** - Statistics on tables, fields, and relationships
+- **Enum analysis** - In `enum_analysis/` subdirectory:
   - `enum_fields.csv` - All enum fields with table/column IDs and allowed values
   - `enum_fields.json` - JSON export with statistics and unique values
 
-### Data Migration Validation (NEW)
+### Step 2: Migration Template Generation (Optional)
 
-**Validate data before uploading to DOSS:**
+**Generate pre-formatted CSV templates for data migration:**
 ```bash
-# First, extract the data model
-python3 scripts/retrieve_complete_data_model.py <organization_id>
+python3 scripts/generate_migration_templates.py <extracted_data_model_dir> [table_names...]
 
-# Create migration directory and add CSV files
-mkdir <extracted_data_model_dir>/migration
-# Add CSV files named after target tables (e.g., Contacts.csv, Products.csv)
+# Generate templates for all tables
+python3 scripts/generate_migration_templates.py output/Bootloader_Complete_Data_Model_20250925_162013
 
-# Run validation
-python3 scripts/validate_migration.py <extracted_data_model_dir>
-# Example: python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
+# Generate templates for specific tables only
+python3 scripts/generate_migration_templates.py output/Bootloader_Complete_Data_Model_20250925_162013 Contacts Products Orders
 ```
+
+This creates a `migration_templates/` directory with:
+- CSV files for each table with proper column headers
+- Column headers matching exact schema field names
+- Ready to populate with your migration data
+
+### Step 3: Migration Validation (Optional)
+
+**Validate migration data before uploading to DOSS:**
+```bash
+# After populating the migration templates (or creating your own CSVs)
+python3 scripts/validate_migration.py <extracted_data_model_dir>
+
+# Example
+python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+The validator expects CSV files in a `migration/` subdirectory (not `migration_templates/`).
 
 The migration validator:
 - **Validates schemas** - Ensures CSV columns match target table definitions
@@ -138,47 +159,6 @@ Output files:
 - `migration/upload_order.txt` - Recommended upload sequence
 - Console report with summary statistics
 
-**Create test migration data:**
-```bash
-# Basic example with generic tables
-python3 scripts/setup_migration_example.py <extracted_data_model_dir>
-
-# Realistic example with actual DOSS tables
-python3 scripts/create_realistic_migration.py <extracted_data_model_dir>
-```
-
-**Legacy scripts (still available):**
-```bash
-python3 retrieve_child_tables.py <organization_id>  # Older version
-python3 retrieve_organization_data_model.py <organization_id>  # Basic version
-```
-
-### Manual Pipeline Steps (Legacy)
-
-1. **Fetch table schemas from API:**
-   ```bash
-   python3 retrieve-full-table-schemas.py
-   ```
-   Downloads table schemas to `all_verve_schemas/` directory
-
-2. **Parse schemas to CSV:**
-   ```bash
-   python3 parse_tables.py all_verve_schemas verve_tables_and_fields.csv
-   ```
-   Converts JSON schemas to flat CSV format
-
-3. **Generate visualizations:**
-   ```bash
-   cd "Generate Graphs"
-   # Interactive HTML visualization (recommended)
-   python3 generate_table_graph_interactive.py
-
-   # GraphViz DOT format
-   python3 generate_table_graph.py
-
-   # Mermaid diagram format
-   python3 generate_table_graph_mermaid.py
-   ```
 
 
 
@@ -202,12 +182,9 @@ No automated tests exist. To verify changes:
 ### Key Scripts
 
 **Primary Scripts:**
-- `scripts/retrieve_complete_data_model.py` - Main script for extracting data models (recommended)
-- `scripts/validate_migration.py` - Validates migration data before DOSS upload (NEW)
-
-**Migration Helper Scripts:**
-- `scripts/setup_migration_example.py` - Creates basic test migration data
-- `scripts/create_realistic_migration.py` - Creates realistic migration data with actual table names
+- `scripts/retrieve_complete_data_model.py` - Main script for extracting complete data models (Step 1)
+- `scripts/generate_migration_templates.py` - Generates CSV templates for data migration (Step 2)
+- `scripts/validate_migration.py` - Validates migration data before DOSS upload (Step 3)
 
 **Core Modules (in src/):**
 - `config.py` - Authentication and configuration management
@@ -218,16 +195,6 @@ No automated tests exist. To verify changes:
 - `csv_generator.py` - Generate spec-compliant CSV output
 - `enum_extractor.py` - Extract and analyze enum fields with allowed options
 
-**Legacy Scripts (in legacy/):**
-- `retrieve_child_tables.py` - Older complete data model script
-- `retrieve_organization_data_model.py` - Basic data model retrieval
-- `retrieve-full-table-schemas.py` - Fetches schemas via GraphQL
-- `parse_tables.py` - Converts JSON schemas to CSV
-
-**Visualization Generators (in visualizations/):**
-- `generate_table_graph_interactive.py` - Creates draggable web visualization
-- `generate_table_graph.py` - Creates GraphViz DOT format
-- `generate_table_graph_mermaid.py` - Creates Mermaid diagram format
 
 
 ### Relationship Detection
@@ -235,35 +202,24 @@ The system identifies table relationships by:
 1. Scanning for columns with type "LOOKUP" or "ARRAY<LOOKUP>"
 2. Extracting the referenced table ID from lookup definitions
 3. Discovering parent-child relationships through getTable queries
-4. Building a directed graph of table dependencies
-5. Color-coding visualizations (blue for top-level, peach for children)
-TODO: rethink visualization for representing each of the key relations. 
-We know that the nodes should be Tables (all of them!) and the directed edges should correspond to the key relations identified at the top.
-
+4. Discovering workspace relationships through workspace view parsing
+5. Building a directed graph of table dependencies
+6. Color-coding visualizations (blue for top-level, peach for children)
 
 ### Authentication
-Scripts require a Bearer token in the `HARDCODED_AUTH_TOKEN` variable. Update this token in the script before running:
-```python
-HARDCODED_AUTH_TOKEN = "your_token_here"
-```
-This should probably be 
+Scripts use the `DOSS_AUTH_TOKEN` from environment variables, `.env` file, or `config.json` in the root directory.
+Set your token using one of these methods:
+```bash
+# Environment variable
+export DOSS_AUTH_TOKEN="your_token_here"
 
-### Output Structure
+# Or create .env file
+echo 'DOSS_AUTH_TOKEN="your_token_here"' > .env
 
-**retrieve_child_tables.py outputs:**
-- `{org}_tables_and_fields.csv` - Complete table/field inventory with parent relationships
-- `{org}_complete_table_list.json` - Full table metadata and relationships
-- `{org}_table_hierarchy.txt` - Human-readable parent-child hierarchy
-- `{org}_schemas/` - Directory containing all table schemas
-- `{org}_table_relationships.html` - Interactive visualization
-- `{org}_table_relationships.dot` - GraphViz format
-- `{org}_table_relationships.png` - Static relationship diagram
+# Or create config.json
+echo '{"DOSS_AUTH_TOKEN": "your_token_here"}' > config.json
+``` 
 
-**retrieve_organization_data_model.py outputs:**
-- `{org}_tables_and_fields.csv` - Table and field inventory
-- `{org}_schemas/` - Directory with individual schema JSON files
-- `{org}_table_relationships.dot` - GraphViz relationship graph
-- `{org}_table_relationships.png` - Visual relationship diagram
 
 ## Development Notes
 

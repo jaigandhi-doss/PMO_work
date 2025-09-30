@@ -4,19 +4,29 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
 
 ## 🎯 Key Features
 
-- **Complete Schema Discovery**: Fetches all table schemas including hidden child tables and workspace-associated tables
-- **Full Relationship Mapping**: Identifies and visualizes:
-  - **LOOKUP relationships** (TABLE_LOOKS_UP_TO) with source/target table and column info
-  - **Parent-child relationships** (IS_CHILD_OF) for hierarchical table structures
-  - **Workspace relationships** (ON_WORKSPACE) for tables appearing on other tables' workspaces
-- **Data Migration Validation** (NEW): Pre-validates CSV data before DOSS upload:
-  - Schema validation against target tables
-  - Lookup reference integrity checking
-  - Enum value validation
-  - Dependency-based upload ordering
+### 3-Step Workflow for Data Model Analysis & Migration
+
+1. **Data Model Extraction** - Complete schema discovery and analysis:
+   - Fetches all table schemas including child tables and workspace-associated tables
+   - Identifies all three relationship types: LOOKUP, parent-child, and workspace
+   - Generates reference CSV with all tables, fields, and relationships
+   - Creates interactive visualizations
+   - Extracts enum fields with allowed values
+
+2. **Migration Template Generation** - Pre-formatted CSV templates:
+   - Generates empty CSV files with correct column headers
+   - Based on exact schema definitions
+   - Supports all tables or specific table selection
+
+3. **Migration Validation** - Pre-upload data validation:
+   - Schema validation against target tables
+   - Lookup reference integrity checking
+   - Enum value validation
+   - Dependency-based upload ordering
+   - Detailed error reporting
+
+### Additional Features
 - **Multiple Output Formats**: CSV, JSON, HTML, DOT, and PNG visualizations
-- **Child Table Detection**: Discovers nested tables that don't appear in standard queries
-- **Workspace Discovery**: Finds tables that only appear on other tables' workspaces
 - **Organization-Aware**: Uses organization names for user-friendly file naming
 - **No Hardcoded Tokens**: Supports environment variables, .env files, and config.json for authentication
 
@@ -31,31 +41,14 @@ Data Model Analysis/
 │   ├── schema_parser.py               # RJSF schema parsing
 │   ├── data_discovery.py              # Table and relationship discovery
 │   └── csv_generator.py               # CSV generation with all 13 columns
-├── scripts/                            # Main executable scripts
-│   ├── retrieve_complete_data_model.py # Main script - complete data model with all relationships
-│   ├── validate_migration.py          # Data migration validation tool (NEW)
-│   ├── setup_migration_example.py     # Create basic test migration data
-│   └── create_realistic_migration.py  # Create realistic migration examples
-├── visualizations/                     # Visualization generators
-│   ├── generate_table_graph_interactive.py # Interactive HTML visualization
-│   ├── generate_table_graph.py        # GraphViz DOT format
-│   └── generate_table_graph_mermaid.py # Mermaid diagram format
-├── tests/                              # Test scripts
-│   ├── test_workspace_query.py        # Workspace query testing
-│   └── test_workspace_relationships.py # Relationship discovery testing
-├── examples/                           # API examples and documentation
-│   └── (GraphQL query/response examples)
-├── docs/                               # Additional documentation
-│   ├── MIGRATION_VALIDATOR.md         # Migration validation documentation (NEW)
-│   ├── README_retrieve_organization_data_model.md
-│   ├── request_and_response_headers.txt
-│   └── Where_to_get_auth_token.png
-├── legacy/                             # Deprecated/legacy code
-│   ├── retrieve_child_tables.py       # Legacy enhanced version
-│   ├── retrieve_organization_data_model.py # Legacy basic version
-│   ├── retrieve-full-table-schemas.py # Old manual pipeline
-│   ├── parse_tables.py                # Manual parsing script
-│   └── cycle_identification/          # Cycle detection tools (optional feature)
+├── scripts/                            # Main executable scripts (3-step workflow)
+│   ├── retrieve_complete_data_model.py # Step 1: Extract complete data model
+│   ├── generate_migration_templates.py # Step 2: Generate CSV migration templates
+│   └── validate_migration.py          # Step 3: Validate migration data
+├── docs/                               # Documentation
+│   ├── MIGRATION_VALIDATOR.md         # Migration validation guide
+│   └── migration_validation_improvements.md # Validation improvements log
+├── examples/                           # GraphQL query/response examples
 ├── output/                             # Generated outputs (gitignored)
 ├── .env                                # Environment variables
 ├── .gitignore                          # Git ignore rules
@@ -105,7 +98,7 @@ To get a token:
 
 ### Basic Usage
 
-#### Retrieve Complete Data Model (Recommended)
+#### Step 1: Extract Complete Data Model (Required)
 ```bash
 python3 scripts/retrieve_complete_data_model.py <organization_id>
 
@@ -113,25 +106,33 @@ python3 scripts/retrieve_complete_data_model.py <organization_id>
 python3 scripts/retrieve_complete_data_model.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
 ```
 
-This discovers:
-- All top-level tables
-- All child tables (recursively)
-- Tables appearing only on workspaces
-- All three relationship types
+This discovers and exports:
+- All top-level tables, child tables, and workspace-associated tables
+- All three relationship types (LOOKUP, parent-child, workspace)
+- Complete reference CSV with all fields
+- Interactive visualizations
+- Enum field analysis
 
-#### Validate Migration Data (NEW)
+#### Step 2: Generate Migration Templates (Optional)
 ```bash
-# Step 1: Extract data model
-python3 scripts/retrieve_complete_data_model.py <organization_id>
+# Generate templates for all tables
+python3 scripts/generate_migration_templates.py <extracted_model_dir>
 
-# Step 2: Create migration directory and add CSVs
-mkdir <extracted_model_dir>/migration
-# Add CSV files named after target tables (e.g., Contacts.csv, Products.csv)
+# Generate templates for specific tables only
+python3 scripts/generate_migration_templates.py <extracted_model_dir> Contacts Products Orders
 
-# Step 3: Validate migration data
+# Example
+python3 scripts/generate_migration_templates.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+This creates CSV templates with proper column headers in a `migration_templates/` directory.
+
+#### Step 3: Validate Migration Data (Optional)
+```bash
+# After populating your migration CSVs in migration/ directory
 python3 scripts/validate_migration.py <extracted_model_dir>
 
-# Example with test data
+# Example
 python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
 ```
 
@@ -144,7 +145,7 @@ The validator will:
 
 ## 📊 Output Files
 
-### retrieve_complete_data_model.py Output (Recommended)
+### Step 1: Data Model Extraction Output
 
 Creates a directory named `{OrganizationName}_Complete_Data_Model_{timestamp}/` containing:
 
@@ -153,27 +154,36 @@ Creates a directory named `{OrganizationName}_Complete_Data_Model_{timestamp}/` 
 | `{org}_tables_and_fields.csv` | **Complete CSV with all 13 columns** including workspace relationships |
 | `complete_data_model.json` | Full data model with all tables, fields, and relationships |
 | `summary_report.txt` | Statistics on tables, fields, and all three relationship types |
-| `schemas/` | Directory containing individual JSON schemas for each table |
+| `schemas/{table_name}.json` | Individual JSON schema for each table |
+| `enum_analysis/enum_fields.csv` | All enum fields with table/column IDs and allowed values |
+| `enum_analysis/enum_fields.json` | JSON export with enum statistics |
 | `visualizations/table_relationships.html` | Interactive visualization (draggable nodes) |
 | `visualizations/table_relationships.dot` | GraphViz format for custom rendering |
 | `visualizations/table_relationships.png` | Static relationship diagram |
 
-The CSV includes all 13 required columns:
-- On Table Workspace (Table Name/ID) - NEW: Now properly populated
+The reference CSV includes all 13 required columns:
+- On Table Workspace (Table Name/ID)
 - Is Child Of (Table Name/ID)
 - Table Name/ID
-- Field Name/ID
-- Field Type
+- Field Name/ID/Type
 - Field Looks Up to Table/Field (Name/ID)
 
-### validate_migration.py Output (NEW)
+### Step 2: Migration Template Output
 
-When validating migration data, creates:
+Creates a `migration_templates/` subdirectory containing:
 
 | File | Description |
 |------|-------------|
-| `migration/validation_errors.csv` | Detailed list of all validation errors with row numbers |
-| `migration/upload_order.txt` | Dependency-based upload sequence for DOSS |
+| `{table_name}.csv` | Empty CSV with column headers matching schema |
+
+### Step 3: Migration Validation Output
+
+Creates validation results in the `migration/` subdirectory:
+
+| File | Description |
+|------|-------------|
+| `validation_errors.csv` | Detailed list of all validation errors with row numbers |
+| `upload_order.txt` | Dependency-based upload sequence for DOSS |
 | Console output | Summary report with statistics and key validation issues |
 
 Error types detected:
@@ -183,33 +193,30 @@ Error types detected:
 
 ## 🔍 Key Features by Script
 
-### scripts/retrieve_complete_data_model.py (Latest Version)
+### scripts/retrieve_complete_data_model.py (Step 1)
 - ✅ **All three relationship types**: LOOKUP, parent-child, and workspace
-- ✅ Discovers tables appearing only on workspaces
-- ✅ Complete field type detection (TEXT, NUMBER, LOOKUP, ARRAY<LOOKUP>, etc.)
+- ✅ Discovers all tables including child tables and workspace-only tables
+- ✅ Complete field type detection (TEXT, NUMBER, LOOKUP, ARRAY<LOOKUP>, ENUM, etc.)
+- ✅ Extracts enum fields with allowed values
+- ✅ Generates reference CSV, visualizations, and analysis reports
 - ✅ Modular architecture with clean separation of concerns
 - ✅ No hardcoded tokens - uses env vars or config files
-- ✅ Comprehensive error handling and validation
 
-### scripts/validate_migration.py (NEW)
+### scripts/generate_migration_templates.py (Step 2)
+- ✅ **Generates CSV templates** with proper column headers
+- ✅ Based on exact schema definitions from extracted data model
+- ✅ Supports all tables or specific table selection
+- ✅ Creates ready-to-populate templates for data migration
+- ✅ Includes all required fields from schema
+
+### scripts/validate_migration.py (Step 3)
 - ✅ **Pre-upload validation**: Catches errors before attempting DOSS upload
 - ✅ Validates lookup references across tables
 - ✅ Checks enum values against schema definitions
-- ✅ Generates dependency-based upload order
-- ✅ Detailed error reporting with row numbers
+- ✅ Generates dependency-based upload order using topological sort
+- ✅ Detailed error reporting with row numbers and error types
 - ✅ Supports partial migrations (subset of tables)
 
-### legacy/retrieve_child_tables.py (Legacy Enhanced)
-- ✅ Discovers child tables
-- ✅ Parent-child relationships
-- ❌ No workspace relationships
-- ⚠️ Uses hardcoded tokens
-
-### legacy/retrieve_organization_data_model.py (Legacy Basic)
-- ❌ Misses child tables and workspace tables
-- ✅ Simpler, faster execution
-- ⚠️ Uses hardcoded tokens
-- ❌ Less complete relationship mapping
 
 ## 📈 Example Output
 
@@ -231,29 +238,6 @@ Order Line Items,959505b1-03c1-489e-8e77-279f8ca33d3f,Sales Orders,53657ec0-f161
    └── Vendor Pricebook (0c6d3054-0e98-43ce-bb92-32d684a3f2e1)
 ```
 
-## 🛠️ Advanced Features
-
-### Cycle Identification (Optional Feature)
-
-The `legacy/cycle_identification/` directory contains tools for detecting circular dependencies:
-
-```bash
-cd legacy/cycle_identification
-python3 find_lookup_cycles.py
-```
-
-This helps identify potential data integrity issues where tables reference each other in loops.
-
-### Custom Visualization Generation
-
-The `visualizations/` directory contains standalone visualization scripts:
-
-```bash
-cd visualizations
-python3 generate_table_graph_interactive.py  # Creates interactive HTML
-python3 generate_table_graph_mermaid.py      # Creates Mermaid diagram
-python3 generate_table_graph.py              # Creates DOT format
-```
 
 ## 🔧 Troubleshooting
 
@@ -276,18 +260,6 @@ python3 generate_table_graph.py              # Creates DOT format
    - The scripts automatically sanitize names like "Charges/Fees"
    - Check the output directory for sanitized filenames
 
-## 📝 Data Model Details
-
-### Relationship Types
-
-1. **LOOKUP Relationships**: Direct references between tables (blue lines in visualizations)
-2. **Parent-Child Relationships**: Nested table structures (red dashed lines in visualizations)
-3. **Array Lookups**: Multiple references stored as arrays (shown as `ARRAY<LOOKUP>`)
-
-### Table Types
-
-- **Top-Level Tables**: Main tables visible in the organization
-- **Child Tables**: Nested tables that belong to parent tables (e.g., Order Line Items under Sales Orders)
 
 ## 🤝 Contributing
 
