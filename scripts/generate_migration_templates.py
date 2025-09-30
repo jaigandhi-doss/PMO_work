@@ -2,7 +2,7 @@
 """
 Generate migration template CSVs from extracted data model folders.
 
-Creates a 'migration_schemas' folder containing CSV templates for each table,
+Creates a 'migration' folder containing CSV templates for each table,
 with headers and a type hint row to guide data entry.
 """
 
@@ -320,7 +320,7 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
 
     # Create output directory
     if output_dir is None:
-        output_dir = data_model_dir / 'migration_schemas'
+        output_dir = data_model_dir / 'migration'
 
     output_dir.mkdir(exist_ok=True)
     print(f"\nCreating migration templates in: {output_dir}")
@@ -423,7 +423,7 @@ def main():
         print("  # With debug output")
         print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000 --debug")
         print("\nNote: When generating all tables, existing tables in migration/ directory will be skipped.")
-        print("This will create a 'migration_schemas' folder with CSV templates for each table.")
+        print("This will create a 'migration' folder with CSV templates for each table.")
         sys.exit(1)
 
     data_model_dir = Path(sys.argv[1])
