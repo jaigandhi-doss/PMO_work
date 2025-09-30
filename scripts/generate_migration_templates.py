@@ -354,8 +354,9 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
             with open(csv_filename, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
 
-                # Write headers
-                writer.writerow(field_names)
+                # Write headers - add marker column at the end
+                headers_with_marker = field_names + ['TYPE_HINT_DELETE_BEFORE_UPLOAD']
+                writer.writerow(headers_with_marker)
 
                 # Write type hint row
                 type_hints = []
@@ -364,10 +365,12 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
                         hint = generate_type_hint(field, enum_data, table_name)
                         type_hints.append(hint)
 
+                # Add marker value at the end of type hint row
+                type_hints.append('TYPE HINT ROW, DELETE BEFORE UPLOADING')
                 writer.writerow(type_hints)
 
                 # Optionally add a blank row for actual data entry
-                writer.writerow([''] * len(field_names))
+                writer.writerow([''] * len(headers_with_marker))
 
             created_files.append((table_name, csv_filename.name))
         except Exception as e:

@@ -100,9 +100,15 @@ class MigrationValidator:
         """
         Detect if a row is a type hint row from the migration template.
 
-        Type hint rows contain hints like "LOOKUP TO:", "ENUM:", "TEXT", etc.
-        We check if multiple cells match common type hint patterns.
+        First checks for the explicit marker column added by generate_migration_templates.py,
+        then falls back to pattern matching for older templates.
         """
+        # Check for explicit marker column (most reliable method)
+        marker_value = row.get('TYPE_HINT_DELETE_BEFORE_UPLOAD', '').strip()
+        if marker_value:
+            return True
+
+        # Fall back to pattern matching for older templates without the marker
         type_hint_patterns = [
             'LOOKUP TO:',
             'ENUM:',
@@ -140,6 +146,27 @@ class MigrationValidator:
 
         # If more than 50% of non-empty cells match type hint patterns, it's a type hint row
         return non_empty_cells > 0 and matches >= max(2, non_empty_cells * 0.5)
+
+    def _backup_to_originals(self, file_path: Path) -> None:
+        """
+        Move original file to originals/ subdirectory before modifying it.
+
+        Args:
+            file_path: Path to the file to backup
+        """
+        originals_dir = self.migration_dir / 'originals'
+        originals_dir.mkdir(exist_ok=True)
+
+        if file_path.exists():
+            dest = originals_dir / file_path.name
+
+            # If backup already exists, add timestamp to avoid overwriting
+            if dest.exists():
+                timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                dest = originals_dir / f"{file_path.stem}_{timestamp}{file_path.suffix}"
+
+            shutil.move(str(file_path), str(dest))
+            print(f"  Backed up original to: originals/{dest.name}")
 
     def load_data_model(self) -> bool:
         """
@@ -379,9 +406,6 @@ class MigrationValidator:
         """Add missing columns to CSV files to match schema (excluding auto-generated ID fields)"""
         print("\nChecking for missing columns in CSV files...")
 
-        # Create backup directory if we'll be modifying any files
-        backup_created = False
-
         for table_name, migration_table in self.migration_tables.items():
             table_def = migration_table.table_definition
             if not table_def:
@@ -390,29 +414,30 @@ class MigrationValidator:
             # Get expected columns from schema, excluding auto-generated index fields
             expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
 
-            # Get current columns (excluding empty column names)
-            current_columns = set(h for h in migration_table.headers if h)
+            # Get current columns (excluding empty column names and marker column)
+            current_columns = set(h for h in migration_table.headers if h and h != 'TYPE_HINT_DELETE_BEFORE_UPLOAD')
 
             # Find missing columns
             missing_columns = expected_columns - current_columns
 
             if missing_columns:
-                # Create backup directory on first modification
-                if not backup_created:
-                    self.create_backup()
-                    backup_created = True
-
                 print(f"  Adding {len(missing_columns)} missing columns to {table_name}: {', '.join(sorted(missing_columns))}")
 
                 original_file = Path(migration_table.file_path)
 
-                # Copy original file to backup directory
-                backup_file = self.backup_dir / original_file.name
-                if not backup_file.exists():  # Only backup if we haven't already
-                    shutil.copy2(original_file, backup_file)
+                # Backup original file to originals/ folder
+                self._backup_to_originals(original_file)
 
-                # Add missing columns to headers
-                migration_table.headers.extend(sorted(missing_columns))
+                # Add missing columns to headers (before the marker column if it exists)
+                if 'TYPE_HINT_DELETE_BEFORE_UPLOAD' in migration_table.headers:
+                    # Insert missing columns before the marker
+                    marker_index = migration_table.headers.index('TYPE_HINT_DELETE_BEFORE_UPLOAD')
+                    for col in sorted(missing_columns):
+                        migration_table.headers.insert(marker_index, col)
+                        marker_index += 1
+                else:
+                    migration_table.headers.extend(sorted(missing_columns))
+
                 migration_table.columns_added = list(missing_columns)
 
                 # Add empty values for missing columns in all rows
@@ -426,11 +451,8 @@ class MigrationValidator:
                         # Leave empty for new columns in type hint row
                         migration_table.type_hint_row[col] = ''
 
-                # Create new filename with _updated suffix
-                updated_file = original_file.parent / f"{original_file.stem}_updated{original_file.suffix}"
-
-                # Write updated CSV file with new name, preserving type hint row
-                with open(updated_file, 'w', newline='', encoding='utf-8') as f:
+                # Write updated CSV file in place (same filename)
+                with open(original_file, 'w', newline='', encoding='utf-8') as f:
                     writer = csv.DictWriter(f, fieldnames=migration_table.headers)
                     writer.writeheader()
 
@@ -441,8 +463,6 @@ class MigrationValidator:
                     # Then write data rows
                     writer.writerows(migration_table.data)
 
-                # Update the file path in migration table
-                migration_table.file_path = str(updated_file)
                 self.modified_files.append(table_name)
 
     def validate_schemas(self) -> bool:
@@ -668,11 +688,12 @@ class MigrationValidator:
     def generate_missing_lookup_tables(self):
         """
         Generate CSV files for missing lookup target tables with the required rows.
+        If a file already exists, it will be updated with missing values.
         """
         if not self.missing_lookups:
             return
 
-        print("\nGenerating missing lookup target tables...")
+        print("\nGenerating/updating lookup target tables...")
 
         for table_name, missing_data in self.missing_lookups.items():
             # Check if table exists in data model
@@ -686,60 +707,107 @@ class MigrationValidator:
                 print(f"  WARNING: Cannot generate table '{table_name}' - no schema found")
                 continue
 
-            # Create minimal CSV with required lookup values
-            csv_path = self.migration_dir / f"{table_name}_generated.csv"
+            # Check if file already exists
+            csv_path = self.migration_dir / f"{table_name}.csv"
+            existing_values = set()
+            existing_rows = []
+            existing_headers = []
+            type_hint_row = None
+            file_exists = csv_path.exists()
 
-            # Determine which columns to include
-            columns_to_include = []
+            if file_exists:
+                # Load existing file
+                print(f"  Found existing file {csv_path.name}, adding missing values...")
+                with open(csv_path, 'r', encoding='utf-8-sig') as f:
+                    reader = csv.DictReader(f)
+                    if reader.fieldnames:
+                        existing_headers = [self._clean_column_name(col) for col in reader.fieldnames]
+                        col_mapping = {orig: clean for orig, clean in zip(reader.fieldnames, existing_headers)}
 
-            # Always include the target column
-            if missing_data.target_column:
-                columns_to_include.append(missing_data.target_column)
+                        for row in reader:
+                            cleaned_row = {col_mapping.get(k, k): v for k, v in row.items()}
 
-            # Add ID and Name columns if they exist
-            for col in matching_table.columns:
-                if col.name in ['ID', 'id', 'Name', 'name'] and col.name not in columns_to_include:
-                    columns_to_include.append(col.name)
+                            # Check for type hint row
+                            if self._is_type_hint_row(cleaned_row):
+                                type_hint_row = cleaned_row
+                                continue
 
-            # Make sure we have at least one column
-            if not columns_to_include and matching_table.columns:
-                columns_to_include = [matching_table.columns[0].name]
+                            # Skip empty rows
+                            if all(not v or not v.strip() for v in cleaned_row.values()):
+                                continue
 
-            # Generate rows
-            rows = []
-            for value in sorted(missing_data.missing_values):
-                row = {}
-                # Set the target column with the lookup value
-                row[missing_data.target_column] = value
+                            existing_rows.append(cleaned_row)
+                            # Track existing values in target column
+                            if missing_data.target_column in cleaned_row:
+                                val = cleaned_row[missing_data.target_column].strip()
+                                if val:
+                                    existing_values.add(val)
 
-                # Fill in other columns with reasonable defaults
-                for col in columns_to_include:
-                    if col not in row:
-                        if col in ['ID', 'id']:
-                            row[col] = value  # Use the lookup value as ID
-                        elif col in ['Name', 'name']:
-                            row[col] = value  # Use the lookup value as name
-                        else:
-                            row[col] = ''  # Leave other columns empty
+                # Backup original file
+                self._backup_to_originals(csv_path)
 
-                rows.append(row)
+                # Determine columns to use (existing headers)
+                columns_to_include = existing_headers
+            else:
+                # New file - determine columns to include
+                print(f"  Creating new file {csv_path.name}...")
+                columns_to_include = []
+
+                # Always include the target column
+                if missing_data.target_column:
+                    columns_to_include.append(missing_data.target_column)
+
+                # Add ID and Name columns if they exist
+                for col in matching_table.columns:
+                    if col.name in ['ID', 'id', 'Name', 'name'] and col.name not in columns_to_include:
+                        columns_to_include.append(col.name)
+
+                # Make sure we have at least one column
+                if not columns_to_include and matching_table.columns:
+                    columns_to_include = [matching_table.columns[0].name]
+
+            # Add missing values
+            values_to_add = missing_data.missing_values - existing_values
+            if values_to_add:
+                print(f"  Adding {len(values_to_add)} missing values to {missing_data.target_column}")
+                for value in sorted(values_to_add):
+                    row = {}
+                    # Set the target column with the lookup value
+                    row[missing_data.target_column] = value
+
+                    # Fill in other columns with reasonable defaults
+                    for col in columns_to_include:
+                        if col not in row:
+                            if col in ['ID', 'id']:
+                                row[col] = value  # Use the lookup value as ID
+                            elif col in ['Name', 'name']:
+                                row[col] = value  # Use the lookup value as name
+                            else:
+                                row[col] = ''  # Leave other columns empty
+
+                    existing_rows.append(row)
+            else:
+                print(f"  All required values already exist in {csv_path.name}")
 
             # Write CSV file
             with open(csv_path, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.DictWriter(f, fieldnames=columns_to_include)
                 writer.writeheader()
-                writer.writerows(rows)
 
-            print(f"  Generated {csv_path.name} with {len(rows)} rows for column '{missing_data.target_column}'")
+                # Write type hint row if it existed
+                if type_hint_row:
+                    writer.writerow(type_hint_row)
+
+                writer.writerows(existing_rows)
 
             # Add to migration tables for upload order
             generated_table = MigrationTable(
                 name=table_name,
                 file_path=str(csv_path),
                 table_definition=matching_table,
-                data=rows,
+                data=existing_rows,
                 headers=columns_to_include,
-                is_generated=True
+                is_generated=not file_exists  # Only mark as generated if it's a new file
             )
             self.generated_tables[table_name] = generated_table
 
@@ -937,8 +1005,9 @@ class MigrationValidator:
                         mt = self.migration_tables[table_name]
                         f.write(f"  • {table_name}.csv\n")
                         f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
-                if self.backup_dir and self.backup_dir.exists():
-                    f.write(f"\nOriginal files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}\n")
+                originals_dir = self.migration_dir / 'originals'
+                if originals_dir.exists():
+                    f.write(f"\nOriginal files backed up to: migration/originals/\n")
                 f.write("\n" + "="*50 + "\n\n")
 
             # Check for type hint rows
@@ -1038,8 +1107,9 @@ class MigrationValidator:
         print(f"  - Upload order: {order_file.name}")
         if self.validation_errors:
             print(f"  - Validation warnings: validation_warnings.csv")
-        if self.backup_dir and self.backup_dir.exists():
-            print(f"  - Original files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}")
+        originals_dir = self.migration_dir / 'originals'
+        if originals_dir.exists():
+            print(f"  - Original files backed up to: migration/originals/")
 
     def run(self) -> bool:
         """
