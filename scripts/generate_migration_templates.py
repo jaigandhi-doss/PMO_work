@@ -76,6 +76,52 @@ def load_enum_data(enum_csv_path: Path) -> Dict[str, Dict[str, str]]:
     return enum_data
 
 
+def load_schema_metadata(data_model_dir: Path) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """
+    Load schema metadata from JSON files to get column properties like indexAutogenerate.
+
+    Returns:
+        Dict mapping table_name -> field_name -> metadata
+    """
+    schema_metadata = {}
+
+    # Look for schemas directory
+    schema_dirs = list(data_model_dir.glob("*_schemas"))
+    if not schema_dirs:
+        schema_dirs = list(data_model_dir.glob("schemas"))
+
+    if not schema_dirs:
+        return schema_metadata
+
+    schema_dir = schema_dirs[0]
+
+    try:
+        for schema_file in schema_dir.glob("table_*.json"):
+            with open(schema_file, 'r', encoding='utf-8') as f:
+                schema = json.load(f)
+                table_name = schema.get('tableName', '')
+
+                if not table_name:
+                    continue
+
+                if table_name not in schema_metadata:
+                    schema_metadata[table_name] = {}
+
+                # Extract column metadata
+                for col in schema.get('columns', []):
+                    col_name = col.get('columnName', '')
+                    if col_name:
+                        schema_metadata[table_name][col_name] = {
+                            'indexAutogenerate': col.get('indexAutogenerate', False),
+                            'type': col.get('type', ''),
+                            'isReadOnly': col.get('isReadOnly', False)
+                        }
+    except Exception as e:
+        print(f"Warning: Could not load schema metadata: {e}")
+
+    return schema_metadata
+
+
 def parse_reference_csv(csv_path: Path) -> Dict[str, List[Dict[str, Any]]]:
     """Parse the reference CSV and organize fields by table."""
     tables = {}
@@ -215,9 +261,28 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         print(f"Found enum analysis: {enum_csv.name}")
         enum_data = load_enum_data(enum_csv)
 
+    # Load schema metadata to identify auto-generated columns
+    schema_metadata = load_schema_metadata(data_model_dir)
+    if schema_metadata:
+        print(f"Loaded schema metadata for {len(schema_metadata)} tables")
+
     # Parse reference CSV
     tables = parse_reference_csv(reference_csv)
     print(f"Found {len(tables)} tables in data model")
+
+    # Filter out auto-generated columns from each table
+    autogen_count = 0
+    for table_name, fields in tables.items():
+        if table_name in schema_metadata:
+            original_count = len(fields)
+            # Filter out fields with indexAutogenerate=true
+            fields[:] = [f for f in fields if not schema_metadata[table_name].get(f['field_name'], {}).get('indexAutogenerate', False)]
+            removed = original_count - len(fields)
+            if removed > 0:
+                autogen_count += removed
+
+    if autogen_count > 0:
+        print(f"Excluded {autogen_count} auto-generated ID fields from templates")
 
     if debug:
         print("\nDebug: Tables found:")
@@ -324,7 +389,8 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         f.write("4. Add your data starting from row 3\n")
         f.write("5. Move populated files to the migration/ directory when ready\n\n")
         f.write("## Important Notes\n\n")
-        f.write("- Remove ID columns before uploading to DOSS\n")
+        f.write("- Auto-generated ID columns (like 'Contact ID', 'Order ID') are automatically excluded from templates\n")
+        f.write("- These fields use indexAutogenerate and are created by DOSS during upload\n")
         f.write("- Ensure LOOKUP values exist in referenced tables\n")
         f.write("- ENUM values must match exactly (case-sensitive)\n")
         f.write("- Upload tables in dependency order (referenced tables first)\n")
