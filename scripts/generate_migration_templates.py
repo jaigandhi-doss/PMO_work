@@ -174,7 +174,30 @@ def sanitize_filename(name: str) -> str:
     return sanitized
 
 
-def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] = None, debug: bool = False):
+def get_existing_migration_tables(data_model_dir: Path) -> set:
+    """
+    Get the set of table names that already have files in the migration/ directory.
+
+    Args:
+        data_model_dir: The data model directory to check
+
+    Returns:
+        Set of table names (without .csv extension)
+    """
+    migration_dir = data_model_dir / 'migration'
+    existing_tables = set()
+
+    if migration_dir.exists() and migration_dir.is_dir():
+        for csv_file in migration_dir.glob('*.csv'):
+            # Remove .csv extension to get table name
+            table_name = csv_file.stem
+            existing_tables.add(table_name)
+
+    return existing_tables
+
+
+def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] = None,
+                               specific_tables: Optional[List[str]] = None, debug: bool = False):
     """Create migration template CSVs from data model directory."""
 
     # Find reference CSV
@@ -202,6 +225,34 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
             field_count = len([f for f in fields if f['field_name']])
             print(f"  - {table_name}: {field_count} fields")
 
+    # Check for existing migration files (only when generating all tables)
+    existing_migration_tables = set()
+    if specific_tables is None:
+        existing_migration_tables = get_existing_migration_tables(data_model_dir)
+        if existing_migration_tables:
+            print(f"\nFound {len(existing_migration_tables)} existing tables in migration/ directory")
+            print("These tables will be skipped:")
+            for table_name in sorted(existing_migration_tables):
+                print(f"  - {table_name}")
+
+    # Filter tables based on specific_tables argument
+    if specific_tables:
+        # Only process requested tables
+        requested_tables = set(specific_tables)
+        tables = {name: fields for name, fields in tables.items() if name in requested_tables}
+
+        # Warn about tables not found
+        found_tables = set(tables.keys())
+        not_found = requested_tables - found_tables
+        if not_found:
+            print(f"\nWarning: The following requested tables were not found in the data model:")
+            for table_name in sorted(not_found):
+                print(f"  - {table_name}")
+
+        print(f"\nGenerating templates for {len(tables)} requested table(s)")
+    else:
+        print(f"\nGenerating templates for all tables")
+
     # Create output directory
     if output_dir is None:
         output_dir = data_model_dir / 'migration_schemas'
@@ -214,6 +265,10 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
     skipped_tables = []
 
     for table_name, fields in tables.items():
+        # Skip if table already exists in migration/ (only when not specifying specific tables)
+        if specific_tables is None and sanitize_filename(table_name) in existing_migration_tables:
+            skipped_tables.append((table_name, "Already exists in migration/ directory"))
+            continue
         if not fields:
             skipped_tables.append((table_name, "No fields found"))
             continue
@@ -266,12 +321,14 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         f.write("   - `LOOKUP TO: field ON table`: Reference to another table's field\n")
         f.write("   - `ENUM: {option1, option2, ...}`: Must be one of the listed values\n")
         f.write("   - Other types: Follow the format indicated (TEXT, NUMBER, DATE, etc.)\n")
-        f.write("4. Add your data starting from row 3\n\n")
+        f.write("4. Add your data starting from row 3\n")
+        f.write("5. Move populated files to the migration/ directory when ready\n\n")
         f.write("## Important Notes\n\n")
         f.write("- Remove ID columns before uploading to DOSS\n")
         f.write("- Ensure LOOKUP values exist in referenced tables\n")
         f.write("- ENUM values must match exactly (case-sensitive)\n")
-        f.write("- Upload tables in dependency order (referenced tables first)\n\n")
+        f.write("- Upload tables in dependency order (referenced tables first)\n")
+        f.write("- Files moved to migration/ directory will be skipped on subsequent template generation\n\n")
         f.write("## Tables in this Migration\n\n")
         for table_name, filename in sorted(created_files):
             f.write(f"- **{table_name}**: `{filename}`\n")
@@ -289,11 +346,18 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python generate_migration_templates.py <data_model_directory> [output_directory] [--debug]")
-        print("\nExample:")
+        print("Usage: python generate_migration_templates.py <data_model_directory> [table_names...] [--debug]")
+        print("\nExamples:")
+        print("  # Generate templates for all tables")
         print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000")
+        print()
+        print("  # Generate templates for specific tables only")
+        print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000 Contacts Products Orders")
+        print()
+        print("  # With debug output")
         print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000 --debug")
-        print("\nThis will create a 'migration_schemas' folder with CSV templates for each table.")
+        print("\nNote: When generating all tables, existing tables in migration/ directory will be skipped.")
+        print("This will create a 'migration_schemas' folder with CSV templates for each table.")
         sys.exit(1)
 
     data_model_dir = Path(sys.argv[1])
@@ -304,15 +368,23 @@ def main():
 
     output_dir = None
     debug = False
+    table_names = []
 
     # Parse additional arguments
     for arg in sys.argv[2:]:
         if arg == '--debug':
             debug = True
-        elif not output_dir:
-            output_dir = Path(arg)
+        elif arg.startswith('-'):
+            # Unknown flag, ignore or warn
+            print(f"Warning: Unknown flag '{arg}', ignoring")
+        else:
+            # Treat as table name
+            table_names.append(arg)
 
-    create_migration_templates(data_model_dir, output_dir, debug)
+    # If table_names is empty, pass None to indicate "all tables"
+    specific_tables = table_names if table_names else None
+
+    create_migration_templates(data_model_dir, output_dir, specific_tables, debug)
 
 
 if __name__ == "__main__":
