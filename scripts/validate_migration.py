@@ -726,7 +726,7 @@ class MigrationValidator:
     def generate_upload_order(self) -> List[str]:
         """
         Generate the order in which tables should be uploaded based on dependencies.
-        Includes both original and generated tables.
+        Only includes tables with data and their dependencies.
 
         Returns:
             Ordered list of table names
@@ -736,19 +736,64 @@ class MigrationValidator:
         # Combine original and generated tables
         all_tables = {**self.migration_tables, **self.generated_tables}
 
-        # Build dependency graph
-        dependency_graph: Dict[str, Set[str]] = {}
+        # Identify tables with actual data (non-empty)
+        tables_with_data = {
+            name for name, table in all_tables.items()
+            if len(table.data) > 0
+        }
+
+        print(f"  Found {len(tables_with_data)} tables with data")
+        if len(all_tables) - len(tables_with_data) > 0:
+            empty_tables = set(all_tables.keys()) - tables_with_data
+            print(f"  Excluding {len(empty_tables)} empty tables from upload order")
+
+        # Build full dependency graph for all tables
+        full_dependency_graph: Dict[str, Set[str]] = {}
         for table_name, migration_table in all_tables.items():
             # Only include dependencies that are in our upload set
             valid_deps = migration_table.dependencies.intersection(all_tables.keys())
-            dependency_graph[table_name] = valid_deps
+            full_dependency_graph[table_name] = valid_deps
 
-        # Add parent-child dependencies
+        # Add parent-child dependencies to full graph
         for table_name, migration_table in all_tables.items():
             table_def = migration_table.table_definition
             if table_def and table_def.parent_table_name:
                 if table_def.parent_table_name in all_tables:
-                    dependency_graph[table_name].add(table_def.parent_table_name)
+                    full_dependency_graph[table_name].add(table_def.parent_table_name)
+
+        # Recursively find all dependencies of tables with data
+        def find_all_dependencies(table_name: str, visited: Set[str] = None) -> Set[str]:
+            """Recursively find all dependencies of a table"""
+            if visited is None:
+                visited = set()
+
+            if table_name in visited:
+                return set()
+
+            visited.add(table_name)
+            all_deps = set()
+
+            if table_name in full_dependency_graph:
+                for dep in full_dependency_graph[table_name]:
+                    all_deps.add(dep)
+                    all_deps.update(find_all_dependencies(dep, visited))
+
+            return all_deps
+
+        # Find all tables needed (tables with data + their dependencies)
+        tables_to_include = set(tables_with_data)
+        for table_name in tables_with_data:
+            tables_to_include.update(find_all_dependencies(table_name))
+
+        print(f"  Including {len(tables_to_include - tables_with_data)} additional tables as dependencies")
+        print(f"  Total tables in upload order: {len(tables_to_include)}")
+
+        # Build filtered dependency graph with only tables to include
+        dependency_graph: Dict[str, Set[str]] = {}
+        for table_name in tables_to_include:
+            # Only include dependencies that are also in our filtered set
+            deps = full_dependency_graph.get(table_name, set())
+            dependency_graph[table_name] = deps.intersection(tables_to_include)
 
         # Topological sort
         upload_order = []
@@ -767,8 +812,8 @@ class MigrationValidator:
                         queue.append(other_table)
 
         # Check for cycles
-        if len(upload_order) < len(all_tables):
-            remaining = set(all_tables.keys()) - set(upload_order)
+        if len(upload_order) < len(tables_to_include):
+            remaining = tables_to_include - set(upload_order)
             print(f"  WARNING: Circular dependencies detected involving tables: {remaining}")
             # Add remaining tables at the end
             upload_order.extend(remaining)
@@ -801,7 +846,13 @@ class MigrationValidator:
         if tables_with_hints:
             print(f"Tables with type hint rows: {len(tables_with_hints)}")
 
-        print(f"Total Tables for Upload: {len(all_tables)}")
+        # Report excluded tables
+        upload_order_set = set(upload_order)
+        excluded_tables = [name for name, table in all_tables.items() if name not in upload_order_set]
+        if excluded_tables:
+            print(f"Tables excluded (empty): {len(excluded_tables)}")
+
+        print(f"Total Tables for Upload: {len(upload_order)}")
 
         # Summary of data
         print("\nMigration Data Summary:")
@@ -907,8 +958,23 @@ class MigrationValidator:
 
                 f.write("\n" + "="*50 + "\n\n")
 
+            # Check for excluded tables
+            upload_order_set = set(upload_order)
+            excluded_tables = sorted([name for name, table in all_tables.items() if name not in upload_order_set])
+            if excluded_tables:
+                f.write("ℹ️  EXCLUDED TABLES\n")
+                f.write("-" * 30 + "\n")
+                f.write("The following tables have been excluded from the upload order because they are empty:\n\n")
+                for table_name in excluded_tables:
+                    f.write(f"  • {table_name}.csv\n")
+                f.write("\nThese tables contain no data rows (excluding type hint rows) and are not needed\n")
+                f.write("as dependencies for other tables. They will not be uploaded.\n")
+                f.write("\n" + "="*50 + "\n\n")
+
             f.write("📤 UPLOAD ORDER\n")
-            f.write("-" * 30 + "\n\n")
+            f.write("-" * 30 + "\n")
+            f.write(f"Upload these {len(upload_order)} tables in the order shown below.\n")
+            f.write("Tables are ordered to ensure dependencies are uploaded before tables that reference them.\n\n")
 
             for i, table_name in enumerate(upload_order, 1):
                 if table_name in all_tables:
@@ -921,8 +987,13 @@ class MigrationValidator:
                     elif table_name in self.modified_files:
                         f.write(" [MODIFIED]")
 
+                    # Indicate if table has no data but is included as dependency
+                    if len(migration_table.data) == 0:
+                        f.write(" [EMPTY - included as dependency]")
+
                     f.write("\n")
                     f.write(f"   File: {Path(migration_table.file_path).name}\n")
+                    f.write(f"   Rows: {len(migration_table.data)}\n")
 
                     deps = migration_table.dependencies.intersection(all_tables.keys())
                     if deps:
@@ -932,6 +1003,9 @@ class MigrationValidator:
                         f.write("   ⚠️  Review this generated file before upload\n")
                     elif migration_table.columns_added:
                         f.write(f"   ℹ️  Added columns: {', '.join(migration_table.columns_added)}\n")
+
+                    if len(migration_table.data) == 0:
+                        f.write("   ℹ️  This table is empty but included because other tables reference it\n")
 
                     f.write("\n")
 
