@@ -67,16 +67,24 @@ The codebase has been successfully refactored into a modular architecture and no
    - ✅ Creates interactive visualizations and DOT graphs showing all relationship types
    - ✅ Exports enum analysis with complete table and column IDs
 
-### Recent Updates (2025-09-25)
+### Recent Updates (2025-09-30)
 
-**Data Model Extraction:**
+**Migration Template & Validation Improvements:**
+- Added `TYPE_HINT_DELETE_BEFORE_UPLOAD` marker column to all generated templates for reliable type hint row detection
+- Updated validation script to update files in-place instead of creating _updated.csv or _generated.csv files
+- Added automatic backup to `migration/originals/` folder before modifying any files
+- Improved type hint row detection with explicit marker column check (fallback to pattern matching for older templates)
+- Fixed lookup table generation to update existing files instead of always creating new ones
+- Type hint rows properly preserved during file updates
+
+**Data Model Extraction (2025-09-25):**
 - Added enum field extraction capability with `EnumExtractor` module
 - Fixed schema parser to handle both RJSF and columns array formats
 - Improved column merging to match by name when IDs unavailable
 - Enum options now properly captured and exported with full IDs
 - Added `enum_options` field to Column dataclass
 
-**NEW: Migration Validation Tool:**
+**Migration Validation Tool (2025-09-25):**
 - Added `validate_migration.py` script for pre-upload data validation
 - Validates CSV data against extracted DOSS schema
 - Checks lookup column references for data integrity
@@ -131,35 +139,67 @@ python3 scripts/generate_migration_templates.py output/Bootloader_Complete_Data_
 python3 scripts/generate_migration_templates.py output/Bootloader_Complete_Data_Model_20250925_162013 Contacts Products Orders
 ```
 
-This creates a `migration_templates/` directory with:
-- CSV files for each table with proper column headers
-- Column headers matching exact schema field names
-- Ready to populate with your migration data
+This creates a `migration/` directory with:
+- **CSV templates for each table** with proper column headers matching exact schema field names
+- **Type hint rows** (row 2) containing guidance like "TEXT", "LOOKUP TO:", "ENUM: {options}", etc.
+- **Marker column** (`TYPE_HINT_DELETE_BEFORE_UPLOAD`) for reliable type hint row detection by validation script
+- **Auto-generated ID fields excluded** - System-managed fields with `indexAutogenerate: true` are not included
+- **Empty data row** (row 3) ready for you to populate with migration data
+
+Template features:
+- Enum fields show all allowed values: `ENUM: {Active, Inactive}`
+- Lookup fields show target: `LOOKUP TO: Name ON Organizations`
+- Date fields show format: `DATE (YYYY-MM-DD)`
+- Auto-generated IDs marked: `DOSS ID - delete before upload`
+
+**Important**: Before uploading to DOSS, you must manually delete the type hint row (row 2) from each file.
 
 ### Step 3: Migration Validation (Optional)
 
 **Validate migration data before uploading to DOSS:**
 ```bash
-# After populating the migration templates (or creating your own CSVs)
+# After populating the migration templates with your data
 python3 scripts/validate_migration.py <extracted_data_model_dir>
 
 # Example
 python3 scripts/validate_migration.py output/Bootloader_Complete_Data_Model_20250925_162013
 ```
 
-The validator expects CSV files in a `migration/` subdirectory (not `migration_templates/`).
+The validator expects CSV files in a `migration/` subdirectory.
 
-The migration validator:
-- **Validates schemas** - Ensures CSV columns match target table definitions
-- **Checks lookups** - Verifies all lookup values exist in referenced tables
-- **Validates enums** - Ensures enum values match allowed options
-- **Generates upload order** - Creates dependency-based upload sequence
-- **Produces error reports** - Detailed CSV with all validation issues
+**What the migration validator does:**
 
-Output files:
-- `migration/validation_errors.csv` - Detailed error list with row numbers
-- `migration/upload_order.txt` - Recommended upload sequence
+1. **Type hint row detection** - Automatically detects and excludes type hint rows from validation using the marker column
+2. **Schema validation** - Ensures CSV columns match target table definitions (excluding auto-generated ID fields)
+3. **Missing column addition** - Adds any missing columns required by the schema to existing files
+4. **Lookup validation** - Verifies all lookup values exist in referenced table columns
+5. **Lookup table generation/update** - If lookup values are missing:
+   - Checks if the target table file exists in `migration/`
+   - If exists: Updates it by adding missing lookup values
+   - If not: Creates a new file with the required values
+6. **Enum validation** - Ensures enum values match allowed options
+7. **Upload order generation** - Creates dependency-based upload sequence (only includes tables with data + their dependencies)
+
+**File handling:**
+- **Original files are backed up** to `migration/originals/` before any modifications
+- **Files are updated in-place** - No `_updated.csv` or `_generated.csv` suffixes
+- **Type hint rows are preserved** during updates but excluded from validation
+- If you run validation multiple times, each run backs up the current state before modifying
+
+**Output files** (created in data model root directory):
+- `validation_warnings.csv` - Detailed error list with row numbers and suggested fixes
+- `upload_order_with_instructions.txt` - Recommended upload sequence with detailed notes on:
+  - Modified files (columns added)
+  - Generated files (new lookup tables)
+  - Type hint row warnings
+  - Dependencies for each table
+- `migration/originals/` - Backup folder containing original files before modification
 - Console report with summary statistics
+
+**Important notes:**
+- You must manually delete type hint rows before uploading to DOSS
+- Review any generated lookup table files - they contain only the minimum required data
+- Follow the upload order to ensure referential integrity
 
 ### Step 4: Icon Update Mutation Generation (Optional)
 
