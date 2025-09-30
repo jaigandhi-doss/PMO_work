@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Python-based database schema visualization tool that extracts and describes the data model for a specified organization on the DOSS platform. The project fetches table schemas via GraphQL API, analyzes relationships through LOOKUP columns and parent-child hierarchies, and generates multiple visualization formats.
 
-DOSS organizes its data model using tables, lookup columns, child tables, and tables that appear on workspaces. This project supports a 3-step workflow for data model analysis and migration:
+DOSS organizes its data model using tables, lookup columns, child tables, and tables that appear on workspaces. This project supports a 4-step workflow for data model analysis and migration:
 
 1. **Data Model Extraction**: Retrieve all tables and schemas (including child tables and workspace relationships) and generate:
    - Easy reference CSV with all tables, fields, and relations
@@ -16,6 +16,8 @@ DOSS organizes its data model using tables, lookup columns, child tables, and ta
 2. **Migration Template Generation**: Generate pre-formatted CSV templates for data migration based on the extracted schema
 
 3. **Migration Validation**: Validate planned migration data against the schema, checking lookup references, enum values, and generating upload order
+
+4. **Icon Update Mutation Generation**: Generate GraphQL mutations to bulk update table icons by matching extracted table names with icon mappings
 
 These are the key relations between tables:
 1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B.
@@ -159,8 +161,26 @@ Output files:
 - `migration/upload_order.txt` - Recommended upload sequence
 - Console report with summary statistics
 
+### Step 4: Icon Update Mutation Generation (Optional)
 
+**Generate GraphQL mutation to update table icons:**
+```bash
+python3 scripts/get_icon_updater_graphQL_command.py <extracted_data_model_dir>
 
+# Example
+python3 scripts/get_icon_updater_graphQL_command.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+This script:
+- Reads the extracted data model's `tables_and_fields_reference.csv`
+- Matches table names with `icon_updater/table_names_and_icons.csv`
+- Generates a GraphQL mutation file for bulk icon updates
+
+Output:
+- `icon_update_mutation.txt` - GraphQL mutation ready to execute
+- Console summary showing matched and unmatched tables
+
+The generated mutation can be executed against the DOSS GraphQL API to update all matched table icons in bulk.
 
 ### Testing Changes
 
@@ -185,6 +205,7 @@ No automated tests exist. To verify changes:
 - `scripts/retrieve_complete_data_model.py` - Main script for extracting complete data models (Step 1)
 - `scripts/generate_migration_templates.py` - Generates CSV templates for data migration (Step 2)
 - `scripts/validate_migration.py` - Validates migration data before DOSS upload (Step 3)
+- `scripts/get_icon_updater_graphQL_command.py` - Generates GraphQL mutation for bulk icon updates (Step 4)
 
 **Core Modules (in src/):**
 - `config.py` - Authentication and configuration management

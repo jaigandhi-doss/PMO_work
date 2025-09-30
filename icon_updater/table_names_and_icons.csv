@@ -1,0 +1,59 @@
+table_id,table_name,icon_id,icon_name
+c8bcc72e-75f0-4ab5-9e23-5e039aa597af,Contacts,248ce76e-a93c-4603-8ddc-52e537f3e1d7,user-line.svg
+3df87473-26c5-4a38-b741-eb3155bc573d,Departments,7d8e83c2-4a83-45a0-8c54-ca37ba9b266e,shirt-line.svg
+bd13d9d6-7bc0-45ae-8a2d-6b960f45d390,SKUs,9eb45b77-ebe1-45f1-b55d-23612f872114,file-list-line.svg
+a485e466-c36d-40d1-8dbd-b615172c8946,Sale Price Tiers,fed55bfd-4322-43e6-8d5a-d432202a5a20,trophy-line.svg
+8fbb8475-6462-4c89-a14e-14f8f5f451af,Vendor Payment Applications,d2fb2609-7f83-446d-9a21-7bda81526497,safe-line.svg
+a5914a3e-fbeb-422a-96a3-609da9714566,Installment Schedule,5bd5a51e-bb23-4885-8ca7-f34a4d256741,calendar-line.svg
+e0657df3-75e5-48b0-81f9-dc0274a4b05a,Vendor Bill Helper Table,49f1d2ce-f64b-4e8f-9d16-fff25d664998,table-line.svg
+485991de-ef44-4e92-9822-b19338ab18d1,DossARP Bulk Automations,f7efb5d7-4cc7-4d3c-921f-bf8ca3375a51,robot-2-line.svg
+36751813-a88f-4daa-8ffd-7b0b1167514b,Catalog Settings,a08903f4-1468-47b0-ac95-125eed22dfcf,settings-2-line.svg
+2ef68e8b-fe17-4c20-a12a-924130a0cccb,Vendor Payments,2ecbf8c2-434f-4d39-80ee-6b03edf03969,cash-line.svg
+5bfe7e94-ffe4-4bb7-87a2-f7643ad49865,UOM Conversions,d1dae6be-77ac-46b1-b781-36d48e3d03bf,ruler-line.svg
+742f03d0-e7d5-462d-961b-4bd2a4aea054,Outbound Shipments,adfc27f9-1b79-4d6c-a69e-c523fc8e6942,plane-line.svg
+94e4604a-d044-4221-9f5a-9753ca9934aa,Inventory Lots,03295c08-e005-47cf-860a-13507303e3af,server-line.svg
+63ebf98e-dab7-4f38-ad95-c4d7c1d9fb3d,SKU Alias Types,03295c08-e005-47cf-860a-13507303e3af,server-line.svg
+bde07581-4c45-46ab-a1f7-f10f29ec900d,Email Send From Settings,ab0c5f1c-1f8f-443a-9479-e4525bed00f4,mail-open-line.svg
+4e2dee85-789b-4e9b-9c31-7f924e868a2e,Sale Price Matrix,f6a80508-959a-48fc-a29f-b8bfc754c908,shopping-cart-2-line.svg
+e5e9aaa7-69bb-4b4f-a9de-25cd86ea55f6,Sales Orders,f6a80508-959a-48fc-a29f-b8bfc754c908,shopping-cart-2-line.svg
+7a385ca1-35bd-43e5-9bf2-f7ee18161e08,Organization Bank Routing Info,d634b386-e319-412a-9d46-8cacf37272ac,bank-line.svg
+f529b449-0048-43b7-93aa-a4b295b5674e,Location,54b28835-4e06-406a-9ec2-4b0bd68abdc1,building-4-line.svg
+098c8200-c866-4d5f-9495-41cebdc18c55,Corporate Address Information,54b28835-4e06-406a-9ec2-4b0bd68abdc1,building-4-line.svg
+e4768130-abb7-45ec-9d7a-212e72fdc5e5,Organization Types,643b3d90-c698-4a71-9520-7a27110f3838,archive-line.svg
+896e470d-5ad2-4680-9098-83a043beb5d4,Sales Order Line Items,b813b309-5032-44fe-b948-4d95c7c14875,stack-line.svg
+d0cde68a-5996-4947-a7dd-b8efeadabeea,Inventory Ledger,b813b309-5032-44fe-b948-4d95c7c14875,stack-line.svg
+ca8dc010-cfb7-4f09-8263-17d2ed481c82,Fulfillment Requests,a9c3f40e-739c-413e-963e-443fee25c33a,store-3-line.svg
+83020b99-c0cd-4449-9d22-d534b02383ee,Email Outbox,78a61c56-ba00-47ef-bc58-00a34037e8f4,mail-line.svg
+d31f6e5e-a9a5-4573-b001-af907caa7732,WO Status States,d8845b68-6812-471f-a32b-f5396b417330,map-2-line.svg
+01f781e9-07f1-4295-a4d5-79633ed69350,Purchasing Matrix,9691e19d-0183-4bc5-a483-3a44565318ce,hotel-line.svg
+fe7cd723-50b9-4829-8bfd-3194c6fd0e4d,Organizations,9691e19d-0183-4bc5-a483-3a44565318ce,hotel-line.svg
+f4339bce-1325-4008-b966-bdefece51bde,Returns,dfb39e83-3fd0-4e4d-9537-2b67c8b3863c,ticket-line.svg
+129bef98-eaf3-4990-8f61-2aa06a850311,Customer Payments,4ad41e95-226d-4bc8-962b-9a7f3566c78e,discount-percent-line.svg
+94c7c176-6ba6-47e2-b331-18c12ed43603,Product Catalog,6bca72c4-bed1-444f-8cfb-df8e7b471ec5,layout-line.svg
+bc21b445-fb18-4a2d-a1e8-93cc985750b0,Customer Payment Allocations,5336a52c-ab96-4546-9b74-421e1c981e24,wallet-line.svg
+c6c52cc5-0672-411d-b5cf-98f1eb238e35,Employee Directory,57783c6c-dfe9-4d81-b186-64d7aea360f7,team-line.svg
+0220a337-19df-48a4-8b0e-c9ef0b7bad3a,Manual Adjustments,c58c554e-820d-4a45-b74a-4f77e19044f9,pulse-line.svg
+a6cb42fc-dbba-4c34-9973-6cdee87c2d7c,SKU Alias,c58c554e-820d-4a45-b74a-4f77e19044f9,pulse-line.svg
+a3164f75-a4be-4405-8425-97e7aa508623,Receiving Tickets,5d74a94f-61a3-407c-9398-d4f0d00cdcb0,coupon-line.svg
+40c00b58-fa2a-427e-b814-4d4f2f001b1b,Bill of Materials,54929c43-4586-4666-a3db-4acadb11df5d,clipboard-line.svg
+412af9b4-1975-44e8-8392-80f441d50dc9,Purchase Orders,32f213ea-420e-4b3b-9766-2c8fe30187c8,install-line.svg
+c3908cfc-a646-4abf-a614-ca67c5a59ba2,SKU Types,32f213ea-420e-4b3b-9766-2c8fe30187c8,install-line.svg
+67d34a49-0b60-45ea-bb1f-2ced1cadd595,Fiscal Calendar,abd6c02e-8f0e-4282-860d-d0c74c25093f,todo-line.svg
+42f79a18-46ba-4fd1-b471-c92230207d07,Vendor Bills,e04fe186-be12-4948-b0c3-91a06ae30854,file-line.svg
+6b85d28c-c5d2-4105-8009-cfc4dfdde270,Inventory,c29ce083-a40e-448b-85b3-519c6b903647,brush-3-line.svg
+c29abda5-f8b9-4d3b-aa29-4f6fb97d20df,Work Orders,5cff9fae-671a-4812-a6ad-c2b2d31088ba,settings-line.svg
+9cf98b6f-0911-469f-b17a-dc1a2648a294,COGS Systems,5cff9fae-671a-4812-a6ad-c2b2d31088ba,settings-line.svg
+2f0e785a-a882-431e-a0ce-7a562250107b,Inbound Shipments,1b8d6317-3fb8-4e86-b001-719e8b7602eb,ship-line.svg
+51f6c59f-cb7b-4ee1-9775-c44ac15910b0,Incoterms,1b8d6317-3fb8-4e86-b001-719e8b7602eb,ship-line.svg
+0786eb86-f7f8-48d3-ac8c-7f72a0a42863,Input Line Items,006757f4-81e3-43c2-a11b-913694f595fa,shopping-basket-2-line.svg
+552fa45c-4ea7-465c-998a-d7fb8422887a,Receiving Ticket Line Items,006757f4-81e3-43c2-a11b-913694f595fa,shopping-basket-2-line.svg
+8fbc5617-827f-4264-97d3-ae016d526877,Consumption Line Items,006757f4-81e3-43c2-a11b-913694f595fa,shopping-basket-2-line.svg
+2116ebf2-544a-4284-ae9e-54f80b889c28,Country Codes,51536b07-95a6-4868-833e-ff9f3fa1b93c,earth-line.svg
+a7a59e63-a584-4acb-8408-8c63aa62741b,DossARP System Tables,c4570d2a-4c99-49b7-99a9-3904647b36be,save-3-line.svg
+569ad9d6-5cf6-42c9-9975-8beaa88a090e,Sales Channels,4d936a3d-9e9a-40ca-9310-c5eeed2945fb,filter-line.svg
+65399f38-68ba-4bd1-8040-d3abd5a4c1ac,Payment Terms,2cda1342-93ea-47de-9a59-546bfccd3dbd,ball-pen-line.svg
+15981347-5e33-42fe-8fa1-95545732e706,Global Dimensions,1b9c42d2-dfdf-401d-b250-95cb5aa0bb39,lightbulb-line.svg
+8f2008cf-5af9-47f0-bff0-1e57215e7315,Transfers,a997ab0e-5828-4eb5-bfa2-df04f0272c5a,truck-line.svg
+8d3118bd-582b-452b-af7e-ed347663793c,WO Production History,ed84d88c-7748-464a-a90a-4a2c1be2e02e,booklet-line.svg
+cc78e11f-a3c0-47d3-a901-11e895552c8f,Roles,ed84d88c-7748-464a-a90a-4a2c1be2e02e,booklet-line.svg
+748f98e4-e886-49b1-9b40-4a96e18cd19d,Customer Invoices,82e8f4fd-9850-495f-9a47-66132f7af35d,coin-line.svg
