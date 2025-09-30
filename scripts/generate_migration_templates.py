@@ -63,7 +63,7 @@ def load_enum_data(enum_csv_path: Path) -> Dict[str, Dict[str, str]]:
             for row in reader:
                 table_name = row.get('Table Name', '')
                 field_name = row.get('Column Name', '')
-                allowed_values = row.get('Allowed Values', '')
+                allowed_values = row.get('Options', '')
 
                 if table_name and field_name and allowed_values:
                     if table_name not in enum_data:
