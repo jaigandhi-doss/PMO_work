@@ -4,7 +4,7 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
 
 ## 🎯 Key Features
 
-### 3-Step Workflow for Data Model Analysis & Migration
+### 4-Step Workflow for Data Model Analysis & Migration
 
 1. **Data Model Extraction** - Complete schema discovery and analysis:
    - Fetches all table schemas including child tables and workspace-associated tables
@@ -17,6 +17,7 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
    - Generates empty CSV files with correct column headers
    - Based on exact schema definitions
    - Supports all tables or specific table selection
+   - Smart skipping: automatically skips tables already in migration/ directory
 
 3. **Migration Validation** - Pre-upload data validation:
    - Schema validation against target tables
@@ -24,6 +25,11 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
    - Enum value validation
    - Dependency-based upload ordering
    - Detailed error reporting
+
+4. **Icon Update Mutation Generation** - Bulk icon updates:
+   - Matches extracted tables with icon mapping file
+   - Generates GraphQL mutation for bulk icon updates
+   - Ready-to-execute mutation file
 
 ### Additional Features
 - **Multiple Output Formats**: CSV, JSON, HTML, DOT, and PNG visualizations
@@ -41,10 +47,13 @@ Data Model Analysis/
 │   ├── schema_parser.py               # RJSF schema parsing
 │   ├── data_discovery.py              # Table and relationship discovery
 │   └── csv_generator.py               # CSV generation with all 13 columns
-├── scripts/                            # Main executable scripts (3-step workflow)
+├── scripts/                            # Main executable scripts (4-step workflow)
 │   ├── retrieve_complete_data_model.py # Step 1: Extract complete data model
 │   ├── generate_migration_templates.py # Step 2: Generate CSV migration templates
-│   └── validate_migration.py          # Step 3: Validate migration data
+│   ├── validate_migration.py          # Step 3: Validate migration data
+│   └── get_icon_updater_graphQL_command.py # Step 4: Generate icon update mutation
+├── icon_updater/                       # Icon mapping data
+│   └── table_names_and_icons.csv      # Table name to icon ID mappings
 ├── docs/                               # Documentation
 │   ├── MIGRATION_VALIDATOR.md         # Migration validation guide
 │   └── migration_validation_improvements.md # Validation improvements log
@@ -115,17 +124,22 @@ This discovers and exports:
 
 #### Step 2: Generate Migration Templates (Optional)
 ```bash
-# Generate templates for all tables
+# Generate templates for all tables (skips tables already in migration/ directory)
 python3 scripts/generate_migration_templates.py <extracted_model_dir>
 
-# Generate templates for specific tables only
+# Generate templates for specific tables only (no skipping)
 python3 scripts/generate_migration_templates.py <extracted_model_dir> Contacts Products Orders
 
 # Example
 python3 scripts/generate_migration_templates.py output/Bootloader_Complete_Data_Model_20250925_162013
 ```
 
-This creates CSV templates with proper column headers in a `migration_templates/` directory.
+**Smart Skipping**: When generating all templates, the script automatically skips tables that already have files in the `migration/` directory. This prevents overwriting populated migration files. When specific tables are requested, all specified tables are generated regardless of what's in `migration/`.
+
+**Workflow**:
+1. Generate templates → populate with data → move to `migration/`
+2. Run template generation again → already-migrated tables are skipped
+3. Continue with remaining tables
 
 #### Step 3: Validate Migration Data (Optional)
 ```bash
@@ -142,6 +156,21 @@ The validator will:
 - Validate enum values against allowed options
 - Generate an optimal upload order based on dependencies
 - Create detailed error reports with row-level issues
+
+#### Step 4: Generate Icon Update Mutation (Optional)
+```bash
+# Generate GraphQL mutation to update table icons
+python3 scripts/get_icon_updater_graphQL_command.py <extracted_model_dir>
+
+# Example
+python3 scripts/get_icon_updater_graphQL_command.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+This script:
+- Reads the extracted data model's `tables_and_fields_reference.csv`
+- Matches table names with `icon_updater/table_names_and_icons.csv`
+- Generates `icon_update_mutation.txt` containing a GraphQL mutation
+- The mutation can be executed to bulk update table icons in DOSS
 
 ## 📊 Output Files
 
@@ -174,7 +203,10 @@ Creates a `migration_templates/` subdirectory containing:
 
 | File | Description |
 |------|-------------|
-| `{table_name}.csv` | Empty CSV with column headers matching schema |
+| `{table_name}.csv` | Empty CSV with column headers matching schema and type hints |
+| `TEMPLATE_GUIDE.md` | Guide explaining how to use templates and migration workflow |
+
+**Note**: Tables already present in `migration/` directory are automatically skipped when generating all templates.
 
 ### Step 3: Migration Validation Output
 
@@ -191,6 +223,15 @@ Error types detected:
 - **ENUM_INVALID**: Value not in allowed enum options
 - **SCHEMA_MISMATCH**: Missing required columns or type mismatches
 
+### Step 4: Icon Update Mutation Output
+
+Creates an icon update mutation file in the extracted model directory:
+
+| File | Description |
+|------|-------------|
+| `icon_update_mutation.txt` | GraphQL mutation for bulk table icon updates |
+| Console output | Summary showing matched/unmatched tables |
+
 ## 🔍 Key Features by Script
 
 ### scripts/retrieve_complete_data_model.py (Step 1)
@@ -203,11 +244,12 @@ Error types detected:
 - ✅ No hardcoded tokens - uses env vars or config files
 
 ### scripts/generate_migration_templates.py (Step 2)
-- ✅ **Generates CSV templates** with proper column headers
+- ✅ **Generates CSV templates** with proper column headers and type hints
 - ✅ Based on exact schema definitions from extracted data model
 - ✅ Supports all tables or specific table selection
+- ✅ **Smart skipping**: Automatically skips tables already in migration/ directory
 - ✅ Creates ready-to-populate templates for data migration
-- ✅ Includes all required fields from schema
+- ✅ Includes all required fields from schema with helpful type hints
 
 ### scripts/validate_migration.py (Step 3)
 - ✅ **Pre-upload validation**: Catches errors before attempting DOSS upload
@@ -217,6 +259,12 @@ Error types detected:
 - ✅ Detailed error reporting with row numbers and error types
 - ✅ Supports partial migrations (subset of tables)
 
+### scripts/get_icon_updater_graphQL_command.py (Step 4)
+- ✅ **Bulk icon updates**: Generates GraphQL mutation for updating table icons
+- ✅ Matches extracted table names with icon mapping CSV
+- ✅ Creates ready-to-execute GraphQL mutation file
+- ✅ Provides summary of matched and unmatched tables
+- ✅ Supports partial updates (only matched tables)
 
 ## 📈 Example Output
 
@@ -283,4 +331,4 @@ For issues or questions:
 
 ---
 
-*Last updated: 2025-09-25*
+*Last updated: 2025-09-29*
