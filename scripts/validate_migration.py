@@ -57,6 +57,8 @@ class MigrationTable:
     dependencies: Set[str] = field(default_factory=set)  # Set of table names this depends on
     is_generated: bool = False  # True if this table was auto-generated for missing lookups
     columns_added: List[str] = field(default_factory=list)  # Columns added to match schema
+    had_type_hint_row: bool = False  # True if a type hint row was found
+    type_hint_row: Optional[Dict[str, str]] = None  # The actual type hint row data
 
 
 @dataclass
@@ -93,6 +95,78 @@ class MigrationValidator:
         """Remove BOM and other invisible characters from column names"""
         # Remove BOM character if present
         return col_name.replace('\ufeff', '').strip()
+
+    def _is_type_hint_row(self, row: Dict[str, str]) -> bool:
+        """
+        Detect if a row is a type hint row from the migration template.
+
+        First checks for the explicit marker column added by generate_migration_templates.py,
+        then falls back to pattern matching for older templates.
+        """
+        # Check for explicit marker column (most reliable method)
+        marker_value = row.get('TYPE_HINT_DELETE_BEFORE_UPLOAD', '').strip()
+        if marker_value:
+            return True
+
+        # Fall back to pattern matching for older templates without the marker
+        type_hint_patterns = [
+            'LOOKUP TO:',
+            'ENUM:',
+            'DOSS ID - delete before upload',
+            'TEXT',
+            'NUMBER',
+            'INTEGER',
+            'DECIMAL',
+            'TRUE/FALSE',
+            'DATE (',
+            'DATETIME (',
+            'TIMESTAMP',
+            'EMAIL',
+            'URL',
+            'PHONE',
+            'CURRENCY',
+            'PERCENTAGE',
+            'JSON',
+            'ARRAY',
+            '(options not found)'
+        ]
+
+        # Count how many cells match type hint patterns
+        matches = 0
+        non_empty_cells = 0
+
+        for value in row.values():
+            if value and value.strip():
+                non_empty_cells += 1
+                value_upper = value.strip().upper()
+                for pattern in type_hint_patterns:
+                    if pattern.upper() in value_upper:
+                        matches += 1
+                        break
+
+        # If more than 50% of non-empty cells match type hint patterns, it's a type hint row
+        return non_empty_cells > 0 and matches >= max(2, non_empty_cells * 0.5)
+
+    def _backup_to_originals(self, file_path: Path) -> None:
+        """
+        Move original file to originals/ subdirectory before modifying it.
+
+        Args:
+            file_path: Path to the file to backup
+        """
+        originals_dir = self.migration_dir / 'originals'
+        originals_dir.mkdir(exist_ok=True)
+
+        if file_path.exists():
+            dest = originals_dir / file_path.name
+
+            # If backup already exists, add timestamp to avoid overwriting
+            if dest.exists():
+                timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                dest = originals_dir / f"{file_path.stem}_{timestamp}{file_path.suffix}"
+
+            shutil.move(str(file_path), str(dest))
+            print(f"  Backed up original to: originals/{dest.name}")
 
     def load_data_model(self) -> bool:
         """
@@ -171,19 +245,35 @@ class MigrationValidator:
 
         # Load raw schemas if available for additional metadata
         schema_dir = list(self.data_model_dir.glob("*_schemas"))
+        if not schema_dir:
+            # Try alternate pattern
+            schema_dir = list(self.data_model_dir.glob("schemas"))
         if schema_dir:
             schema_path = schema_dir[0]
             print(f"Loading additional schema data from {schema_path}")
+            metadata_loaded = 0
             for schema_file in schema_path.glob("*.json"):
                 with open(schema_file, 'r') as f:
                     schema = json.load(f)
-                    table_id = schema.get('tableId')
-                    if table_id:
-                        table = self.data_model.get_table(table_id)
+                    # Schema files use tableName, not tableId
+                    table_name = schema.get('tableName')
+                    if table_name:
+                        # Find table by name
+                        table = None
+                        for t in self.data_model.tables.values():
+                            if t.name == table_name:
+                                table = t
+                                break
+
                         if table:
                             table.raw_schema = schema
                             # Parse schema for enum options if not already loaded
                             self._extract_enum_options_from_schema(table, schema)
+                            # Extract column metadata including indexAutogenerate
+                            self._extract_column_metadata_from_schema(table, schema)
+                            metadata_loaded += 1
+
+            print(f"Loaded column metadata (including indexAutogenerate flags) for {metadata_loaded} tables")
 
         print(f"Loaded {len(self.data_model.tables)} tables from data model")
         return True
@@ -200,6 +290,18 @@ class MigrationValidator:
                     if column and not column.enum_options:
                         column.enum_options = prop_def['enum']
                         column.type = 'ENUM'
+
+    def _extract_column_metadata_from_schema(self, table: Table, schema: Dict):
+        """Extract column metadata like indexAutogenerate from schema"""
+        if 'columns' in schema:
+            for col_schema in schema['columns']:
+                col_name = col_schema.get('columnName', '')
+                if col_name:
+                    # Find matching column by name
+                    column = table.get_column_by_name(col_name)
+                    if column:
+                        # Extract indexAutogenerate flag
+                        column.index_autogenerate = col_schema.get('indexAutogenerate', False)
 
 
     def load_migration_data(self) -> bool:
@@ -255,19 +357,43 @@ class MigrationValidator:
                     migration_table.headers = [self._clean_column_name(col) for col in reader.fieldnames]
                     # Create a mapping from original to cleaned names
                     col_mapping = {orig: clean for orig, clean in zip(reader.fieldnames, migration_table.headers)}
-                    # Read data with cleaned column names
+                    # Read data with cleaned column names, filtering out type hint rows
                     migration_table.data = []
-                    for row in reader:
+                    for row_num, row in enumerate(reader, start=1):
                         cleaned_row = {col_mapping.get(k, k): v for k, v in row.items()}
+
+                        # Check if this is a type hint row
+                        if self._is_type_hint_row(cleaned_row):
+                            migration_table.had_type_hint_row = True
+                            migration_table.type_hint_row = cleaned_row.copy()  # Store it
+                            continue  # Skip this row for validation
+
+                        # Skip completely empty rows
+                        if all(not v or not v.strip() for v in cleaned_row.values()):
+                            continue
+
                         migration_table.data.append(cleaned_row)
                 else:
                     migration_table.headers = []
                     migration_table.data = []
 
             self.migration_tables[matching_table.name] = migration_table
-            print(f"  Loaded {len(migration_table.data)} rows for table '{matching_table.name}'")
+            rows_text = f"{len(migration_table.data)} rows"
+            if migration_table.had_type_hint_row:
+                rows_text += " (type hint row excluded from validation)"
+            print(f"  Loaded {rows_text} for table '{matching_table.name}'")
 
         print(f"Loaded data for {len(self.migration_tables)} tables")
+
+        # Warn about tables with type hint rows
+        tables_with_hints = [name for name, table in self.migration_tables.items() if table.had_type_hint_row]
+        if tables_with_hints:
+            print(f"\n⚠️  WARNING: {len(tables_with_hints)} table(s) contain type hint rows:")
+            for table_name in sorted(tables_with_hints):
+                print(f"   - {table_name}")
+            print("\nType hint rows have been automatically excluded from validation.")
+            print("Please remove the type hint row (typically row 2) from these CSV files before uploading to DOSS.")
+
         return True
 
     def create_backup(self):
@@ -277,43 +403,41 @@ class MigrationValidator:
         return self.backup_dir
 
     def add_missing_columns(self):
-        """Add missing columns to CSV files to match schema"""
+        """Add missing columns to CSV files to match schema (excluding auto-generated ID fields)"""
         print("\nChecking for missing columns in CSV files...")
-
-        # Create backup directory if we'll be modifying any files
-        backup_created = False
 
         for table_name, migration_table in self.migration_tables.items():
             table_def = migration_table.table_definition
             if not table_def:
                 continue
 
-            # Get expected columns from schema
-            expected_columns = {col.name for col in table_def.columns}
+            # Get expected columns from schema, excluding auto-generated index fields
+            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
 
-            # Get current columns (excluding empty column names)
-            current_columns = set(h for h in migration_table.headers if h)
+            # Get current columns (excluding empty column names and marker column)
+            current_columns = set(h for h in migration_table.headers if h and h != 'TYPE_HINT_DELETE_BEFORE_UPLOAD')
 
             # Find missing columns
             missing_columns = expected_columns - current_columns
 
             if missing_columns:
-                # Create backup directory on first modification
-                if not backup_created:
-                    self.create_backup()
-                    backup_created = True
-
                 print(f"  Adding {len(missing_columns)} missing columns to {table_name}: {', '.join(sorted(missing_columns))}")
 
                 original_file = Path(migration_table.file_path)
 
-                # Copy original file to backup directory
-                backup_file = self.backup_dir / original_file.name
-                if not backup_file.exists():  # Only backup if we haven't already
-                    shutil.copy2(original_file, backup_file)
+                # Backup original file to originals/ folder
+                self._backup_to_originals(original_file)
 
-                # Add missing columns to headers
-                migration_table.headers.extend(sorted(missing_columns))
+                # Add missing columns to headers (before the marker column if it exists)
+                if 'TYPE_HINT_DELETE_BEFORE_UPLOAD' in migration_table.headers:
+                    # Insert missing columns before the marker
+                    marker_index = migration_table.headers.index('TYPE_HINT_DELETE_BEFORE_UPLOAD')
+                    for col in sorted(missing_columns):
+                        migration_table.headers.insert(marker_index, col)
+                        marker_index += 1
+                else:
+                    migration_table.headers.extend(sorted(missing_columns))
+
                 migration_table.columns_added = list(missing_columns)
 
                 # Add empty values for missing columns in all rows
@@ -321,17 +445,24 @@ class MigrationValidator:
                     for col in missing_columns:
                         row[col] = ''
 
-                # Create new filename with _updated suffix
-                updated_file = original_file.parent / f"{original_file.stem}_updated{original_file.suffix}"
+                # Also add missing columns to type hint row if it exists
+                if migration_table.type_hint_row:
+                    for col in missing_columns:
+                        # Leave empty for new columns in type hint row
+                        migration_table.type_hint_row[col] = ''
 
-                # Write updated CSV file with new name
-                with open(updated_file, 'w', newline='', encoding='utf-8') as f:
+                # Write updated CSV file in place (same filename)
+                with open(original_file, 'w', newline='', encoding='utf-8') as f:
                     writer = csv.DictWriter(f, fieldnames=migration_table.headers)
                     writer.writeheader()
+
+                    # Write type hint row first if it exists
+                    if migration_table.type_hint_row:
+                        writer.writerow(migration_table.type_hint_row)
+
+                    # Then write data rows
                     writer.writerows(migration_table.data)
 
-                # Update the file path in migration table
-                migration_table.file_path = str(updated_file)
                 self.modified_files.append(table_name)
 
     def validate_schemas(self) -> bool:
@@ -350,7 +481,8 @@ class MigrationValidator:
 
             # Check that all required columns exist (after adding missing ones)
             csv_columns = set(migration_table.headers)
-            expected_columns = {col.name for col in table_def.columns}
+            # Expected columns excluding auto-generated index fields
+            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
 
             # Only show extra columns as info
             extra_columns = csv_columns - expected_columns - {''}  # Exclude empty column name
@@ -556,11 +688,12 @@ class MigrationValidator:
     def generate_missing_lookup_tables(self):
         """
         Generate CSV files for missing lookup target tables with the required rows.
+        If a file already exists, it will be updated with missing values.
         """
         if not self.missing_lookups:
             return
 
-        print("\nGenerating missing lookup target tables...")
+        print("\nGenerating/updating lookup target tables...")
 
         for table_name, missing_data in self.missing_lookups.items():
             # Check if table exists in data model
@@ -574,60 +707,107 @@ class MigrationValidator:
                 print(f"  WARNING: Cannot generate table '{table_name}' - no schema found")
                 continue
 
-            # Create minimal CSV with required lookup values
-            csv_path = self.migration_dir / f"{table_name}_generated.csv"
+            # Check if file already exists
+            csv_path = self.migration_dir / f"{table_name}.csv"
+            existing_values = set()
+            existing_rows = []
+            existing_headers = []
+            type_hint_row = None
+            file_exists = csv_path.exists()
 
-            # Determine which columns to include
-            columns_to_include = []
+            if file_exists:
+                # Load existing file
+                print(f"  Found existing file {csv_path.name}, adding missing values...")
+                with open(csv_path, 'r', encoding='utf-8-sig') as f:
+                    reader = csv.DictReader(f)
+                    if reader.fieldnames:
+                        existing_headers = [self._clean_column_name(col) for col in reader.fieldnames]
+                        col_mapping = {orig: clean for orig, clean in zip(reader.fieldnames, existing_headers)}
 
-            # Always include the target column
-            if missing_data.target_column:
-                columns_to_include.append(missing_data.target_column)
+                        for row in reader:
+                            cleaned_row = {col_mapping.get(k, k): v for k, v in row.items()}
 
-            # Add ID and Name columns if they exist
-            for col in matching_table.columns:
-                if col.name in ['ID', 'id', 'Name', 'name'] and col.name not in columns_to_include:
-                    columns_to_include.append(col.name)
+                            # Check for type hint row
+                            if self._is_type_hint_row(cleaned_row):
+                                type_hint_row = cleaned_row
+                                continue
 
-            # Make sure we have at least one column
-            if not columns_to_include and matching_table.columns:
-                columns_to_include = [matching_table.columns[0].name]
+                            # Skip empty rows
+                            if all(not v or not v.strip() for v in cleaned_row.values()):
+                                continue
 
-            # Generate rows
-            rows = []
-            for value in sorted(missing_data.missing_values):
-                row = {}
-                # Set the target column with the lookup value
-                row[missing_data.target_column] = value
+                            existing_rows.append(cleaned_row)
+                            # Track existing values in target column
+                            if missing_data.target_column in cleaned_row:
+                                val = cleaned_row[missing_data.target_column].strip()
+                                if val:
+                                    existing_values.add(val)
 
-                # Fill in other columns with reasonable defaults
-                for col in columns_to_include:
-                    if col not in row:
-                        if col in ['ID', 'id']:
-                            row[col] = value  # Use the lookup value as ID
-                        elif col in ['Name', 'name']:
-                            row[col] = value  # Use the lookup value as name
-                        else:
-                            row[col] = ''  # Leave other columns empty
+                # Backup original file
+                self._backup_to_originals(csv_path)
 
-                rows.append(row)
+                # Determine columns to use (existing headers)
+                columns_to_include = existing_headers
+            else:
+                # New file - determine columns to include
+                print(f"  Creating new file {csv_path.name}...")
+                columns_to_include = []
+
+                # Always include the target column
+                if missing_data.target_column:
+                    columns_to_include.append(missing_data.target_column)
+
+                # Add ID and Name columns if they exist
+                for col in matching_table.columns:
+                    if col.name in ['ID', 'id', 'Name', 'name'] and col.name not in columns_to_include:
+                        columns_to_include.append(col.name)
+
+                # Make sure we have at least one column
+                if not columns_to_include and matching_table.columns:
+                    columns_to_include = [matching_table.columns[0].name]
+
+            # Add missing values
+            values_to_add = missing_data.missing_values - existing_values
+            if values_to_add:
+                print(f"  Adding {len(values_to_add)} missing values to {missing_data.target_column}")
+                for value in sorted(values_to_add):
+                    row = {}
+                    # Set the target column with the lookup value
+                    row[missing_data.target_column] = value
+
+                    # Fill in other columns with reasonable defaults
+                    for col in columns_to_include:
+                        if col not in row:
+                            if col in ['ID', 'id']:
+                                row[col] = value  # Use the lookup value as ID
+                            elif col in ['Name', 'name']:
+                                row[col] = value  # Use the lookup value as name
+                            else:
+                                row[col] = ''  # Leave other columns empty
+
+                    existing_rows.append(row)
+            else:
+                print(f"  All required values already exist in {csv_path.name}")
 
             # Write CSV file
             with open(csv_path, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.DictWriter(f, fieldnames=columns_to_include)
                 writer.writeheader()
-                writer.writerows(rows)
 
-            print(f"  Generated {csv_path.name} with {len(rows)} rows for column '{missing_data.target_column}'")
+                # Write type hint row if it existed
+                if type_hint_row:
+                    writer.writerow(type_hint_row)
+
+                writer.writerows(existing_rows)
 
             # Add to migration tables for upload order
             generated_table = MigrationTable(
                 name=table_name,
                 file_path=str(csv_path),
                 table_definition=matching_table,
-                data=rows,
+                data=existing_rows,
                 headers=columns_to_include,
-                is_generated=True
+                is_generated=not file_exists  # Only mark as generated if it's a new file
             )
             self.generated_tables[table_name] = generated_table
 
@@ -639,7 +819,7 @@ class MigrationValidator:
     def generate_upload_order(self) -> List[str]:
         """
         Generate the order in which tables should be uploaded based on dependencies.
-        Includes both original and generated tables.
+        Only includes tables with data and their dependencies.
 
         Returns:
             Ordered list of table names
@@ -649,19 +829,64 @@ class MigrationValidator:
         # Combine original and generated tables
         all_tables = {**self.migration_tables, **self.generated_tables}
 
-        # Build dependency graph
-        dependency_graph: Dict[str, Set[str]] = {}
+        # Identify tables with actual data (non-empty)
+        tables_with_data = {
+            name for name, table in all_tables.items()
+            if len(table.data) > 0
+        }
+
+        print(f"  Found {len(tables_with_data)} tables with data")
+        if len(all_tables) - len(tables_with_data) > 0:
+            empty_tables = set(all_tables.keys()) - tables_with_data
+            print(f"  Excluding {len(empty_tables)} empty tables from upload order")
+
+        # Build full dependency graph for all tables
+        full_dependency_graph: Dict[str, Set[str]] = {}
         for table_name, migration_table in all_tables.items():
             # Only include dependencies that are in our upload set
             valid_deps = migration_table.dependencies.intersection(all_tables.keys())
-            dependency_graph[table_name] = valid_deps
+            full_dependency_graph[table_name] = valid_deps
 
-        # Add parent-child dependencies
+        # Add parent-child dependencies to full graph
         for table_name, migration_table in all_tables.items():
             table_def = migration_table.table_definition
             if table_def and table_def.parent_table_name:
                 if table_def.parent_table_name in all_tables:
-                    dependency_graph[table_name].add(table_def.parent_table_name)
+                    full_dependency_graph[table_name].add(table_def.parent_table_name)
+
+        # Recursively find all dependencies of tables with data
+        def find_all_dependencies(table_name: str, visited: Set[str] = None) -> Set[str]:
+            """Recursively find all dependencies of a table"""
+            if visited is None:
+                visited = set()
+
+            if table_name in visited:
+                return set()
+
+            visited.add(table_name)
+            all_deps = set()
+
+            if table_name in full_dependency_graph:
+                for dep in full_dependency_graph[table_name]:
+                    all_deps.add(dep)
+                    all_deps.update(find_all_dependencies(dep, visited))
+
+            return all_deps
+
+        # Find all tables needed (tables with data + their dependencies)
+        tables_to_include = set(tables_with_data)
+        for table_name in tables_with_data:
+            tables_to_include.update(find_all_dependencies(table_name))
+
+        print(f"  Including {len(tables_to_include - tables_with_data)} additional tables as dependencies")
+        print(f"  Total tables in upload order: {len(tables_to_include)}")
+
+        # Build filtered dependency graph with only tables to include
+        dependency_graph: Dict[str, Set[str]] = {}
+        for table_name in tables_to_include:
+            # Only include dependencies that are also in our filtered set
+            deps = full_dependency_graph.get(table_name, set())
+            dependency_graph[table_name] = deps.intersection(tables_to_include)
 
         # Topological sort
         upload_order = []
@@ -680,8 +905,8 @@ class MigrationValidator:
                         queue.append(other_table)
 
         # Check for cycles
-        if len(upload_order) < len(all_tables):
-            remaining = set(all_tables.keys()) - set(upload_order)
+        if len(upload_order) < len(tables_to_include):
+            remaining = tables_to_include - set(upload_order)
             print(f"  WARNING: Circular dependencies detected involving tables: {remaining}")
             # Add remaining tables at the end
             upload_order.extend(remaining)
@@ -708,7 +933,19 @@ class MigrationValidator:
         print(f"Original Tables to Migrate: {len(self.migration_tables)}")
         print(f"Generated Lookup Tables: {len(self.generated_tables)}")
         print(f"Modified Tables (columns added): {len(self.modified_files)}")
-        print(f"Total Tables for Upload: {len(all_tables)}")
+
+        # Report type hint rows
+        tables_with_hints = [name for name, table in self.migration_tables.items() if table.had_type_hint_row]
+        if tables_with_hints:
+            print(f"Tables with type hint rows: {len(tables_with_hints)}")
+
+        # Report excluded tables
+        upload_order_set = set(upload_order)
+        excluded_tables = [name for name, table in all_tables.items() if name not in upload_order_set]
+        if excluded_tables:
+            print(f"Tables excluded (empty): {len(excluded_tables)}")
+
+        print(f"Total Tables for Upload: {len(upload_order)}")
 
         # Summary of data
         print("\nMigration Data Summary:")
@@ -737,7 +974,7 @@ class MigrationValidator:
 
         # Save detailed error report if there are errors
         if self.validation_errors:
-            error_file = self.migration_dir / "validation_warnings.csv"
+            error_file = self.data_model_dir / "validation_warnings.csv"
             with open(error_file, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
                 writer.writerow(['Table', 'Row', 'Column', 'Error Type', 'Message', 'Invalid Value', 'Valid Options (sample)'])
@@ -753,7 +990,7 @@ class MigrationValidator:
                     ])
 
         # Save upload order with detailed instructions
-        order_file = self.migration_dir / "upload_order_with_instructions.txt"
+        order_file = self.data_model_dir / "upload_order_with_instructions.txt"
         with open(order_file, 'w') as f:
             f.write("Upload Order for DOSS Migration\n")
             f.write("================================\n")
@@ -768,8 +1005,22 @@ class MigrationValidator:
                         mt = self.migration_tables[table_name]
                         f.write(f"  • {table_name}.csv\n")
                         f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
-                if self.backup_dir and self.backup_dir.exists():
-                    f.write(f"\nOriginal files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}\n")
+                originals_dir = self.migration_dir / 'originals'
+                if originals_dir.exists():
+                    f.write(f"\nOriginal files backed up to: migration/originals/\n")
+                f.write("\n" + "="*50 + "\n\n")
+
+            # Check for type hint rows
+            tables_with_hints = [name for name, table in self.migration_tables.items() if table.had_type_hint_row]
+            if tables_with_hints:
+                f.write("⚠️  TYPE HINT ROWS DETECTED\n")
+                f.write("-" * 30 + "\n")
+                f.write("The following files contain type hint rows (row 2) that should be removed before upload:\n\n")
+                for table_name in sorted(tables_with_hints):
+                    f.write(f"  • {table_name}.csv\n")
+                f.write("\nType hint rows have been automatically excluded from validation,\n")
+                f.write("but you should manually delete them from the CSV files before uploading to DOSS.\n")
+                f.write("These rows typically contain values like 'TEXT', 'LOOKUP TO:', 'ENUM:', etc.\n")
                 f.write("\n" + "="*50 + "\n\n")
 
             if self.generated_tables:
@@ -801,8 +1052,23 @@ class MigrationValidator:
 
                 f.write("\n" + "="*50 + "\n\n")
 
+            # Check for excluded tables
+            upload_order_set = set(upload_order)
+            excluded_tables = sorted([name for name, table in all_tables.items() if name not in upload_order_set])
+            if excluded_tables:
+                f.write("ℹ️  EXCLUDED TABLES\n")
+                f.write("-" * 30 + "\n")
+                f.write("The following tables have been excluded from the upload order because they are empty:\n\n")
+                for table_name in excluded_tables:
+                    f.write(f"  • {table_name}.csv\n")
+                f.write("\nThese tables contain no data rows (excluding type hint rows) and are not needed\n")
+                f.write("as dependencies for other tables. They will not be uploaded.\n")
+                f.write("\n" + "="*50 + "\n\n")
+
             f.write("📤 UPLOAD ORDER\n")
-            f.write("-" * 30 + "\n\n")
+            f.write("-" * 30 + "\n")
+            f.write(f"Upload these {len(upload_order)} tables in the order shown below.\n")
+            f.write("Tables are ordered to ensure dependencies are uploaded before tables that reference them.\n\n")
 
             for i, table_name in enumerate(upload_order, 1):
                 if table_name in all_tables:
@@ -815,8 +1081,13 @@ class MigrationValidator:
                     elif table_name in self.modified_files:
                         f.write(" [MODIFIED]")
 
+                    # Indicate if table has no data but is included as dependency
+                    if len(migration_table.data) == 0:
+                        f.write(" [EMPTY - included as dependency]")
+
                     f.write("\n")
                     f.write(f"   File: {Path(migration_table.file_path).name}\n")
+                    f.write(f"   Rows: {len(migration_table.data)}\n")
 
                     deps = migration_table.dependencies.intersection(all_tables.keys())
                     if deps:
@@ -827,14 +1098,18 @@ class MigrationValidator:
                     elif migration_table.columns_added:
                         f.write(f"   ℹ️  Added columns: {', '.join(migration_table.columns_added)}\n")
 
+                    if len(migration_table.data) == 0:
+                        f.write("   ℹ️  This table is empty but included because other tables reference it\n")
+
                     f.write("\n")
 
         print(f"\n📁 Output files:")
-        print(f"  - Upload order: {order_file}")
+        print(f"  - Upload order: {order_file.name}")
         if self.validation_errors:
-            print(f"  - Validation warnings: {self.migration_dir / 'validation_warnings.csv'}")
-        if self.backup_dir and self.backup_dir.exists():
-            print(f"  - Original files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}")
+            print(f"  - Validation warnings: validation_warnings.csv")
+        originals_dir = self.migration_dir / 'originals'
+        if originals_dir.exists():
+            print(f"  - Original files backed up to: migration/originals/")
 
     def run(self) -> bool:
         """

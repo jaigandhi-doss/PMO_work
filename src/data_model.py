@@ -34,6 +34,8 @@ class Column:
     lookup_column_name: Optional[str] = None
     # For ENUM columns
     enum_options: List[str] = field(default_factory=list)
+    # Auto-generated index field flag
+    index_autogenerate: bool = False
     # Original schema data if needed
     raw_schema: Optional[Dict] = None
 

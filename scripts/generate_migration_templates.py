@@ -2,7 +2,7 @@
 """
 Generate migration template CSVs from extracted data model folders.
 
-Creates a 'migration_schemas' folder containing CSV templates for each table,
+Creates a 'migration' folder containing CSV templates for each table,
 with headers and a type hint row to guide data entry.
 """
 
@@ -63,7 +63,7 @@ def load_enum_data(enum_csv_path: Path) -> Dict[str, Dict[str, str]]:
             for row in reader:
                 table_name = row.get('Table Name', '')
                 field_name = row.get('Column Name', '')
-                allowed_values = row.get('Allowed Values', '')
+                allowed_values = row.get('Options', '')
 
                 if table_name and field_name and allowed_values:
                     if table_name not in enum_data:
@@ -74,6 +74,52 @@ def load_enum_data(enum_csv_path: Path) -> Dict[str, Dict[str, str]]:
         print(f"Warning: Could not load enum data: {e}")
 
     return enum_data
+
+
+def load_schema_metadata(data_model_dir: Path) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """
+    Load schema metadata from JSON files to get column properties like indexAutogenerate.
+
+    Returns:
+        Dict mapping table_name -> field_name -> metadata
+    """
+    schema_metadata = {}
+
+    # Look for schemas directory
+    schema_dirs = list(data_model_dir.glob("*_schemas"))
+    if not schema_dirs:
+        schema_dirs = list(data_model_dir.glob("schemas"))
+
+    if not schema_dirs:
+        return schema_metadata
+
+    schema_dir = schema_dirs[0]
+
+    try:
+        for schema_file in schema_dir.glob("table_*.json"):
+            with open(schema_file, 'r', encoding='utf-8') as f:
+                schema = json.load(f)
+                table_name = schema.get('tableName', '')
+
+                if not table_name:
+                    continue
+
+                if table_name not in schema_metadata:
+                    schema_metadata[table_name] = {}
+
+                # Extract column metadata
+                for col in schema.get('columns', []):
+                    col_name = col.get('columnName', '')
+                    if col_name:
+                        schema_metadata[table_name][col_name] = {
+                            'indexAutogenerate': col.get('indexAutogenerate', False),
+                            'type': col.get('type', ''),
+                            'isReadOnly': col.get('isReadOnly', False)
+                        }
+    except Exception as e:
+        print(f"Warning: Could not load schema metadata: {e}")
+
+    return schema_metadata
 
 
 def parse_reference_csv(csv_path: Path) -> Dict[str, List[Dict[str, Any]]]:
@@ -215,9 +261,28 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         print(f"Found enum analysis: {enum_csv.name}")
         enum_data = load_enum_data(enum_csv)
 
+    # Load schema metadata to identify auto-generated columns
+    schema_metadata = load_schema_metadata(data_model_dir)
+    if schema_metadata:
+        print(f"Loaded schema metadata for {len(schema_metadata)} tables")
+
     # Parse reference CSV
     tables = parse_reference_csv(reference_csv)
     print(f"Found {len(tables)} tables in data model")
+
+    # Filter out auto-generated columns from each table
+    autogen_count = 0
+    for table_name, fields in tables.items():
+        if table_name in schema_metadata:
+            original_count = len(fields)
+            # Filter out fields with indexAutogenerate=true
+            fields[:] = [f for f in fields if not schema_metadata[table_name].get(f['field_name'], {}).get('indexAutogenerate', False)]
+            removed = original_count - len(fields)
+            if removed > 0:
+                autogen_count += removed
+
+    if autogen_count > 0:
+        print(f"Excluded {autogen_count} auto-generated ID fields from templates")
 
     if debug:
         print("\nDebug: Tables found:")
@@ -255,7 +320,7 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
 
     # Create output directory
     if output_dir is None:
-        output_dir = data_model_dir / 'migration_schemas'
+        output_dir = data_model_dir / 'migration'
 
     output_dir.mkdir(exist_ok=True)
     print(f"\nCreating migration templates in: {output_dir}")
@@ -289,8 +354,9 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
             with open(csv_filename, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
 
-                # Write headers
-                writer.writerow(field_names)
+                # Write headers - add marker column at the end
+                headers_with_marker = field_names + ['TYPE_HINT_DELETE_BEFORE_UPLOAD']
+                writer.writerow(headers_with_marker)
 
                 # Write type hint row
                 type_hints = []
@@ -299,20 +365,22 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
                         hint = generate_type_hint(field, enum_data, table_name)
                         type_hints.append(hint)
 
+                # Add marker value at the end of type hint row
+                type_hints.append('TYPE HINT ROW, DELETE BEFORE UPLOADING')
                 writer.writerow(type_hints)
 
                 # Optionally add a blank row for actual data entry
-                writer.writerow([''] * len(field_names))
+                writer.writerow([''] * len(headers_with_marker))
 
             created_files.append((table_name, csv_filename.name))
         except Exception as e:
             skipped_tables.append((table_name, f"Error writing file: {e}"))
 
-    # Create summary file
-    summary_file = output_dir / 'TEMPLATE_GUIDE.md'
+    # Create summary file in the data model directory (not in migration/)
+    summary_file = data_model_dir / 'TEMPLATE_GUIDE.md'
     with open(summary_file, 'w', encoding='utf-8') as f:
         f.write("# Migration Template Guide\n\n")
-        f.write("This folder contains CSV templates for data migration.\n\n")
+        f.write("The migration/ subdirectory contains CSV templates for data migration.\n\n")
         f.write("## How to Use\n\n")
         f.write("1. Each CSV file corresponds to a table in the data model\n")
         f.write("2. The first row contains the field names (column headers)\n")
@@ -324,7 +392,8 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         f.write("4. Add your data starting from row 3\n")
         f.write("5. Move populated files to the migration/ directory when ready\n\n")
         f.write("## Important Notes\n\n")
-        f.write("- Remove ID columns before uploading to DOSS\n")
+        f.write("- Auto-generated ID columns (like 'Contact ID', 'Order ID') are automatically excluded from templates\n")
+        f.write("- These fields use indexAutogenerate and are created by DOSS during upload\n")
         f.write("- Ensure LOOKUP values exist in referenced tables\n")
         f.write("- ENUM values must match exactly (case-sensitive)\n")
         f.write("- Upload tables in dependency order (referenced tables first)\n")
@@ -340,7 +409,7 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         for table_name, reason in skipped_tables:
             print(f"   - {table_name}: {reason}")
 
-    print(f"\n📄 Guide saved to: {summary_file.name}")
+    print(f"\n📄 Template guide saved to: {summary_file.relative_to(data_model_dir.parent)}")
     print("\nMigration templates ready for data entry!")
 
 
@@ -357,7 +426,7 @@ def main():
         print("  # With debug output")
         print("  python generate_migration_templates.py output/MyOrg_Complete_Data_Model_20250101_120000 --debug")
         print("\nNote: When generating all tables, existing tables in migration/ directory will be skipped.")
-        print("This will create a 'migration_schemas' folder with CSV templates for each table.")
+        print("This will create a 'migration' folder with CSV templates for each table.")
         sys.exit(1)
 
     data_model_dir = Path(sys.argv[1])
