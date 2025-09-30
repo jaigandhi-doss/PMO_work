@@ -224,18 +224,29 @@ class MigrationValidator:
         if schema_dir:
             schema_path = schema_dir[0]
             print(f"Loading additional schema data from {schema_path}")
+            metadata_loaded = 0
             for schema_file in schema_path.glob("*.json"):
                 with open(schema_file, 'r') as f:
                     schema = json.load(f)
-                    table_id = schema.get('tableId')
-                    if table_id:
-                        table = self.data_model.get_table(table_id)
+                    # Schema files use tableName, not tableId
+                    table_name = schema.get('tableName')
+                    if table_name:
+                        # Find table by name
+                        table = None
+                        for t in self.data_model.tables.values():
+                            if t.name == table_name:
+                                table = t
+                                break
+
                         if table:
                             table.raw_schema = schema
                             # Parse schema for enum options if not already loaded
                             self._extract_enum_options_from_schema(table, schema)
                             # Extract column metadata including indexAutogenerate
                             self._extract_column_metadata_from_schema(table, schema)
+                            metadata_loaded += 1
+
+            print(f"Loaded column metadata (including indexAutogenerate flags) for {metadata_loaded} tables")
 
         print(f"Loaded {len(self.data_model.tables)} tables from data model")
         return True
