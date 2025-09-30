@@ -171,6 +171,9 @@ class MigrationValidator:
 
         # Load raw schemas if available for additional metadata
         schema_dir = list(self.data_model_dir.glob("*_schemas"))
+        if not schema_dir:
+            # Try alternate pattern
+            schema_dir = list(self.data_model_dir.glob("schemas"))
         if schema_dir:
             schema_path = schema_dir[0]
             print(f"Loading additional schema data from {schema_path}")
@@ -184,6 +187,8 @@ class MigrationValidator:
                             table.raw_schema = schema
                             # Parse schema for enum options if not already loaded
                             self._extract_enum_options_from_schema(table, schema)
+                            # Extract column metadata including indexAutogenerate
+                            self._extract_column_metadata_from_schema(table, schema)
 
         print(f"Loaded {len(self.data_model.tables)} tables from data model")
         return True
@@ -200,6 +205,18 @@ class MigrationValidator:
                     if column and not column.enum_options:
                         column.enum_options = prop_def['enum']
                         column.type = 'ENUM'
+
+    def _extract_column_metadata_from_schema(self, table: Table, schema: Dict):
+        """Extract column metadata like indexAutogenerate from schema"""
+        if 'columns' in schema:
+            for col_schema in schema['columns']:
+                col_name = col_schema.get('columnName', '')
+                if col_name:
+                    # Find matching column by name
+                    column = table.get_column_by_name(col_name)
+                    if column:
+                        # Extract indexAutogenerate flag
+                        column.index_autogenerate = col_schema.get('indexAutogenerate', False)
 
 
     def load_migration_data(self) -> bool:
@@ -277,7 +294,7 @@ class MigrationValidator:
         return self.backup_dir
 
     def add_missing_columns(self):
-        """Add missing columns to CSV files to match schema"""
+        """Add missing columns to CSV files to match schema (excluding auto-generated ID fields)"""
         print("\nChecking for missing columns in CSV files...")
 
         # Create backup directory if we'll be modifying any files
@@ -288,8 +305,8 @@ class MigrationValidator:
             if not table_def:
                 continue
 
-            # Get expected columns from schema
-            expected_columns = {col.name for col in table_def.columns}
+            # Get expected columns from schema, excluding auto-generated index fields
+            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
 
             # Get current columns (excluding empty column names)
             current_columns = set(h for h in migration_table.headers if h)
@@ -350,7 +367,8 @@ class MigrationValidator:
 
             # Check that all required columns exist (after adding missing ones)
             csv_columns = set(migration_table.headers)
-            expected_columns = {col.name for col in table_def.columns}
+            # Expected columns excluding auto-generated index fields
+            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
 
             # Only show extra columns as info
             extra_columns = csv_columns - expected_columns - {''}  # Exclude empty column name
