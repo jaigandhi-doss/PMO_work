@@ -12,6 +12,7 @@ This script:
 import csv
 import sys
 import os
+import glob
 from typing import Dict, List, Tuple
 from pathlib import Path
 
@@ -126,18 +127,31 @@ def main():
 
     # Get paths
     data_model_dir = sys.argv[1]
-    reference_csv_path = os.path.join(data_model_dir, "tables_and_fields_reference.csv")
     icon_csv_path = "icon_updater/table_names_and_icons.csv"
 
-    # Validate paths
+    # Validate directory exists
     if not os.path.exists(data_model_dir):
         print(f"Error: Directory not found: {data_model_dir}")
         sys.exit(1)
 
+    # Try both possible naming conventions for the reference CSV
+    reference_csv_path = os.path.join(data_model_dir, "tables_and_fields_reference.csv")
+
+    # If standard name doesn't exist, look for organization-prefixed version
     if not os.path.exists(reference_csv_path):
-        print(f"Error: Reference CSV not found: {reference_csv_path}")
-        print("Make sure you've run retrieve_complete_data_model.py first")
-        sys.exit(1)
+        # Look for CSV files matching *_tables_and_fields.csv pattern
+        csv_pattern = os.path.join(data_model_dir, "*_tables_and_fields.csv")
+        matching_files = glob.glob(csv_pattern)
+
+        if matching_files:
+            # Use the first matching file
+            reference_csv_path = matching_files[0]
+            print(f"Using reference CSV: {os.path.basename(reference_csv_path)}")
+        else:
+            print(f"Error: No reference CSV found in {data_model_dir}")
+            print("Expected 'tables_and_fields_reference.csv' or '*_tables_and_fields.csv'")
+            print("Make sure you've run retrieve_complete_data_model.py first")
+            sys.exit(1)
 
     if not os.path.exists(icon_csv_path):
         print(f"Error: Icon mappings CSV not found: {icon_csv_path}")
