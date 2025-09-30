@@ -57,7 +57,8 @@ class MigrationTable:
     dependencies: Set[str] = field(default_factory=set)  # Set of table names this depends on
     is_generated: bool = False  # True if this table was auto-generated for missing lookups
     columns_added: List[str] = field(default_factory=list)  # Columns added to match schema
-    had_type_hint_row: bool = False  # True if a type hint row was found and removed
+    had_type_hint_row: bool = False  # True if a type hint row was found
+    type_hint_row: Optional[Dict[str, str]] = None  # The actual type hint row data
 
 
 @dataclass
@@ -326,7 +327,8 @@ class MigrationValidator:
                         # Check if this is a type hint row
                         if self._is_type_hint_row(cleaned_row):
                             migration_table.had_type_hint_row = True
-                            continue  # Skip this row
+                            migration_table.type_hint_row = cleaned_row.copy()  # Store it
+                            continue  # Skip this row for validation
 
                         # Skip completely empty rows
                         if all(not v or not v.strip() for v in cleaned_row.values()):
@@ -340,7 +342,7 @@ class MigrationValidator:
             self.migration_tables[matching_table.name] = migration_table
             rows_text = f"{len(migration_table.data)} rows"
             if migration_table.had_type_hint_row:
-                rows_text += " (type hint row removed)"
+                rows_text += " (type hint row excluded from validation)"
             print(f"  Loaded {rows_text} for table '{matching_table.name}'")
 
         print(f"Loaded data for {len(self.migration_tables)} tables")
@@ -407,13 +409,25 @@ class MigrationValidator:
                     for col in missing_columns:
                         row[col] = ''
 
+                # Also add missing columns to type hint row if it exists
+                if migration_table.type_hint_row:
+                    for col in missing_columns:
+                        # Leave empty for new columns in type hint row
+                        migration_table.type_hint_row[col] = ''
+
                 # Create new filename with _updated suffix
                 updated_file = original_file.parent / f"{original_file.stem}_updated{original_file.suffix}"
 
-                # Write updated CSV file with new name
+                # Write updated CSV file with new name, preserving type hint row
                 with open(updated_file, 'w', newline='', encoding='utf-8') as f:
                     writer = csv.DictWriter(f, fieldnames=migration_table.headers)
                     writer.writeheader()
+
+                    # Write type hint row first if it exists
+                    if migration_table.type_hint_row:
+                        writer.writerow(migration_table.type_hint_row)
+
+                    # Then write data rows
                     writer.writerows(migration_table.data)
 
                 # Update the file path in migration table
@@ -881,7 +895,7 @@ class MigrationValidator:
 
         # Save detailed error report if there are errors
         if self.validation_errors:
-            error_file = self.migration_dir / "validation_warnings.csv"
+            error_file = self.data_model_dir / "validation_warnings.csv"
             with open(error_file, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
                 writer.writerow(['Table', 'Row', 'Column', 'Error Type', 'Message', 'Invalid Value', 'Valid Options (sample)'])
@@ -897,7 +911,7 @@ class MigrationValidator:
                     ])
 
         # Save upload order with detailed instructions
-        order_file = self.migration_dir / "upload_order_with_instructions.txt"
+        order_file = self.data_model_dir / "upload_order_with_instructions.txt"
         with open(order_file, 'w') as f:
             f.write("Upload Order for DOSS Migration\n")
             f.write("================================\n")
@@ -1010,9 +1024,9 @@ class MigrationValidator:
                     f.write("\n")
 
         print(f"\n📁 Output files:")
-        print(f"  - Upload order: {order_file}")
+        print(f"  - Upload order: {order_file.name}")
         if self.validation_errors:
-            print(f"  - Validation warnings: {self.migration_dir / 'validation_warnings.csv'}")
+            print(f"  - Validation warnings: validation_warnings.csv")
         if self.backup_dir and self.backup_dir.exists():
             print(f"  - Original files backed up to: {self.backup_dir.relative_to(self.data_model_dir)}")
 

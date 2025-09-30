@@ -373,11 +373,11 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         except Exception as e:
             skipped_tables.append((table_name, f"Error writing file: {e}"))
 
-    # Create summary file
-    summary_file = output_dir / 'TEMPLATE_GUIDE.md'
+    # Create summary file in the data model directory (not in migration/)
+    summary_file = data_model_dir / 'TEMPLATE_GUIDE.md'
     with open(summary_file, 'w', encoding='utf-8') as f:
         f.write("# Migration Template Guide\n\n")
-        f.write("This folder contains CSV templates for data migration.\n\n")
+        f.write("The migration/ subdirectory contains CSV templates for data migration.\n\n")
         f.write("## How to Use\n\n")
         f.write("1. Each CSV file corresponds to a table in the data model\n")
         f.write("2. The first row contains the field names (column headers)\n")
@@ -406,7 +406,7 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
         for table_name, reason in skipped_tables:
             print(f"   - {table_name}: {reason}")
 
-    print(f"\n📄 Guide saved to: {summary_file.name}")
+    print(f"\n📄 Template guide saved to: {summary_file.relative_to(data_model_dir.parent)}")
     print("\nMigration templates ready for data entry!")
 
 
