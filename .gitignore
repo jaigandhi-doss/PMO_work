@@ -46,6 +46,8 @@ pip-delete-this-directory.txt
 credentials.json
 auth_token.txt
 config.json
+DOSS_AUTH_TOKEN.txt
+**/DOSS_AUTH_TOKEN.txt
 
 # Claude settings (local configuration)
 .claude/settings.local.json

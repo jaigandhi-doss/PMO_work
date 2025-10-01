@@ -1,0 +1,43 @@
+query getTableRows($input: PaginatedTableRowsInput!) {
+  paginatedTableRows(input: $input) {
+    offset
+    hasNext
+    totalCount
+    rows {
+      id
+      order
+      cells {
+        id
+        userVisibleValue
+        data
+        column {
+          id
+          order
+          type
+          indexType
+          indexPrefix
+          indexSuffix
+          innerType
+          __typename
+        }
+        lookupCells {
+          id
+          userVisibleValue
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}
+{
+  "input": {
+    "tableId": "85b8aefc-54ac-484c-8e51-721cd5418dfe",
+    "pagination": {
+      "limit": 500,
+      "offset": 0
+    }
+  }
+}

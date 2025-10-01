@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Python-based database schema visualization tool that extracts and describes the data model for a specified organization on the DOSS platform. The project fetches table schemas via GraphQL API, analyzes relationships through LOOKUP columns and parent-child hierarchies, and generates multiple visualization formats.
 
-DOSS organizes its data model using tables, lookup columns, child tables, and tables that appear on workspaces. This project supports a 4-step workflow for data model analysis and migration:
+DOSS organizes its data model using tables, lookup columns, child tables, and tables that appear on workspaces. This project supports a complete workflow for data model analysis, migration, and data operations:
 
 1. **Data Model Extraction**: Retrieve all tables and schemas (including child tables and workspace relationships) and generate:
    - Easy reference CSV with all tables, fields, and relations
@@ -18,6 +18,10 @@ DOSS organizes its data model using tables, lookup columns, child tables, and ta
 3. **Migration Validation**: Validate planned migration data against the schema, checking lookup references, enum values, and generating upload order
 
 4. **Icon Update Mutation Generation**: Generate GraphQL mutations to bulk update table icons by matching extracted table names with icon mappings
+
+5. **CSV Download**: Export table data as CSV with automatic pagination, proper column names, and Row ID column included
+
+6. **CSV Upload**: Import CSV data directly to DOSS tables with validation and auto-generation of Row IDs
 
 These are the key relations between tables:
 1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B.
@@ -48,11 +52,13 @@ The codebase has been successfully refactored into a modular architecture and no
 
 2. **Modular Architecture** - Core functionality separated into distinct modules:
    - `config.py` - Authentication and configuration management
-   - `doss_api.py` - Centralized GraphQL queries and API interactions
+   - `doss_api.py` - Centralized GraphQL queries and API interactions (schema operations)
    - `data_model.py` - Core data structures (Table, Column, Workspace, DataModel, Relationship)
    - `schema_parser.py` - RJSF schema parsing logic
    - `data_discovery.py` - Comprehensive table and relationship discovery
    - `csv_generator.py` - Spec-compliant CSV generation
+   - `table_data_download.py` - Table data download API (row operations)
+   - `table_data_upload.py` - Table data upload API (CSV import)
    - `retrieve_complete_data_model.py` - Main script using modular architecture
 
 3. **Full Working Functionality**:
@@ -67,9 +73,19 @@ The codebase has been successfully refactored into a modular architecture and no
    - ✅ Creates interactive visualizations and DOT graphs showing all relationship types
    - ✅ Exports enum analysis with complete table and column IDs
 
-### Recent Updates (2025-09-30)
+### Recent Updates (2025-10-01)
 
-**Migration Template & Validation Improvements:**
+**CSV Download & Upload Implementation:**
+- Added `table_data_download.py` module for downloading table rows as CSV
+- Added `table_data_upload.py` module for uploading CSV data to tables
+- Implemented `download_table_data.py` script with pagination support (500 rows per batch)
+- Implemented `upload_table_data.py` script with multipart/form-data file upload
+- Row ID column now included as first column in downloaded CSVs
+- Automatic column name resolution from table schema
+- Server-side type conversion and LOOKUP resolution on upload
+- See `DupeBot/` directory for exploration documentation and findings
+
+**Migration Template & Validation Improvements (2025-09-30):**
 - Added `TYPE_HINT_DELETE_BEFORE_UPLOAD` marker column to all generated templates for reliable type hint row detection
 - Updated validation script to update files in-place instead of creating _updated.csv or _generated.csv files
 - Added automatic backup to `migration/originals/` folder before modifying any files
@@ -222,6 +238,41 @@ Output:
 
 The generated mutation can be executed against the DOSS GraphQL API to update all matched table icons in bulk.
 
+### CSV Download: Export Table Data
+
+**Download table rows as CSV:**
+```bash
+python3 scripts/download_table_data.py <table_id> [output_file] [max_rows]
+
+# Example
+python3 scripts/download_table_data.py 85b8aefc-54ac-484c-8e51-721cd5418dfe departments.csv
+python3 scripts/download_table_data.py 85b8aefc-54ac-484c-8e51-721cd5418dfe departments.csv 100
+```
+
+This script:
+- Downloads table rows using `paginatedTableRows` GraphQL query
+- Includes Row ID as first column
+- Fetches column names from schema automatically
+- Handles automatic pagination (500 rows per batch)
+- Supports all data types (TEXT, NUMBER, ENUM, ARRAY, LOOKUP, etc.)
+
+### CSV Upload: Import Data to Tables
+
+**Upload CSV data to a table:**
+```bash
+python3 scripts/upload_table_data.py <table_id> <csv_file>
+
+# Example
+python3 scripts/upload_table_data.py 01e7eccc-f88d-4cb6-b35c-6baaa9de2c9f Departments.csv
+```
+
+This script:
+- Validates CSV file before upload
+- Uses `uploadTableDataCsv` GraphQL mutation with multipart/form-data
+- Server auto-generates Row IDs and indexed column values
+- Server handles type conversion and LOOKUP resolution automatically
+- Prompts for confirmation before uploading
+
 ### Testing Changes
 
 No automated tests exist. To verify changes:
@@ -246,15 +297,19 @@ No automated tests exist. To verify changes:
 - `scripts/generate_migration_templates.py` - Generates CSV templates for data migration (Step 2)
 - `scripts/validate_migration.py` - Validates migration data before DOSS upload (Step 3)
 - `scripts/get_icon_updater_graphQL_command.py` - Generates GraphQL mutation for bulk icon updates (Step 4)
+- `scripts/download_table_data.py` - Downloads table data as CSV
+- `scripts/upload_table_data.py` - Uploads CSV data to tables
 
 **Core Modules (in src/):**
 - `config.py` - Authentication and configuration management
-- `doss_api.py` - GraphQL API client for DOSS platform
+- `doss_api.py` - GraphQL API client for DOSS platform (schema operations)
 - `data_model.py` - Core data structures (Table, Column, Workspace, DataModel, Relationship)
 - `schema_parser.py` - Parse RJSF schemas and column formats
 - `data_discovery.py` - Discover tables, relationships, and workspaces
 - `csv_generator.py` - Generate spec-compliant CSV output
 - `enum_extractor.py` - Extract and analyze enum fields with allowed options
+- `table_data_download.py` - Table data download API (row operations)
+- `table_data_upload.py` - Table data upload API (CSV import)
 
 
 

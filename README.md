@@ -31,6 +31,20 @@ A comprehensive suite of Python tools for analyzing and visualizing table relati
    - Generates GraphQL mutation for bulk icon updates
    - Ready-to-execute mutation file
 
+### Table Data Operations
+
+5. **CSV Download** - Export table data:
+   - Downloads table rows as CSV with proper column names
+   - Includes Row ID column
+   - Automatic pagination for large tables (500 rows per batch)
+   - All data types supported (TEXT, NUMBER, ENUM, ARRAY, LOOKUP, etc.)
+
+6. **CSV Upload** - Import data to tables:
+   - Uploads CSV files directly to DOSS tables
+   - Multipart file upload via GraphQL
+   - Auto-generates Row IDs and indexed columns
+   - Server handles type conversion and validation
+
 ### Additional Features
 - **Multiple Output Formats**: CSV, JSON, HTML, DOT, and PNG visualizations
 - **Organization-Aware**: Uses organization names for user-friendly file naming
@@ -46,12 +60,16 @@ Data Model Analysis/
 │   ├── data_model.py                  # Core data structures
 │   ├── schema_parser.py               # RJSF schema parsing
 │   ├── data_discovery.py              # Table and relationship discovery
-│   └── csv_generator.py               # CSV generation with all 13 columns
-├── scripts/                            # Main executable scripts (4-step workflow)
+│   ├── csv_generator.py               # CSV generation with all 13 columns
+│   ├── table_data_download.py         # Table data download API
+│   └── table_data_upload.py           # Table data upload API
+├── scripts/                            # Main executable scripts
 │   ├── retrieve_complete_data_model.py # Step 1: Extract complete data model
 │   ├── generate_migration_templates.py # Step 2: Generate CSV migration templates
 │   ├── validate_migration.py          # Step 3: Validate migration data
-│   └── get_icon_updater_graphQL_command.py # Step 4: Generate icon update mutation
+│   ├── get_icon_updater_graphQL_command.py # Step 4: Generate icon update mutation
+│   ├── download_table_data.py         # Download table data as CSV
+│   └── upload_table_data.py           # Upload CSV data to table
 ├── icon_updater/                       # Icon mapping data
 │   └── table_names_and_icons.csv      # Table name to icon ID mappings
 ├── docs/                               # Documentation
@@ -171,6 +189,42 @@ This script:
 - Matches table names with `icon_updater/table_names_and_icons.csv`
 - Generates `icon_update_mutation.txt` containing a GraphQL mutation
 - The mutation can be executed to bulk update table icons in DOSS
+
+### CSV Download: Export Table Data
+```bash
+# Download entire table
+python3 scripts/download_table_data.py <table_id>
+
+# Download to specific file
+python3 scripts/download_table_data.py <table_id> output.csv
+
+# Download limited rows
+python3 scripts/download_table_data.py <table_id> output.csv 100
+
+# Example
+python3 scripts/download_table_data.py 85b8aefc-54ac-484c-8e51-721cd5418dfe departments.csv
+```
+
+Features:
+- Automatic pagination (handles tables of any size)
+- Includes Row ID column as first column
+- Proper column names from schema
+- All data types supported
+
+### CSV Upload: Import Data to Tables
+```bash
+# Upload CSV to table
+python3 scripts/upload_table_data.py <table_id> <csv_file>
+
+# Example
+python3 scripts/upload_table_data.py 01e7eccc-f88d-4cb6-b35c-6baaa9de2c9f Departments.csv
+```
+
+Features:
+- CSV validation before upload
+- Confirmation prompt
+- Auto-generates Row IDs and indexed columns
+- Server handles type conversion and LOOKUP resolution
 
 ## 📊 Output Files
 
