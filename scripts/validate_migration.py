@@ -104,7 +104,7 @@ class MigrationValidator:
         then falls back to pattern matching for older templates.
         """
         # Check for explicit marker column (most reliable method)
-        marker_value = row.get('TYPE_HINT_DELETE_BEFORE_UPLOAD', '').strip()
+        marker_value = (row.get('TYPE_HINT_DELETE_BEFORE_UPLOAD') or '').strip()
         if marker_value:
             return True
 
