@@ -56,6 +56,7 @@ config.json
 
 # Generated output directories
 output/
+Extracted_Orgs/
 *_Complete_Data_Model_*/
 *_schemas/
 *_tables_and_fields.csv

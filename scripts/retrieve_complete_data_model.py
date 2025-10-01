@@ -45,12 +45,17 @@ def sanitize_filename(name: str) -> str:
 
 
 def create_output_directory(org_name: str) -> str:
-    """Create output directory with timestamp."""
+    """Create output directory with timestamp in Extracted_Orgs subfolder."""
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     safe_name = sanitize_filename(org_name)
     dir_name = f"{safe_name}_Complete_Data_Model_{timestamp}"
 
-    output_dir = Path(dir_name)
+    # Create Extracted_Orgs parent directory
+    extracted_orgs_dir = Path('Extracted_Orgs')
+    extracted_orgs_dir.mkdir(exist_ok=True)
+
+    # Create the output directory inside Extracted_Orgs
+    output_dir = extracted_orgs_dir / dir_name
     output_dir.mkdir(exist_ok=True)
 
     # Create subdirectories
