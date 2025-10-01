@@ -270,19 +270,33 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
     tables = parse_reference_csv(reference_csv)
     print(f"Found {len(tables)} tables in data model")
 
-    # Filter out auto-generated columns from each table
+    # Filter out auto-generated columns and formula columns from each table
     autogen_count = 0
+    formula_count = 0
     for table_name, fields in tables.items():
-        if table_name in schema_metadata:
-            original_count = len(fields)
-            # Filter out fields with indexAutogenerate=true
-            fields[:] = [f for f in fields if not schema_metadata[table_name].get(f['field_name'], {}).get('indexAutogenerate', False)]
-            removed = original_count - len(fields)
-            if removed > 0:
-                autogen_count += removed
+        original_count = len(fields)
+        # Filter out fields with indexAutogenerate=true or type=FORMULA
+        filtered_fields = []
+        for f in fields:
+            # Check if field is FORMULA (from CSV field_type)
+            if f['field_type'].upper() == 'FORMULA':
+                formula_count += 1
+                continue
+
+            # Check if field is auto-generated (from schema metadata)
+            if table_name in schema_metadata:
+                field_meta = schema_metadata[table_name].get(f['field_name'], {})
+                if field_meta.get('indexAutogenerate', False):
+                    autogen_count += 1
+                    continue
+
+            filtered_fields.append(f)
+        fields[:] = filtered_fields
 
     if autogen_count > 0:
         print(f"Excluded {autogen_count} auto-generated ID fields from templates")
+    if formula_count > 0:
+        print(f"Excluded {formula_count} FORMULA fields from templates")
 
     if debug:
         print("\nDebug: Tables found:")
