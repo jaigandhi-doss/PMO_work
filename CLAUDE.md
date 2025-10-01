@@ -17,11 +17,13 @@ DOSS organizes its data model using tables, lookup columns, child tables, and ta
 
 3. **Migration Validation**: Validate planned migration data against the schema, checking lookup references, enum values, and generating upload order
 
-4. **Icon Update Mutation Generation**: Generate GraphQL mutations to bulk update table icons by matching extracted table names with icon mappings
+4. **Migration File Preparation**: Automatically clean migration files by removing type hint rows and marker columns, creating upload-ready copies
 
-5. **CSV Download**: Export table data as CSV with automatic pagination, proper column names, and Row ID column included
+5. **Icon Update Mutation Generation**: Generate GraphQL mutations to bulk update table icons by matching extracted table names with icon mappings
 
-6. **CSV Upload**: Import CSV data directly to DOSS tables with validation and auto-generation of Row IDs
+6. **CSV Download**: Export table data as CSV with automatic pagination, proper column names, and Row ID column included. Supports both single-table downloads and bulk organization-wide downloads with configurable row limits and truncation detection.
+
+7. **CSV Upload**: Import CSV data directly to DOSS tables with validation and auto-generation of Row IDs
 
 These are the key relations between tables:
 1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B.
@@ -168,7 +170,7 @@ Template features:
 - Date fields show format: `DATE (YYYY-MM-DD)`
 - Auto-generated IDs marked: `DOSS ID - delete before upload`
 
-**Important**: Before uploading to DOSS, you must manually delete the type hint row (row 2) from each file.
+**Important**: Before uploading to DOSS, you must delete the type hint row (row 2) from each file. You can do this manually, or use the automated prep script (Step 3.5) to clean all files at once.
 
 ### Step 3: Migration Validation (Optional)
 
@@ -213,9 +215,34 @@ The validator expects CSV files in a `migration/` subdirectory.
 - Console report with summary statistics
 
 **Important notes:**
-- You must manually delete type hint rows before uploading to DOSS
+- You must delete type hint rows before uploading to DOSS (use Step 3.5 to automate this)
 - Review any generated lookup table files - they contain only the minimum required data
 - Follow the upload order to ensure referential integrity
+
+### Step 3.5: Prepare Migration Files for Upload (Optional)
+
+**Clean migration files before uploading to DOSS:**
+```bash
+python3 scripts/prep_migration_for_upload.py <extracted_data_model_dir>
+
+# Example
+python3 scripts/prep_migration_for_upload.py output/Bootloader_Complete_Data_Model_20250925_162013
+```
+
+This script:
+- Reads all CSV files from the `migration/` subdirectory
+- Creates a `prepped_to_migrate/` folder with cleaned copies
+- Removes the type hint row (if still present)
+- Removes the `TYPE_HINT_DELETE_BEFORE_UPLOAD` marker column
+
+The files in `prepped_to_migrate/` are ready to upload directly to DOSS without any manual editing.
+
+**What gets cleaned:**
+1. **Type hint rows** - Automatically detected and removed (whether on row 2 or row 3)
+2. **Marker column** - The `TYPE_HINT_DELETE_BEFORE_UPLOAD` column is removed
+3. **Original files preserved** - Source files in `migration/` remain unchanged
+
+Use this script after completing validation (Step 3) to prepare your final upload files.
 
 ### Step 4: Icon Update Mutation Generation (Optional)
 
@@ -240,7 +267,7 @@ The generated mutation can be executed against the DOSS GraphQL API to update al
 
 ### CSV Download: Export Table Data
 
-**Download table rows as CSV:**
+**Download single table as CSV:**
 ```bash
 python3 scripts/download_table_data.py <table_id> [output_file] [max_rows]
 
@@ -255,6 +282,38 @@ This script:
 - Fetches column names from schema automatically
 - Handles automatic pagination (500 rows per batch)
 - Supports all data types (TEXT, NUMBER, ENUM, ARRAY, LOOKUP, etc.)
+
+**Download all tables in organization as CSV:**
+```bash
+python3 scripts/download_all_table_data.py <extracted_data_model_dir>
+
+# Example - download all tables with default 2000 row limit per table
+python3 scripts/download_all_table_data.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304
+
+# Download specific tables with custom limits
+python3 scripts/download_all_table_data.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304 --tables "SKUs:5000" "Orders:0"
+```
+
+This script:
+- Downloads CSV data for all tables in an organization
+- Creates an `all instance data/` subdirectory with all CSV files
+- Default limit: 2000 rows per table (configurable)
+- Automatically skips empty tables
+- Detects and flags truncated tables (tables with more rows than downloaded)
+- Generates comprehensive reports:
+  - `extraction_report.csv` - Detailed per-table results
+  - `extraction_summary.txt` - Overall statistics
+  - `truncated_tables.csv` - List of tables that hit the row limit with re-download commands
+- **Custom limits with `--tables` flag:**
+  - Specify `TableName:MaxRows` for custom limits
+  - Use `TableName:0` for unlimited rows
+  - When `--tables` is used, **only** the specified tables are downloaded
+  - Existing files are overwritten, allowing incremental downloads
+
+**Use cases:**
+- Initial bulk download: Run without flags to get 2000 rows from each table
+- Incremental extraction: Use `--tables` to download specific tables with higher limits
+- Full table extraction: Use `--tables "TableName:0"` for unlimited rows
 
 ### CSV Upload: Import Data to Tables
 
@@ -296,8 +355,10 @@ No automated tests exist. To verify changes:
 - `scripts/retrieve_complete_data_model.py` - Main script for extracting complete data models (Step 1)
 - `scripts/generate_migration_templates.py` - Generates CSV templates for data migration (Step 2)
 - `scripts/validate_migration.py` - Validates migration data before DOSS upload (Step 3)
+- `scripts/prep_migration_for_upload.py` - Prepares migration files by removing type hints and markers (Step 3.5)
 - `scripts/get_icon_updater_graphQL_command.py` - Generates GraphQL mutation for bulk icon updates (Step 4)
-- `scripts/download_table_data.py` - Downloads table data as CSV
+- `scripts/download_table_data.py` - Downloads single table data as CSV
+- `scripts/download_all_table_data.py` - Downloads all table data for an organization as CSV
 - `scripts/upload_table_data.py` - Uploads CSV data to tables
 
 **Core Modules (in src/):**
