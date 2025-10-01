@@ -29,9 +29,7 @@ These are the key relations between tables:
 1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B.
       This depends on the more specific relation: FIELD_LOOKS_UP_TO(A.X, B.Y), which holds if field X on Table A looks up to field Y on Table B
 2. IS_CHILD_OF(A, B). This holds if Table A is a child table of Table B. Note that child tables are children of exactly one parent, and never themselves have children.
-3. ON_WORKSPACE(A, B). This holds if Table A appears on the workspace associated with Table B.
-
-The `examples/` directory contains sample GraphQL queries and responses that demonstrate how to identify these relationships. 
+3. ON_WORKSPACE(A, B). This holds if Table A appears on the workspace associated with Table B. 
 
 ### Spec for the Reference CSV
 The csv should have the following headers: On Table Workspace (Table Name), On Table Workspace (Table ID), Is Child Of (Table Name), Is Child Of (Table ID), Table Name, Table ID, Field Name, Field ID, Field Type, Field Looks Up to Table (Name), Field Looks Up to Table (ID), Field Looks Up to Field (Name), Field Looks Up to Field (ID). 
@@ -82,10 +80,10 @@ The codebase has been successfully refactored into a modular architecture and no
 - Added `table_data_upload.py` module for uploading CSV data to tables
 - Implemented `download_table_data.py` script with pagination support (500 rows per batch)
 - Implemented `upload_table_data.py` script with multipart/form-data file upload
+- Implemented `download_all_table_data.py` for bulk organization-wide CSV downloads
 - Row ID column now included as first column in downloaded CSVs
 - Automatic column name resolution from table schema
 - Server-side type conversion and LOOKUP resolution on upload
-- See `DupeBot/` directory for exploration documentation and findings
 
 **Migration Template & Validation Improvements (2025-09-30):**
 - Added `TYPE_HINT_DELETE_BEFORE_UPLOAD` marker column to all generated templates for reliable type hint row detection

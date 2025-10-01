@@ -75,7 +75,6 @@ Data Model Analysis/
 ├── docs/                               # Documentation
 │   ├── MIGRATION_VALIDATOR.md         # Migration validation guide
 │   └── migration_validation_improvements.md # Validation improvements log
-├── examples/                           # GraphQL query/response examples
 ├── output/                             # Generated outputs (gitignored)
 ├── .env                                # Environment variables
 ├── .gitignore                          # Git ignore rules
