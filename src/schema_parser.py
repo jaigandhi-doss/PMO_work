@@ -81,6 +81,7 @@ class SchemaParser:
             column_name = col_def.get('columnName', '')
             column_type = col_def.get('type', 'TEXT')
             enum_options = col_def.get('enumOptions', [])
+            is_nullable = col_def.get('isNullable', True)
 
             # Note: Column IDs are not available in this format
             # They need to come from the getTable query
@@ -89,6 +90,7 @@ class SchemaParser:
                 name=column_name,
                 type=column_type,
                 enum_options=enum_options,
+                is_nullable=is_nullable,
                 raw_schema=col_def
             )
 
@@ -317,11 +319,13 @@ class SchemaParser:
         for col_data in columns_data:
             # Get the actual column type from the response
             column_type = col_data.get('type', 'TEXT')
+            is_nullable = col_data.get('isNullable', True)
 
             column = Column(
                 id=col_data.get('id', ''),
                 name=col_data.get('name', ''),
-                type=column_type
+                type=column_type,
+                is_nullable=is_nullable
             )
 
             # Extract enum options if present

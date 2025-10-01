@@ -114,7 +114,8 @@ def load_schema_metadata(data_model_dir: Path) -> Dict[str, Dict[str, Dict[str, 
                         schema_metadata[table_name][col_name] = {
                             'indexAutogenerate': col.get('indexAutogenerate', False),
                             'type': col.get('type', ''),
-                            'isReadOnly': col.get('isReadOnly', False)
+                            'isReadOnly': col.get('isReadOnly', False),
+                            'isNullable': col.get('isNullable', True)
                         }
     except Exception as e:
         print(f"Warning: Could not load schema metadata: {e}")
@@ -151,7 +152,7 @@ def parse_reference_csv(csv_path: Path) -> Dict[str, List[Dict[str, Any]]]:
     return tables
 
 
-def generate_type_hint(field_info: Dict[str, Any], enum_data: Dict[str, Dict[str, str]], table_name: str) -> str:
+def generate_type_hint(field_info: Dict[str, Any], enum_data: Dict[str, Dict[str, str]], table_name: str, is_required: bool = False) -> str:
     """Generate the type hint for a field based on its type and metadata."""
     field_name = field_info['field_name']
     field_type = field_info['field_type'].upper() if field_info['field_type'] else ''
@@ -160,52 +161,61 @@ def generate_type_hint(field_info: Dict[str, Any], enum_data: Dict[str, Dict[str
     if field_type == 'ID' or field_name.lower() == 'id':
         return 'DOSS ID - delete before upload'
 
+    # Build the base type hint
+    base_hint = None
+
     # Check for LOOKUP
     if 'LOOKUP' in field_type:
         if field_info['lookup_table'] and field_info['lookup_field']:
-            return f"LOOKUP TO: {field_info['lookup_field']} ON {field_info['lookup_table']}"
+            base_hint = f"LOOKUP TO: {field_info['lookup_field']} ON {field_info['lookup_table']}"
         else:
-            return 'LOOKUP (reference table unknown)'
+            base_hint = 'LOOKUP (reference table unknown)'
 
     # Check for ENUM
-    if field_type == 'ENUM' or field_type == 'SELECT':
+    elif field_type == 'ENUM' or field_type == 'SELECT':
         # First check enum_data
         if table_name in enum_data and field_name in enum_data[table_name]:
             allowed_values = enum_data[table_name][field_name]
-            return f"ENUM: {{{allowed_values}}}"
+            base_hint = f"ENUM: {{{allowed_values}}}"
         else:
-            return 'ENUM (options not found)'
-
-    # Common field types with hints
-    type_hints = {
-        'STRING': 'TEXT',
-        'TEXT': 'TEXT',
-        'NUMBER': 'NUMBER',
-        'INTEGER': 'INTEGER',
-        'FLOAT': 'DECIMAL',
-        'BOOLEAN': 'TRUE/FALSE',
-        'BOOL': 'TRUE/FALSE',
-        'DATE': 'DATE (YYYY-MM-DD)',
-        'DATETIME': 'DATETIME (YYYY-MM-DD HH:MM:SS)',
-        'TIMESTAMP': 'TIMESTAMP',
-        'EMAIL': 'EMAIL',
-        'URL': 'URL',
-        'PHONE': 'PHONE',
-        'CURRENCY': 'CURRENCY',
-        'PERCENTAGE': 'PERCENTAGE',
-        'JSON': 'JSON',
-        'ARRAY': 'ARRAY/LIST'
-    }
+            base_hint = 'ENUM (options not found)'
 
     # Check for array types
-    if field_type.startswith('ARRAY'):
+    elif field_type.startswith('ARRAY'):
         inner_type = field_type.replace('ARRAY<', '').replace('>', '').strip()
         if inner_type:
-            return f"ARRAY of {inner_type}"
-        return 'ARRAY/LIST'
+            base_hint = f"ARRAY of {inner_type}"
+        else:
+            base_hint = 'ARRAY/LIST'
 
-    # Return mapped type or original type
-    return type_hints.get(field_type, field_type if field_type else 'TEXT')
+    # Common field types with hints
+    else:
+        type_hints = {
+            'STRING': 'TEXT',
+            'TEXT': 'TEXT',
+            'NUMBER': 'NUMBER',
+            'INTEGER': 'INTEGER',
+            'FLOAT': 'DECIMAL',
+            'BOOLEAN': 'TRUE/FALSE',
+            'BOOL': 'TRUE/FALSE',
+            'DATE': 'DATE (YYYY-MM-DD)',
+            'DATETIME': 'DATETIME (YYYY-MM-DD HH:MM:SS)',
+            'TIMESTAMP': 'TIMESTAMP',
+            'EMAIL': 'EMAIL',
+            'URL': 'URL',
+            'PHONE': 'PHONE',
+            'CURRENCY': 'CURRENCY',
+            'PERCENTAGE': 'PERCENTAGE',
+            'JSON': 'JSON',
+            'ARRAY': 'ARRAY/LIST'
+        }
+        base_hint = type_hints.get(field_type, field_type if field_type else 'TEXT')
+
+    # Prepend REQUIRED if the field is required
+    if is_required:
+        return f"REQUIRED - {base_hint}"
+    else:
+        return base_hint
 
 
 def sanitize_filename(name: str) -> str:
@@ -270,17 +280,25 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
     tables = parse_reference_csv(reference_csv)
     print(f"Found {len(tables)} tables in data model")
 
-    # Filter out auto-generated columns and formula columns from each table
+    # Filter out auto-generated columns, formula columns, and ID fields from each table
     autogen_count = 0
     formula_count = 0
+    id_field_count = 0
     for table_name, fields in tables.items():
         original_count = len(fields)
-        # Filter out fields with indexAutogenerate=true or type=FORMULA
+        # Filter out fields with indexAutogenerate=true, type=FORMULA, or type=ID
         filtered_fields = []
         for f in fields:
             # Check if field is FORMULA (from CSV field_type)
             if f['field_type'].upper() == 'FORMULA':
                 formula_count += 1
+                continue
+
+            # Check if field is an ID field (DOSS autogenerated)
+            field_type_upper = f['field_type'].upper() if f['field_type'] else ''
+            field_name_lower = f['field_name'].lower() if f['field_name'] else ''
+            if field_type_upper == 'ID' or field_name_lower == 'id':
+                id_field_count += 1
                 continue
 
             # Check if field is auto-generated (from schema metadata)
@@ -295,6 +313,8 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
 
     if autogen_count > 0:
         print(f"Excluded {autogen_count} auto-generated ID fields from templates")
+    if id_field_count > 0:
+        print(f"Excluded {id_field_count} DOSS ID fields from templates")
     if formula_count > 0:
         print(f"Excluded {formula_count} FORMULA fields from templates")
 
@@ -376,7 +396,14 @@ def create_migration_templates(data_model_dir: Path, output_dir: Optional[Path] 
                 type_hints = []
                 for field in fields:
                     if field['field_name']:
-                        hint = generate_type_hint(field, enum_data, table_name)
+                        # Determine if field is required from schema metadata
+                        is_required = False
+                        if table_name in schema_metadata:
+                            field_meta = schema_metadata[table_name].get(field['field_name'], {})
+                            is_nullable = field_meta.get('isNullable', True)
+                            is_required = not is_nullable
+
+                        hint = generate_type_hint(field, enum_data, table_name, is_required)
                         type_hints.append(hint)
 
                 # Add marker value at the end of type hint row

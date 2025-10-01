@@ -36,6 +36,8 @@ class Column:
     enum_options: List[str] = field(default_factory=list)
     # Auto-generated index field flag
     index_autogenerate: bool = False
+    # Nullable/required field flag
+    is_nullable: bool = True
     # Original schema data if needed
     raw_schema: Optional[Dict] = None
 
@@ -48,6 +50,11 @@ class Column:
     def is_enum(self) -> bool:
         """Check if this column is an enum type"""
         return self.type == "ENUM" or bool(self.enum_options)
+
+    @property
+    def is_required(self) -> bool:
+        """Check if this column is required (not nullable)"""
+        return not self.is_nullable
 
     @property
     def field_type_enum(self) -> FieldType:
