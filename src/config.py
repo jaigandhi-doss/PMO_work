@@ -62,6 +62,8 @@ def get_auth_token():
 
 # API Configuration
 API_URL = "https://api-admin.doss.com/graphql"
+# Alternative endpoint for some mutations
+ADMIN_API_URL = "https://admin.doss.com/graphql"
 DEFAULT_HEADERS = {
     "Content-Type": "application/json",
     "Accept": "application/json"

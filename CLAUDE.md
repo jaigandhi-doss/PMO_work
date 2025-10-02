@@ -260,9 +260,9 @@ The files in `prepped_to_migrate/` are ready to upload directly to DOSS without 
 
 Use this script after completing validation (Step 3) to prepare your final upload files.
 
-### Step 4: Icon Update Mutation Generation (Optional)
+### Step 4: Icon Updates (Optional)
 
-**Generate GraphQL mutation to update table icons:**
+**Option A: Generate mutation file (manual execution in GraphQL playground):**
 ```bash
 python3 scripts/get_icon_updater_graphQL_command.py <extracted_data_model_dir>
 
@@ -270,16 +270,29 @@ python3 scripts/get_icon_updater_graphQL_command.py <extracted_data_model_dir>
 python3 scripts/get_icon_updater_graphQL_command.py output/Bootloader_Complete_Data_Model_20250925_162013
 ```
 
-This script:
-- Reads the extracted data model's `tables_and_fields_reference.csv`
-- Matches table names with `icon_updater/table_names_and_icons.csv`
-- Generates a GraphQL mutation file for bulk icon updates
+**Option B: Execute icon updates automatically:**
+```bash
+python3 scripts/execute_icon_updates.py <extracted_data_model_dir> [--yes]
+
+# Example
+python3 scripts/execute_icon_updates.py output/Bootloader_Complete_Data_Model_20250925_162013 --yes
+```
+
+**IMPORTANT**: Icon updates require a token from `app.doss.com` (not admin.doss.com):
+1. Open https://app.doss.com in your browser
+2. Open DevTools (F12) → Network tab
+3. Look for any request to `api.doss.com/graphql`
+4. Copy the Bearer token from the Authorization header
+5. Set it: `export DOSS_AUTH_TOKEN="your_app_token_here"`
+
+Both scripts:
+- Read the extracted data model's `tables_and_fields_reference.csv`
+- Match table names with `icon_updater/table_names_and_icons.csv`
+- Generate/execute a GraphQL mutation for bulk icon updates
 
 Output:
-- `icon_update_mutation.txt` - GraphQL mutation ready to execute
-- Console summary showing matched and unmatched tables
-
-The generated mutation can be executed against the DOSS GraphQL API to update all matched table icons in bulk.
+- `icon_update_mutation.txt` - GraphQL mutation saved for reference
+- Console summary showing matched/updated tables
 
 ### CSV Download: Export Table Data
 
@@ -372,7 +385,8 @@ No automated tests exist. To verify changes:
 - `scripts/generate_migration_templates.py` - Generates CSV templates for data migration (Step 2)
 - `scripts/validate_migration.py` - Validates migration data before DOSS upload (Step 3)
 - `scripts/prep_migration_for_upload.py` - Prepares migration files by removing type hints and markers (Step 3.5)
-- `scripts/get_icon_updater_graphQL_command.py` - Generates GraphQL mutation for bulk icon updates (Step 4)
+- `scripts/get_icon_updater_graphQL_command.py` - Generates GraphQL mutation for bulk icon updates (Step 4 - Option A)
+- `scripts/execute_icon_updates.py` - Executes bulk icon updates against DOSS API (Step 4 - Option B)
 - `scripts/download_table_data.py` - Downloads single table data as CSV
 - `scripts/download_all_table_data.py` - Downloads all table data for an organization as CSV
 - `scripts/upload_table_data.py` - Uploads CSV data to tables
@@ -400,6 +414,20 @@ The system identifies table relationships by:
 6. Color-coding visualizations (blue for top-level, peach for children)
 
 ### Authentication
+
+**IMPORTANT: DOSS has two different API endpoints with separate authentication:**
+
+1. **Admin API** (`https://api-admin.doss.com/graphql`)
+   - Used for: Data model extraction, schema operations, table data download/upload
+   - Token source: admin.doss.com (Network tab in DevTools)
+   - Used by: `retrieve_complete_data_model.py`, `download_table_data.py`, `upload_table_data.py`
+
+2. **Front-End API** (`https://api.doss.com/graphql`)
+   - Used for: Icon updates and other front-end mutations
+   - Token source: app.doss.com (Network tab in DevTools)
+   - Used by: `execute_icon_updates.py`
+   - **Note**: Tokens from admin.doss.com will NOT work for this endpoint
+
 Scripts use the `DOSS_AUTH_TOKEN` from environment variables, `.env` file, or `config.json` in the root directory.
 Set your token using one of these methods:
 ```bash
@@ -411,7 +439,11 @@ echo 'DOSS_AUTH_TOKEN="your_token_here"' > .env
 
 # Or create config.json
 echo '{"DOSS_AUTH_TOKEN": "your_token_here"}' > config.json
-``` 
+```
+
+**Getting the correct token:**
+- For data extraction: Use token from admin.doss.com
+- For icon updates: Use token from app.doss.com (look for requests to api.doss.com/graphql) 
 
 
 ## Development Notes

@@ -48,6 +48,12 @@ class DossAPI:
             return response.json()
         except requests.exceptions.RequestException as e:
             print(f"API request failed: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_detail = e.response.json()
+                    print(f"Error response: {error_detail}")
+                except:
+                    print(f"Error response text: {e.response.text}")
             raise
 
     def fetch_organization_info(self, org_id: str) -> Dict[str, Any]:
