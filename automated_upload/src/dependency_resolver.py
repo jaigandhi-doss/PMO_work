@@ -281,4 +281,13 @@ def load_data_model_from_csv(csv_file_path: Path) -> DataModel:
 
                 table.columns.append(column)
 
+    # Second pass: populate child relationships on parent tables
+    for table in data_model.tables.values():
+        if table.parent_table_id:
+            parent = data_model.get_table(table.parent_table_id)
+            if parent:
+                if table.id not in parent.child_table_ids:
+                    parent.child_table_ids.append(table.id)
+                    parent.child_table_names.append(table.name)
+
     return data_model
