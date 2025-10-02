@@ -1,0 +1,251 @@
+"""
+Dependency resolution for table upload ordering.
+
+Extracts and encapsulates the topological sorting logic from validate_migration.py
+to be reused across upload scripts.
+"""
+
+from typing import Dict, List, Set, Optional, Tuple
+from collections import deque
+from pathlib import Path
+import csv
+import sys
+import os
+
+# Add src to path for imports
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'src'))
+
+from data_model import DataModel, Table, Column
+
+
+class DependencyResolver:
+    """Resolves table dependencies and generates upload order"""
+
+    def __init__(self, data_model: DataModel):
+        """
+        Initialize resolver with a data model.
+
+        Args:
+            data_model: DataModel instance with loaded tables
+        """
+        self.data_model = data_model
+        self.dependency_graph: Dict[str, Set[str]] = {}
+
+    def build_dependency_graph(
+        self,
+        table_names: List[str],
+        include_child_dependencies: bool = True
+    ) -> Dict[str, Set[str]]:
+        """
+        Build dependency graph for given tables based on lookup relationships.
+
+        Args:
+            table_names: List of table names to include
+            include_child_dependencies: Whether to include parent-child relationships
+
+        Returns:
+            Dictionary mapping table name to set of tables it depends on
+        """
+        self.dependency_graph = {}
+
+        for table_name in table_names:
+            # Find table in data model
+            table = None
+            for t in self.data_model.tables.values():
+                if t.name == table_name:
+                    table = t
+                    break
+
+            if not table:
+                # Table not in data model, assume no dependencies
+                self.dependency_graph[table_name] = set()
+                continue
+
+            dependencies = set()
+
+            # Add lookup dependencies
+            for column in table.columns:
+                if column.is_lookup and column.lookup_table_name:
+                    # Only add if the lookup target is in our table list
+                    if column.lookup_table_name in table_names:
+                        dependencies.add(column.lookup_table_name)
+
+            # Add parent-child dependencies if requested
+            if include_child_dependencies and table.parent_table_name:
+                if table.parent_table_name in table_names:
+                    dependencies.add(table.parent_table_name)
+
+            self.dependency_graph[table_name] = dependencies
+
+        return self.dependency_graph
+
+    def topological_sort(
+        self,
+        dependency_graph: Optional[Dict[str, Set[str]]] = None
+    ) -> Tuple[List[str], Set[str]]:
+        """
+        Perform topological sort on dependency graph.
+
+        Args:
+            dependency_graph: Optional graph to sort. If None, uses self.dependency_graph
+
+        Returns:
+            Tuple of (sorted_list, circular_dependencies)
+            - sorted_list: Tables in dependency order (dependencies first)
+            - circular_dependencies: Set of tables involved in cycles (if any)
+        """
+        if dependency_graph is None:
+            dependency_graph = self.dependency_graph
+
+        # Calculate in-degrees
+        in_degree = {table: len(deps) for table, deps in dependency_graph.items()}
+
+        # Find tables with no dependencies
+        queue = deque([table for table, degree in in_degree.items() if degree == 0])
+
+        sorted_order = []
+
+        while queue:
+            table = queue.popleft()
+            sorted_order.append(table)
+
+            # Reduce in-degree for dependent tables
+            for other_table, deps in dependency_graph.items():
+                if table in deps:
+                    in_degree[other_table] -= 1
+                    if in_degree[other_table] == 0:
+                        queue.append(other_table)
+
+        # Check for circular dependencies
+        circular = set(dependency_graph.keys()) - set(sorted_order)
+
+        return sorted_order, circular
+
+    def resolve_with_dependencies(
+        self,
+        table_names: List[str],
+        include_child_dependencies: bool = True
+    ) -> Tuple[List[str], Set[str], Set[str]]:
+        """
+        Resolve upload order including transitive dependencies.
+
+        This finds all tables needed to upload the given tables (including
+        tables they depend on transitively) and returns them in upload order.
+
+        Args:
+            table_names: Initial list of tables to upload
+            include_child_dependencies: Whether to include parent-child relationships
+
+        Returns:
+            Tuple of (upload_order, circular_deps, added_deps)
+            - upload_order: Tables in dependency order
+            - circular_deps: Tables involved in cycles
+            - added_deps: Additional tables added as dependencies
+        """
+        # Build graph for all tables we might need
+        all_table_names = set(table_names)
+
+        # Find all transitive dependencies
+        def find_deps(table_name: str, visited: Set[str] = None) -> Set[str]:
+            if visited is None:
+                visited = set()
+
+            if table_name in visited:
+                return set()
+
+            visited.add(table_name)
+
+            # Find table in data model
+            table = None
+            for t in self.data_model.tables.values():
+                if t.name == table_name:
+                    table = t
+                    break
+
+            if not table:
+                return set()
+
+            deps = set()
+
+            # Add lookup dependencies
+            for column in table.columns:
+                if column.is_lookup and column.lookup_table_name:
+                    deps.add(column.lookup_table_name)
+                    deps.update(find_deps(column.lookup_table_name, visited))
+
+            # Add parent dependencies
+            if include_child_dependencies and table.parent_table_name:
+                deps.add(table.parent_table_name)
+                deps.update(find_deps(table.parent_table_name, visited))
+
+            return deps
+
+        # Find all needed tables
+        for table_name in table_names:
+            all_table_names.update(find_deps(table_name))
+
+        # Build dependency graph for all needed tables
+        self.build_dependency_graph(list(all_table_names), include_child_dependencies)
+
+        # Sort topologically
+        upload_order, circular = self.topological_sort()
+
+        # Calculate which deps were added
+        added_deps = all_table_names - set(table_names)
+
+        return upload_order, circular, added_deps
+
+
+def load_data_model_from_csv(csv_file_path: Path) -> DataModel:
+    """
+    Load data model from tables_and_fields CSV file.
+
+    Args:
+        csv_file_path: Path to the CSV file
+
+    Returns:
+        DataModel instance
+    """
+    data_model = DataModel("", "")
+
+    with open(csv_file_path, 'r', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            table_id = row['Table ID']
+            table_name = row['Table Name']
+
+            # Get or create table
+            table = data_model.get_table(table_id)
+            if not table:
+                table = Table(id=table_id, name=table_name)
+
+                # Set parent info
+                if row.get('Is Child Of (Table ID)'):
+                    table.parent_table_id = row['Is Child Of (Table ID)']
+                    table.parent_table_name = row['Is Child Of (Table Name)']
+
+                # Set workspace info
+                if row.get('On Table Workspace (Table ID)'):
+                    table.workspace_ids = [row['On Table Workspace (Table ID)']]
+                    table.workspace_names = [row['On Table Workspace (Table Name)']]
+
+                data_model.add_table(table)
+
+            # Add column if present
+            if row.get('Field Name') and row.get('Field ID'):
+                column = Column(
+                    id=row['Field ID'],
+                    name=row['Field Name'],
+                    type=row['Field Type']
+                )
+
+                # Set lookup info
+                if row.get('Field Looks Up to Table (ID)'):
+                    column.lookup_table_id = row['Field Looks Up to Table (ID)']
+                    column.lookup_table_name = row['Field Looks Up to Table (Name)']
+                    column.lookup_column_id = row['Field Looks Up to Field (ID)']
+                    column.lookup_column_name = row['Field Looks Up to Field (Name)']
+
+                table.columns.append(column)
+
+    return data_model
