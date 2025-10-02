@@ -30,6 +30,7 @@ class DependencyResolver:
         """
         self.data_model = data_model
         self.dependency_graph: Dict[str, Set[str]] = {}
+        self.required_dependency_graph: Dict[str, Set[str]] = {}  # Only required fields
 
     def build_dependency_graph(
         self,
@@ -39,6 +40,10 @@ class DependencyResolver:
         """
         Build dependency graph for given tables based on lookup relationships.
 
+        Builds two graphs:
+        - dependency_graph: All lookup dependencies (optional + required)
+        - required_dependency_graph: Only required lookup dependencies
+
         Args:
             table_names: List of table names to include
             include_child_dependencies: Whether to include parent-child relationships
@@ -47,6 +52,7 @@ class DependencyResolver:
             Dictionary mapping table name to set of tables it depends on
         """
         self.dependency_graph = {}
+        self.required_dependency_graph = {}
 
         for table_name in table_names:
             # Find table in data model
@@ -59,9 +65,11 @@ class DependencyResolver:
             if not table:
                 # Table not in data model, assume no dependencies
                 self.dependency_graph[table_name] = set()
+                self.required_dependency_graph[table_name] = set()
                 continue
 
             dependencies = set()
+            required_dependencies = set()
 
             # Add lookup dependencies
             for column in table.columns:
@@ -70,29 +78,37 @@ class DependencyResolver:
                     if column.lookup_table_name in table_names:
                         dependencies.add(column.lookup_table_name)
 
-            # Add parent-child dependencies if requested
+                        # Track required dependencies separately
+                        if column.is_required:
+                            required_dependencies.add(column.lookup_table_name)
+
+            # Add parent-child dependencies if requested (always required)
             if include_child_dependencies and table.parent_table_name:
                 if table.parent_table_name in table_names:
                     dependencies.add(table.parent_table_name)
+                    required_dependencies.add(table.parent_table_name)
 
             self.dependency_graph[table_name] = dependencies
+            self.required_dependency_graph[table_name] = required_dependencies
 
         return self.dependency_graph
 
     def topological_sort(
         self,
-        dependency_graph: Optional[Dict[str, Set[str]]] = None
+        dependency_graph: Optional[Dict[str, Set[str]]] = None,
+        check_required_only: bool = False
     ) -> Tuple[List[str], Set[str]]:
         """
         Perform topological sort on dependency graph.
 
         Args:
             dependency_graph: Optional graph to sort. If None, uses self.dependency_graph
+            check_required_only: If True, only report cycles in required dependencies
 
         Returns:
             Tuple of (sorted_list, circular_dependencies)
-            - sorted_list: Tables in dependency order (dependencies first)
-            - circular_dependencies: Set of tables involved in cycles (if any)
+            - sorted_list: Tables in dependency order (best effort, includes tables with optional cycles)
+            - circular_dependencies: Set of tables involved in REQUIRED cycles (if any)
         """
         if dependency_graph is None:
             dependency_graph = self.dependency_graph
@@ -117,9 +133,25 @@ class DependencyResolver:
                         queue.append(other_table)
 
         # Check for circular dependencies
-        circular = set(dependency_graph.keys()) - set(sorted_order)
+        all_circular = set(dependency_graph.keys()) - set(sorted_order)
 
-        return sorted_order, circular
+        if check_required_only:
+            # Check for cycles in required dependency graph only
+            required_sorted, required_circular = self.topological_sort(
+                self.required_dependency_graph,
+                check_required_only=False
+            )
+
+            # If there are optional cycles, add those tables to sorted_order
+            # (they can be uploaded with null values in optional fields)
+            optional_circular = all_circular - required_circular
+            if optional_circular:
+                # Add tables with only optional cycles to the end of sorted_order
+                sorted_order.extend(sorted(optional_circular))
+
+            return sorted_order, required_circular
+        else:
+            return sorted_order, all_circular
 
     def resolve_with_dependencies(
         self,
@@ -138,14 +170,14 @@ class DependencyResolver:
 
         Returns:
             Tuple of (upload_order, circular_deps, added_deps)
-            - upload_order: Tables in dependency order
-            - circular_deps: Tables involved in cycles
+            - upload_order: Tables in dependency order (using all deps, optional + required)
+            - circular_deps: Tables involved in REQUIRED cycles (actual blockers)
             - added_deps: Additional tables added as dependencies
         """
         # Build graph for all tables we might need
         all_table_names = set(table_names)
 
-        # Find all transitive dependencies
+        # Find all transitive dependencies (including optional ones)
         def find_deps(table_name: str, visited: Set[str] = None) -> Set[str]:
             if visited is None:
                 visited = set()
@@ -167,7 +199,7 @@ class DependencyResolver:
 
             deps = set()
 
-            # Add lookup dependencies
+            # Add lookup dependencies (all of them, not just required)
             for column in table.columns:
                 if column.is_lookup and column.lookup_table_name:
                     deps.add(column.lookup_table_name)
@@ -187,8 +219,9 @@ class DependencyResolver:
         # Build dependency graph for all needed tables
         self.build_dependency_graph(list(all_table_names), include_child_dependencies)
 
-        # Sort topologically
-        upload_order, circular = self.topological_sort()
+        # Sort topologically using ALL dependencies
+        # But only report circular dependencies for REQUIRED fields
+        upload_order, circular = self.topological_sort(check_required_only=True)
 
         # Calculate which deps were added
         added_deps = all_table_names - set(table_names)
