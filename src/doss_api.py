@@ -94,9 +94,11 @@ class DossAPI:
   tables(organizationId: $organizationId) {
     id
     name
+    slug
     columns {
       id
       name
+      slug
       __typename
     }
     __typename
@@ -123,19 +125,23 @@ class DossAPI:
   table(tableId: $tableId) {
     id
     name
+    slug
     columns {
       id
       name
+      slug
       type
       innerType
       isNullable
       lookupColumn {
         id
         name
+        slug
         type
         table {
           id
           name
+          slug
           __typename
         }
         __typename
@@ -145,11 +151,13 @@ class DossAPI:
         lookupTable {
           id
           name
+          slug
           __typename
         }
         columns {
           id
           name
+          slug
           __typename
         }
         __typename
@@ -159,11 +167,13 @@ class DossAPI:
     childTables {
       id
       name
+      slug
       __typename
     }
     parentTable {
       id
       name
+      slug
       __typename
     }
     __typename
@@ -222,6 +232,7 @@ class DossAPI:
     table {
       id
       name
+      slug
     }
     views {
       id
@@ -229,6 +240,7 @@ class DossAPI:
       table {
         id
         name
+        slug
       }
     }
   }

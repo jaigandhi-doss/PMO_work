@@ -14,18 +14,24 @@ class CSVGenerator:
     CSV_HEADERS = [
         'On Table Workspace (Table Name)',
         'On Table Workspace (Table ID)',
+        'On Table Workspace (Table Slug)',
         'Is Child Of (Table Name)',
         'Is Child Of (Table ID)',
+        'Is Child Of (Table Slug)',
         'Table Name',
         'Table ID',
+        'Table Slug',
         'Field Name',
         'Field ID',
+        'Field Slug',
         'Field Type',
         'Field Required?',
         'Field Looks Up to Table (Name)',
         'Field Looks Up to Table (ID)',
+        'Field Looks Up to Table (Slug)',
         'Field Looks Up to Field (Name)',
-        'Field Looks Up to Field (ID)'
+        'Field Looks Up to Field (ID)',
+        'Field Looks Up to Field (Slug)'
     ]
 
     @staticmethod
@@ -95,18 +101,24 @@ class CSVGenerator:
         row = {
             'On Table Workspace (Table Name)': '',
             'On Table Workspace (Table ID)': '',
+            'On Table Workspace (Table Slug)': '',
             'Is Child Of (Table Name)': '',
             'Is Child Of (Table ID)': '',
+            'Is Child Of (Table Slug)': '',
             'Table Name': table.name,
             'Table ID': table.id,
+            'Table Slug': table.slug or '',
             'Field Name': column.name,
             'Field ID': column.id,
+            'Field Slug': column.slug or '',
             'Field Type': column.type,
             'Field Required?': 'TRUE' if column.is_required else 'FALSE',
             'Field Looks Up to Table (Name)': '',
             'Field Looks Up to Table (ID)': '',
+            'Field Looks Up to Table (Slug)': '',
             'Field Looks Up to Field (Name)': '',
-            'Field Looks Up to Field (ID)': ''
+            'Field Looks Up to Field (ID)': '',
+            'Field Looks Up to Field (Slug)': ''
         }
 
         # Add workspace information if table is on a workspace
@@ -114,18 +126,22 @@ class CSVGenerator:
         if workspace_info:
             row['On Table Workspace (Table Name)'] = workspace_info[0]
             row['On Table Workspace (Table ID)'] = workspace_info[1]
+            row['On Table Workspace (Table Slug)'] = workspace_info[2]
 
         # Add parent table information if this is a child table
         if table.is_child_table:
             row['Is Child Of (Table Name)'] = table.parent_table_name or ''
             row['Is Child Of (Table ID)'] = table.parent_table_id or ''
+            row['Is Child Of (Table Slug)'] = table.parent_table_slug or ''
 
         # Add lookup information if this is a lookup field
         if column.is_lookup:
             row['Field Looks Up to Table (Name)'] = column.lookup_table_name or ''
             row['Field Looks Up to Table (ID)'] = column.lookup_table_id or ''
+            row['Field Looks Up to Table (Slug)'] = column.lookup_table_slug or ''
             row['Field Looks Up to Field (Name)'] = column.lookup_column_name or ''
             row['Field Looks Up to Field (ID)'] = column.lookup_column_id or ''
+            row['Field Looks Up to Field (Slug)'] = column.lookup_column_slug or ''
 
         return row
 
@@ -144,18 +160,24 @@ class CSVGenerator:
         row = {
             'On Table Workspace (Table Name)': '',
             'On Table Workspace (Table ID)': '',
+            'On Table Workspace (Table Slug)': '',
             'Is Child Of (Table Name)': '',
             'Is Child Of (Table ID)': '',
+            'Is Child Of (Table Slug)': '',
             'Table Name': table.name,
             'Table ID': table.id,
+            'Table Slug': table.slug or '',
             'Field Name': '',
             'Field ID': '',
+            'Field Slug': '',
             'Field Type': '',
             'Field Required?': '',
             'Field Looks Up to Table (Name)': '',
             'Field Looks Up to Table (ID)': '',
+            'Field Looks Up to Table (Slug)': '',
             'Field Looks Up to Field (Name)': '',
-            'Field Looks Up to Field (ID)': ''
+            'Field Looks Up to Field (ID)': '',
+            'Field Looks Up to Field (Slug)': ''
         }
 
         # Add workspace information if table is on a workspace
@@ -163,16 +185,18 @@ class CSVGenerator:
         if workspace_info:
             row['On Table Workspace (Table Name)'] = workspace_info[0]
             row['On Table Workspace (Table ID)'] = workspace_info[1]
+            row['On Table Workspace (Table Slug)'] = workspace_info[2]
 
         # Add parent table information if this is a child table
         if table.is_child_table:
             row['Is Child Of (Table Name)'] = table.parent_table_name or ''
             row['Is Child Of (Table ID)'] = table.parent_table_id or ''
+            row['Is Child Of (Table Slug)'] = table.parent_table_slug or ''
 
         return row
 
     @staticmethod
-    def _get_workspace_owner(table: Table, data_model: DataModel) -> Optional[Tuple[str, str]]:
+    def _get_workspace_owner(table: Table, data_model: DataModel) -> Optional[Tuple[str, str, str]]:
         """
         Find the table that owns the workspace this table appears on.
 
@@ -181,7 +205,7 @@ class CSVGenerator:
             data_model: Complete data model
 
         Returns:
-            Tuple of (owner_table_name, owner_table_id) or None
+            Tuple of (owner_table_name, owner_table_id, owner_table_slug) or None
         """
         # Check if table appears on any workspace
         if not table.workspace_ids:
@@ -189,16 +213,20 @@ class CSVGenerator:
 
         # The workspace_ids list contains the IDs of tables whose workspaces this table appears on
         # The workspace_names list contains the corresponding table names
+        # The workspace_slugs list contains the corresponding table slugs
         # Return the first one (could be multiple in theory)
-        if table.workspace_ids and table.workspace_names:
-            return (table.workspace_names[0], table.workspace_ids[0])
+        if table.workspace_ids and table.workspace_names and table.workspace_slugs:
+            return (table.workspace_names[0], table.workspace_ids[0], table.workspace_slugs[0])
+        elif table.workspace_ids and table.workspace_names:
+            # Fallback if slugs not populated
+            return (table.workspace_names[0], table.workspace_ids[0], '')
 
-        # If we only have IDs but not names, try to look up the name
+        # If we only have IDs but not names, try to look up the name and slug
         if table.workspace_ids:
             owner_id = table.workspace_ids[0]
             owner_table = data_model.get_table(owner_id)
             if owner_table:
-                return (owner_table.name, owner_id)
+                return (owner_table.name, owner_id, owner_table.slug or '')
 
         return None
 

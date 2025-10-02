@@ -27,11 +27,14 @@ class Column:
     id: str
     name: str
     type: str
+    slug: Optional[str] = None
     # For LOOKUP columns
     lookup_table_id: Optional[str] = None
     lookup_table_name: Optional[str] = None
+    lookup_table_slug: Optional[str] = None
     lookup_column_id: Optional[str] = None
     lookup_column_name: Optional[str] = None
+    lookup_column_slug: Optional[str] = None
     # For ENUM columns
     enum_options: List[str] = field(default_factory=list)
     # Auto-generated index field flag
@@ -87,16 +90,20 @@ class Table:
     """Represents a table in the data model"""
     id: str
     name: str
+    slug: Optional[str] = None
     columns: List[Column] = field(default_factory=list)
     # Parent table if this is a child table
     parent_table_id: Optional[str] = None
     parent_table_name: Optional[str] = None
+    parent_table_slug: Optional[str] = None
     # Child tables of this table
     child_table_ids: List[str] = field(default_factory=list)
     child_table_names: List[str] = field(default_factory=list)
+    child_table_slugs: List[str] = field(default_factory=list)
     # Workspace associations
     workspace_ids: List[str] = field(default_factory=list)
     workspace_names: List[str] = field(default_factory=list)
+    workspace_slugs: List[str] = field(default_factory=list)
     # Original schema data if needed
     raw_schema: Optional[Dict] = None
 

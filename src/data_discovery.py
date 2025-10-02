@@ -197,9 +197,10 @@ class DataDiscovery:
                 if ws_id and ws_table and isinstance(ws_table, dict):
                     owner_table_id = ws_table.get('id')
                     owner_table_name = ws_table.get('name', '')
+                    owner_table_slug = ws_table.get('slug', '')
 
                     if owner_table_id:
-                        workspace_to_table[ws_id] = (owner_table_id, owner_table_name)
+                        workspace_to_table[ws_id] = (owner_table_id, owner_table_name, owner_table_slug)
                         workspace_count += 1
 
             print(f"  Found {workspace_count} workspaces owned by tables")
@@ -212,7 +213,7 @@ class DataDiscovery:
                 if ws_id not in workspace_to_table:
                     continue
 
-                owner_table_id, owner_table_name = workspace_to_table[ws_id]
+                owner_table_id, owner_table_name, owner_table_slug = workspace_to_table[ws_id]
 
                 for view in views:
                     if view.get('viewableObjectType') == 'TABLE':
@@ -221,6 +222,7 @@ class DataDiscovery:
                         if view_table and isinstance(view_table, dict):
                             view_table_id = view_table.get('id')
                             view_table_name = view_table.get('name', '')
+                            view_table_slug = view_table.get('slug', '')
 
                             # Skip if table appears on its own workspace
                             if view_table_id and view_table_id != owner_table_id:
@@ -233,12 +235,14 @@ class DataDiscovery:
                                     if owner_table_id not in target_table.workspace_ids:
                                         target_table.workspace_ids.append(owner_table_id)
                                         target_table.workspace_names.append(owner_table_name)
+                                        target_table.workspace_slugs.append(owner_table_slug)
                                         print(f"    Found: {view_table_name} appears on {owner_table_name}'s workspace")
                                 else:
                                     # Create a new table entry for tables we haven't seen yet
-                                    new_table = Table(id=view_table_id, name=view_table_name)
+                                    new_table = Table(id=view_table_id, name=view_table_name, slug=view_table_slug)
                                     new_table.workspace_ids.append(owner_table_id)
                                     new_table.workspace_names.append(owner_table_name)
+                                    new_table.workspace_slugs.append(owner_table_slug)
                                     data_model.add_table(new_table)
                                     print(f"    Discovered new table: {view_table_name} on {owner_table_name}'s workspace")
 
@@ -262,14 +266,14 @@ class DataDiscovery:
         Args:
             data_model: DataModel to update
             workspace_id: The workspace ID to check
-            owner_info: Tuple of (owner_table_id, owner_table_name)
+            owner_info: Tuple of (owner_table_id, owner_table_name, owner_table_slug)
         """
         try:
             response = self.api.fetch_workspace_detail(workspace_id)
 
             if response and 'data' in response and 'workspaceWithChildren' in response['data']:
                 workspace_data = response['data']['workspaceWithChildren']
-                owner_table_id, owner_table_name = owner_info
+                owner_table_id, owner_table_name, owner_table_slug = owner_info
 
                 # Check child workspaces
                 child_workspaces = workspace_data.get('childWorkspaces', [])
@@ -278,6 +282,7 @@ class DataDiscovery:
                     if child_table_info and isinstance(child_table_info, dict):
                         child_table_id = child_table_info.get('id')
                         child_table_name = child_table_info.get('name', '')
+                        child_table_slug = child_table_info.get('slug', '')
 
                         # This child workspace's table also appears on the owner's workspace conceptually
                         if child_table_id and child_table_id != owner_table_id:
@@ -286,6 +291,7 @@ class DataDiscovery:
                                 if owner_table_id not in target_table.workspace_ids:
                                     target_table.workspace_ids.append(owner_table_id)
                                     target_table.workspace_names.append(owner_table_name)
+                                    target_table.workspace_slugs.append(owner_table_slug)
 
                     # Also check views in child workspace
                     views = child_ws.get('views', [])
@@ -295,6 +301,7 @@ class DataDiscovery:
                             if view_table and isinstance(view_table, dict):
                                 view_table_id = view_table.get('id')
                                 view_table_name = view_table.get('name', '')
+                                view_table_slug = view_table.get('slug', '')
 
                                 if view_table_id and view_table_id != owner_table_id:
                                     target_table = data_model.get_table(view_table_id)
@@ -302,11 +309,13 @@ class DataDiscovery:
                                         if owner_table_id not in target_table.workspace_ids:
                                             target_table.workspace_ids.append(owner_table_id)
                                             target_table.workspace_names.append(owner_table_name)
+                                            target_table.workspace_slugs.append(owner_table_slug)
                                     else:
                                         # Create a minimal table entry if it doesn't exist
-                                        new_table = Table(id=view_table_id, name=view_table_name)
+                                        new_table = Table(id=view_table_id, name=view_table_name, slug=view_table_slug)
                                         new_table.workspace_ids.append(owner_table_id)
                                         new_table.workspace_names.append(owner_table_name)
+                                        new_table.workspace_slugs.append(owner_table_slug)
                                         data_model.add_table(new_table)
 
         except Exception as e:

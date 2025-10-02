@@ -305,7 +305,8 @@ class SchemaParser:
 
         table = Table(
             id=table_data.get('id', ''),
-            name=table_data.get('name', '')
+            name=table_data.get('name', ''),
+            slug=table_data.get('slug')
         )
 
         # Parse parent table info
@@ -313,6 +314,7 @@ class SchemaParser:
         if parent_data and isinstance(parent_data, dict):
             table.parent_table_id = parent_data.get('id')
             table.parent_table_name = parent_data.get('name')
+            table.parent_table_slug = parent_data.get('slug')
 
         # Parse columns with full details
         columns_data = table_data.get('columns', [])
@@ -324,6 +326,7 @@ class SchemaParser:
             column = Column(
                 id=col_data.get('id', ''),
                 name=col_data.get('name', ''),
+                slug=col_data.get('slug'),
                 type=column_type,
                 is_nullable=is_nullable
             )
@@ -343,11 +346,13 @@ class SchemaParser:
                 # Direct lookup column
                 column.lookup_column_id = lookup_col.get('id')
                 column.lookup_column_name = lookup_col.get('name')
+                column.lookup_column_slug = lookup_col.get('slug')
 
                 lookup_table = lookup_col.get('table')
                 if lookup_table and isinstance(lookup_table, dict):
                     column.lookup_table_id = lookup_table.get('id')
                     column.lookup_table_name = lookup_table.get('name')
+                    column.lookup_table_slug = lookup_table.get('slug')
                     # Mark as LOOKUP type if not already
                     if column_type == 'ARRAY':
                         column.type = 'ARRAY<LOOKUP>'
@@ -360,12 +365,14 @@ class SchemaParser:
                 if lookup_table and isinstance(lookup_table, dict):
                     column.lookup_table_id = lookup_table.get('id')
                     column.lookup_table_name = lookup_table.get('name')
+                    column.lookup_table_slug = lookup_table.get('slug')
 
                     # Use first column from group if available
                     group_columns = lookup_group.get('columns', [])
                     if group_columns and isinstance(group_columns[0], dict):
                         column.lookup_column_id = group_columns[0].get('id')
                         column.lookup_column_name = group_columns[0].get('name')
+                        column.lookup_column_slug = group_columns[0].get('slug')
 
                     # Mark as LOOKUP type if not already
                     if column_type == 'ARRAY':
@@ -382,10 +389,12 @@ class SchemaParser:
             if isinstance(child, dict):
                 child_id = child.get('id')
                 child_name = child.get('name', '')
+                child_slug = child.get('slug', '')
                 if child_id:
                     child_table_ids.append(child_id)
                     table.child_table_ids.append(child_id)
                     table.child_table_names.append(child_name)
+                    table.child_table_slugs.append(child_slug)
             elif isinstance(child, str):
                 child_table_ids.append(child)
                 table.child_table_ids.append(child)
@@ -415,7 +424,8 @@ class SchemaParser:
         for table_data in tables_data:
             table = Table(
                 id=table_data.get('id', ''),
-                name=table_data.get('name', '')
+                name=table_data.get('name', ''),
+                slug=table_data.get('slug')
             )
 
             # Parse basic column info
@@ -424,6 +434,7 @@ class SchemaParser:
                 column = Column(
                     id=col_data.get('id', ''),
                     name=col_data.get('name', ''),
+                    slug=col_data.get('slug'),
                     type='TEXT'  # Default, will be updated from schema
                 )
                 table.columns.append(column)
