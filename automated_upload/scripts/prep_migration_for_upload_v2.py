@@ -4,10 +4,11 @@ Prepare migration files for upload - Version 2 (Automated Upload Support)
 
 This script:
 1. Reads data model to identify child vs non-child tables
-2. Organizes cleaned files into child_tables/ and non_child_tables/ subdirectories
-3. Skips empty tables (no data rows after type hints)
-4. Adds "Parent Row ID" column as first column for child tables
-5. Removes type hint rows and marker columns
+2. Removes FORMULA columns (computed fields that cannot be uploaded)
+3. Organizes cleaned files into child_tables/ and non_child_tables/ subdirectories
+4. Skips empty tables (no data rows after type hints)
+5. Adds "Parent Row ID" column as first column for child tables
+6. Removes type hint rows and marker columns
 
 Usage:
     python3 automated_upload/scripts/prep_migration_for_upload_v2.py <extracted_data_model_dir>
@@ -18,6 +19,7 @@ Example:
 
 import csv
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Dict, Set, Tuple, List
@@ -119,11 +121,47 @@ def load_child_table_info(data_model_dir: Path) -> Set[str]:
     return child_tables
 
 
+def load_formula_fields(data_model_dir: Path) -> Dict[str, Set[str]]:
+    """
+    Load information about which fields are FORMULA fields from the data model.
+
+    Args:
+        data_model_dir: Path to extracted data model directory
+
+    Returns:
+        Dict mapping table name -> set of formula field names
+    """
+    # Find the tables_and_fields CSV
+    csv_files = list(data_model_dir.glob("*_tables_and_fields.csv"))
+    if not csv_files:
+        print("WARNING: No tables_and_fields.csv found. Cannot identify formula fields.")
+        return {}
+
+    csv_file = csv_files[0]
+    formula_fields = {}
+
+    with open(csv_file, 'r', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            # Check if this field is a FORMULA field
+            if row.get('Field Type', '').upper() == 'FORMULA':
+                table_name = row.get('Table Name', '').strip()
+                field_name = row.get('Field Name', '').strip()
+
+                if table_name and field_name:
+                    if table_name not in formula_fields:
+                        formula_fields[table_name] = set()
+                    formula_fields[table_name].add(field_name)
+
+    return formula_fields
+
+
 def clean_and_organize_csv(
     input_path: Path,
     output_base_dir: Path,
     table_name: str,
-    is_child_table: bool
+    is_child_table: bool,
+    formula_fields: Dict[str, Set[str]] = None
 ) -> Tuple[bool, str]:
     """
     Clean a CSV file and save to appropriate subdirectory.
@@ -133,6 +171,7 @@ def clean_and_organize_csv(
         output_base_dir: Base output directory (prepped_to_migrate/)
         table_name: Name of the table
         is_child_table: Whether this is a child table
+        formula_fields: Dict mapping table name -> set of formula field names
 
     Returns:
         tuple: (success: bool, message: str)
@@ -162,6 +201,27 @@ def clean_and_organize_csv(
         else:
             cleaned_rows = [row[:] for row in rows]  # Copy rows as-is
 
+        # Identify and remove formula columns
+        formula_cols_removed = []
+        if formula_fields and table_name in formula_fields:
+            formula_field_names = formula_fields[table_name]
+            if cleaned_rows and cleaned_rows[0]:
+                headers = cleaned_rows[0]
+
+                # Find indices of formula columns
+                formula_indices = []
+                for idx, header in enumerate(headers):
+                    if header in formula_field_names:
+                        formula_indices.append(idx)
+                        formula_cols_removed.append(header)
+
+                # Remove formula columns from all rows (in reverse order to preserve indices)
+                if formula_indices:
+                    for idx in sorted(formula_indices, reverse=True):
+                        for row in cleaned_rows:
+                            if idx < len(row):
+                                row.pop(idx)
+
         # Remove type hint row if it exists
         if type_hint_row_idx is not None:
             cleaned_rows.pop(type_hint_row_idx)
@@ -188,6 +248,8 @@ def clean_and_organize_csv(
 
         # Build status message
         actions = []
+        if formula_cols_removed:
+            actions.append(f"removed {len(formula_cols_removed)} formula column(s)")
         if has_marker_column:
             actions.append("removed marker column")
         if type_hint_row_idx is not None:
@@ -231,6 +293,12 @@ def main():
     child_tables = load_child_table_info(data_model_dir)
     print(f"Identified {len(child_tables)} child tables")
 
+    # Load formula field information
+    formula_fields = load_formula_fields(data_model_dir)
+    total_formula_fields = sum(len(fields) for fields in formula_fields.values())
+    if total_formula_fields > 0:
+        print(f"Identified {total_formula_fields} formula fields across {len(formula_fields)} tables")
+
     # Find all CSV files in migration directory
     csv_files = list(migration_dir.glob('*.csv'))
 
@@ -247,6 +315,7 @@ def main():
     skipped_count = 0
     child_count = 0
     non_child_count = 0
+    formula_cols_removed_total = 0
 
     for csv_file in sorted(csv_files):
         # Extract table name from filename
@@ -259,13 +328,21 @@ def main():
             csv_file,
             prepped_dir,
             table_name,
-            is_child
+            is_child,
+            formula_fields
         )
 
         status_icon = "✓" if success else "✗"
         table_type = "[CHILD]" if is_child else "[NON-CHILD]"
 
         print(f"{status_icon} {table_type:12} {csv_file.name}: {message}")
+
+        # Track formula columns removed
+        if success and "removed" in message and "formula column" in message:
+            # Extract count from message like "removed 2 formula column(s)"
+            match = re.search(r'removed (\d+) formula column', message)
+            if match:
+                formula_cols_removed_total += int(match.group(1))
 
         if success:
             success_count += 1
@@ -286,6 +363,9 @@ def main():
     print(f"  Skipped (empty): {skipped_count} files")
     print(f"  Errors: {error_count} files")
     print(f"  Total: {len(csv_files)} files")
+    if formula_cols_removed_total > 0:
+        print(f"\n  ⚠️  Removed {formula_cols_removed_total} FORMULA column(s) from templates")
+        print(f"     (These are computed fields and cannot be populated by users)")
     print(f"\nPrepped files saved to: {prepped_dir}/")
     print(f"  - Child tables: {prepped_dir}/child_tables/")
     print(f"  - Non-child tables: {prepped_dir}/non_child_tables/")
