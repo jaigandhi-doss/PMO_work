@@ -19,9 +19,8 @@ from pathlib import Path
 # Add src directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
 
-# Import the generate function from the main script
-sys.path.insert(0, 'scripts')
-from retrieve_complete_data_model import generate_interactive_html
+# Import standalone HTML generator (no API dependencies)
+from html_generator import generate_interactive_html
 from generate_subgraph_visualization import load_data_model
 
 
