@@ -134,7 +134,7 @@ def generate_dot_subgraph(data_model: DataModel, table_ids: Set[str],
     Returns:
         DOT format string
     """
-    lines = ['digraph Subgraph {']
+    lines = ['digraph G {']
     lines.append('  rankdir=LR;')
     lines.append('  node [shape=box];')
     lines.append('')
