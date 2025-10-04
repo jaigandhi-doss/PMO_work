@@ -58,6 +58,7 @@ The codebase has been successfully refactored into a modular architecture and no
    - `schema_parser.py` - RJSF schema parsing logic
    - `data_discovery.py` - Comprehensive table and relationship discovery
    - `csv_generator.py` - Spec-compliant CSV generation
+   - `graph_analyzer.py` - Graph analysis and subgraph extraction (neighbors, upstream, downstream, components, paths)
    - `table_data_download.py` - Table data download API (row operations)
    - `table_data_upload.py` - Table data upload API (CSV import)
    - `retrieve_complete_data_model.py` - Main script using modular architecture
@@ -360,6 +361,81 @@ This script:
 - Server auto-generates Row IDs and indexed column values
 - Server handles type conversion and LOOKUP resolution automatically
 - Prompts for confirmation before uploading
+
+### Subgraph Visualization: Generate Focused PNG Diagrams
+
+**Generate static PNG visualizations of specific subgraphs:**
+```bash
+python3 scripts/generate_subgraph_visualization.py <data_model_dir> --table <table_name> --mode <mode> [--depth <n|all>]
+
+# Show all direct neighbors of "Orders" table
+python3 scripts/generate_subgraph_visualization.py Extracted_Orgs/MyOrg_Model_20250101 --table Orders --mode neighbors
+
+# Show 2 generations of upstream dependencies for "Products"
+python3 scripts/generate_subgraph_visualization.py Extracted_Orgs/MyOrg_Model_20250101 --table Products --mode upstream --depth 2
+
+# Show all downstream dependencies of "Users"
+python3 scripts/generate_subgraph_visualization.py Extracted_Orgs/MyOrg_Model_20250101 --table Users --mode downstream --depth all
+
+# Show entire connected component
+python3 scripts/generate_subgraph_visualization.py Extracted_Orgs/MyOrg_Model_20250101 --table Orders --mode component
+```
+
+**Modes:**
+- `neighbors` - Show all tables directly connected to target table (1-hop in any direction)
+- `upstream` - Show tables that point TO target table (dependencies)
+- `downstream` - Show tables that target points TO (dependents)
+- `component` - Show entire connected component containing target table
+
+**Options:**
+- `--depth <n>` - Number of generations to traverse (default: 1)
+- `--depth all` - Show all nodes in the direction
+- `--output <file>` - Custom output path for PNG (optional)
+
+**Output:**
+- PNG file saved to `visualizations/` subdirectory in data model directory
+- DOT file also generated for reference
+- Target table highlighted in gold with thicker border
+- Includes all three relationship types (LOOKUP, PARENT_CHILD, WORKSPACE)
+
+### Enhanced Interactive HTML Visualizations
+
+The interactive HTML visualization generated in Step 1 includes several optional enhancements available on separate feature branches:
+
+**Feature Branch: `feature/html-details-panel`**
+- **Details Panel**: Click any table node to view complete information in a right-side panel
+  - All fields with types, required status, and IDs
+  - Lookup targets and enum options
+  - Copy-to-clipboard buttons for table and field IDs
+  - Parent/child relationship information
+  - Workspace relationships shown as green dotted edges
+
+**Feature Branch: `feature/html-layout-persistence`**
+- **Layout Persistence**: Save and restore your custom node arrangements
+  - Auto-save node positions after dragging
+  - Restore layout on next page load (stored in browser localStorage)
+  - Save/Reset buttons in header
+  - Persists zoom level and view position
+  - Unique storage key per organization
+
+**Feature Branch: `feature/html-keyboard-shortcuts`**
+- **Keyboard Controls**: Efficient node visibility management
+  - `H` - Hide selected node(s) and their edges
+  - `Shift+H` - Hide entire connected component
+  - `Esc` - Show all hidden nodes / reset selection
+  - `?` - Toggle help box visibility
+  - Visual help box with shortcuts reference
+  - Status messages for feedback
+
+**Feature Branch: `feature/html-visual-enhancements`**
+- **Smart Highlighting**: Focus on relationships when nodes are selected
+  - Selected node highlighted with gold border
+  - Non-connected nodes fade to 15% opacity
+  - Connected nodes stay visible at 70% opacity
+  - Connected edges highlighted with increased width
+  - Click empty space to reset highlighting
+
+**Note:** These HTML enhancements are on separate feature branches for testing. Each can be merged independently after verification.
 
 ### Testing Changes
 
