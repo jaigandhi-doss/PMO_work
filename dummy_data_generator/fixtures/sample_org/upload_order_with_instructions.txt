@@ -1,0 +1,31 @@
+Upload Order for DOSS Migration
+================================
+Generated: 2025-10-04 12:15:56
+
+⚠️  TYPE HINT ROWS DETECTED
+------------------------------
+The following files contain type hint rows (row 2) that should be removed before upload:
+
+  • Customers.csv
+  • Orders.csv
+
+Type hint rows have been automatically excluded from validation,
+but you should manually delete them from the CSV files before uploading to DOSS.
+These rows typically contain values like 'TEXT', 'LOOKUP TO:', 'ENUM:', etc.
+
+==================================================
+
+📤 UPLOAD ORDER
+------------------------------
+Upload these 2 tables in the order shown below.
+Tables are ordered to ensure dependencies are uploaded before tables that reference them.
+
+1. Customers
+   File: Customers.csv
+   Rows: 1
+
+2. Orders
+   File: Orders.csv
+   Rows: 1
+   Dependencies: Customers
+
