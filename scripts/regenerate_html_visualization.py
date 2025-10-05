@@ -27,12 +27,19 @@ from generate_subgraph_visualization import load_data_model
 def main():
     """Main execution function."""
 
-    if len(sys.argv) < 2:
-        print("Usage: python3 regenerate_html_visualization.py <extracted_data_model_dir>")
-        print("Example: python3 regenerate_html_visualization.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304")
+    args = sys.argv[1:]
+
+    debug = False
+    if "--debug" in args:
+        debug = True
+        args.remove("--debug")
+
+    if len(args) < 1:
+        print("Usage: python3 regenerate_html_visualization.py <extracted_data_model_dir> [--debug]")
+        print("Example: python3 regenerate_html_visualization.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304 --debug")
         sys.exit(1)
 
-    data_model_dir = sys.argv[1]
+    data_model_dir = args[0]
 
     # Verify directory exists
     if not Path(data_model_dir).exists():
@@ -61,7 +68,7 @@ def main():
 
     # Generate HTML
     print("\nGenerating interactive HTML visualization...")
-    html_content = generate_interactive_html(data_model)
+    html_content = generate_interactive_html(data_model, debug=debug)
 
     # Save to visualizations directory
     viz_dir = Path(data_model_dir) / 'visualizations'
