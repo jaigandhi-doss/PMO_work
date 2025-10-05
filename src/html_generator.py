@@ -74,6 +74,7 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
     nodes_js = json.dumps(nodes)
     edges_js = json.dumps(edges)
     tables_data_js = json.dumps(tables_data)
+    organization_id_js = json.dumps(data_model.organization_id or data_model.organization_name)
 
     debug_js = ""
 
@@ -116,8 +117,58 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
 """
 
     boot_function = f"""
-        var nodes = new vis.DataSet({nodes_js});
-        var edges = new vis.DataSet({edges_js});
+        var organizationId = {organization_id_js};
+        var layoutStorageKey = 'doss_viz_positions_' + organizationId;
+        var supportsStorage = true;
+
+        try {{
+            var storageProbeKey = '__viz_layout_probe__';
+            localStorage.setItem(storageProbeKey, storageProbeKey);
+            localStorage.removeItem(storageProbeKey);
+        }} catch (error) {{
+            supportsStorage = false;
+            console.warn('[viz] localStorage unavailable', error);
+        }}
+
+        var baseNodeData = {nodes_js};
+        var baseEdgeData = {edges_js};
+        var storedLayout = null;
+
+        if (supportsStorage) {{
+            try {{
+                var rawLayout = localStorage.getItem(layoutStorageKey);
+                if (rawLayout) {{
+                    storedLayout = JSON.parse(rawLayout);
+                }}
+            }} catch (error) {{
+                console.warn('[viz] failed to parse stored layout', error);
+            }}
+        }}
+
+        var nodeData = baseNodeData.map(function(node) {{
+            return Object.assign({{}}, node);
+        }});
+        var edgeData = baseEdgeData.map(function(edge) {{
+            return Object.assign({{}}, edge);
+        }});
+
+        if (storedLayout && storedLayout.positions) {{
+            Object.keys(storedLayout.positions).forEach(function(nodeId) {{
+                var position = storedLayout.positions[nodeId];
+                if (!position || typeof position.x !== 'number' || typeof position.y !== 'number') {{
+                    return;
+                }}
+                for (var i = 0; i < nodeData.length; i += 1) {{
+                    if (nodeData[i].id === nodeId) {{
+                        nodeData[i] = Object.assign({{}}, nodeData[i], {{ x: position.x, y: position.y }});
+                        break;
+                    }}
+                }}
+            }});
+        }}
+
+        var nodes = new vis.DataSet(nodeData);
+        var edges = new vis.DataSet(edgeData);
         var tablesData = {tables_data_js};
 
         var container = document.getElementById('mynetwork');
@@ -131,15 +182,23 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
             edges: edges
         }};
 
+        var physicsInitiallyEnabled = !(storedLayout && storedLayout.positions);
+
+        var physicsConfig = {{
+            enabled: true,
+            barnesHut: {{
+                gravitationalConstant: -8000,
+                springConstant: 0.001,
+                springLength: 200
+            }}
+        }};
+
+        if (!physicsInitiallyEnabled) {{
+            physicsConfig.enabled = false;
+        }}
+
         var options = {{
-            physics: {{
-                enabled: true,
-                barnesHut: {{
-                    gravitationalConstant: -8000,
-                    springConstant: 0.001,
-                    springLength: 200
-                }}
-            }},
+            physics: physicsConfig,
             nodes: {{
                 shape: 'box',
                 font: {{
@@ -163,6 +222,8 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
         }};
 
         var network = new vis.Network(container, data, options);
+        var originalPhysicsOptions = JSON.parse(JSON.stringify(physicsConfig));
+        originalPhysicsOptions.enabled = true;
 
         var rightPanel = document.getElementById('right-panel');
         var placeholderHtml = '<div class="placeholder-icon">📋</div><p>Select a table to view details.</p>';
@@ -174,20 +235,107 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
         var selectedNodes = [];
         var helpBox = document.getElementById('helpBox');
         var statusMessage = document.getElementById('statusMessage');
+        var layoutStatus = document.getElementById('layoutStatus');
+        var saveLayoutBtn = document.getElementById('saveLayoutBtn');
+        var resetLayoutBtn = document.getElementById('resetLayoutBtn');
+        var layoutWasLoaded = !!(storedLayout && storedLayout.positions);
+        var autoSaveHandle = null;
+        var layoutReady = !physicsInitiallyEnabled;
 
-        nodes.forEach(function(node) {{
-            originalNodeStyles[node.id] = {{
-                color: node.color,
-                borderWidth: node.borderWidth || 1
-            }};
-        }});
+        var captureOriginalStyles = function() {{
+            originalNodeStyles = {{}};
+            originalEdgeStyles = {{}};
 
-        edges.forEach(function(edge) {{
-            originalEdgeStyles[edge.id] = {{
-                color: edge.color,
-                width: edge.width || 1
-            }};
-        }});
+            nodes.forEach(function(node) {{
+                originalNodeStyles[node.id] = {{
+                    color: node.color,
+                    borderWidth: node.borderWidth || 1
+                }};
+            }});
+
+            edges.forEach(function(edge) {{
+                originalEdgeStyles[edge.id] = {{
+                    color: edge.color,
+                    width: edge.width || 1
+                }};
+            }});
+        }};
+
+        captureOriginalStyles();
+
+        var updateLayoutStatus = function(saved) {{
+            if (!layoutStatus) {{
+                return;
+            }}
+
+            if (saved) {{
+                layoutStatus.textContent = 'Layout saved';
+                layoutStatus.classList.add('saved');
+                layoutStatus.classList.remove('disabled');
+            }} else {{
+                layoutStatus.textContent = 'Layout not saved';
+                layoutStatus.classList.remove('saved');
+                layoutStatus.classList.remove('disabled');
+            }}
+        }};
+
+        if (!supportsStorage) {{
+            if (layoutStatus) {{
+                layoutStatus.textContent = 'Layout controls unavailable';
+                layoutStatus.classList.add('disabled');
+            }}
+            if (saveLayoutBtn) {{
+                saveLayoutBtn.disabled = true;
+            }}
+            if (resetLayoutBtn) {{
+                resetLayoutBtn.disabled = true;
+            }}
+        }} else {{
+            updateLayoutStatus(layoutWasLoaded);
+        }}
+
+        var disablePhysics = function() {{
+            network.setOptions({{
+                physics: {{ enabled: false }}
+            }});
+        }};
+
+        var enablePhysicsWithCallback = function(callback) {{
+            layoutReady = false;
+            network.setOptions({{
+                physics: originalPhysicsOptions
+            }});
+            network.once('stabilizationIterationsDone', function() {{
+                disablePhysics();
+                layoutReady = true;
+                if (typeof callback === 'function') {{
+                    callback();
+                }}
+            }});
+            network.stabilize();
+        }};
+
+        if (storedLayout && storedLayout.view && storedLayout.view.position) {{
+            try {{
+                network.moveTo({{
+                    position: storedLayout.view.position,
+                    scale: storedLayout.view.scale || 1,
+                    animation: false
+                }});
+            }} catch (error) {{
+                console.warn('[viz] failed to apply stored view', error);
+            }}
+        }}
+
+        if (physicsInitiallyEnabled) {{
+            network.once('stabilizationIterationsDone', function() {{
+                disablePhysics();
+                layoutReady = true;
+            }});
+        }} else {{
+            disablePhysics();
+            layoutReady = true;
+        }}
 
         var escapeHtml = function(value) {{
             return String(value === null || value === undefined ? '' : value)
@@ -439,6 +587,145 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
             }}, 2400);
         }};
 
+        var serializeLayout = function() {{
+            return {{
+                positions: network.getPositions(),
+                view: {{
+                    position: network.getViewPosition(),
+                    scale: network.getScale()
+                }}
+            }};
+        }};
+
+        var clearPendingAutoSave = function() {{
+            if (autoSaveHandle) {{
+                clearTimeout(autoSaveHandle);
+                autoSaveHandle = null;
+            }}
+        }};
+
+        var persistLayout = function(message) {{
+            if (!supportsStorage) {{
+                showStatus('Layout controls unavailable in this browser.');
+                return;
+            }}
+
+            try {{
+                localStorage.setItem(layoutStorageKey, JSON.stringify(serializeLayout()));
+                updateLayoutStatus(true);
+                layoutWasLoaded = true;
+                layoutReady = true;
+                if (message) {{
+                    showStatus(message);
+                }}
+            }} catch (error) {{
+                console.error('[viz] failed to save layout', error);
+                showStatus('Failed to save layout.');
+            }}
+        }};
+
+        var scheduleAutoSave = function(message) {{
+            if (!supportsStorage) {{
+                return;
+            }}
+
+            if (!layoutReady) {{
+                return;
+            }}
+
+            if (autoSaveHandle) {{
+                clearTimeout(autoSaveHandle);
+            }}
+
+            autoSaveHandle = setTimeout(function() {{
+                autoSaveHandle = null;
+                persistLayout(message);
+            }}, 400);
+        }};
+
+        var resetLayout = function() {{
+            if (supportsStorage) {{
+                try {{
+                    localStorage.removeItem(layoutStorageKey);
+                }} catch (error) {{
+                    console.warn('[viz] failed to clear stored layout', error);
+                }}
+            }}
+
+            clearPendingAutoSave();
+            hiddenNodes.clear();
+            selectedNodes = [];
+            resetHighlighting();
+            showPlaceholder();
+            network.unselectAll();
+
+            nodes.clear();
+            baseNodeData.forEach(function(node) {{
+                nodes.add(Object.assign({{}}, node));
+            }});
+            edges.clear();
+            baseEdgeData.forEach(function(edge) {{
+                edges.add(Object.assign({{}}, edge));
+            }});
+
+            captureOriginalStyles();
+            if (supportsStorage) {{
+                updateLayoutStatus(false);
+            }}
+            layoutWasLoaded = false;
+            layoutReady = false;
+
+            network.setData({{
+                nodes: nodes,
+                edges: edges
+            }});
+
+            enablePhysicsWithCallback(function() {{
+                showStatus('Layout reset to default arrangement.');
+                network.fit({{
+                    animation: {{
+                        duration: 300,
+                        easing: 'easeInOutCubic'
+                    }}
+                }});
+            }});
+        }};
+
+        if (saveLayoutBtn && supportsStorage) {{
+            saveLayoutBtn.addEventListener('click', function() {{
+                persistLayout('Layout saved.');
+            }});
+        }}
+
+        if (resetLayoutBtn) {{
+            resetLayoutBtn.addEventListener('click', function() {{
+                resetLayout();
+            }});
+        }}
+
+        network.on('dragEnd', function(params) {{
+            if (!supportsStorage) {{
+                return;
+            }}
+
+            var message = (params && params.nodes && params.nodes.length > 0)
+                ? 'Layout auto-saved.'
+                : null;
+            scheduleAutoSave(message);
+        }});
+
+        network.on('zoom', function() {{
+            if (!supportsStorage) {{
+                return;
+            }}
+
+            scheduleAutoSave();
+        }});
+
+        if (layoutWasLoaded && supportsStorage) {{
+            showStatus('Loaded saved layout.');
+        }}
+
         var toggleHelpVisibility = function() {{
             if (!helpBox) {{
                 return;
@@ -615,11 +902,71 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
             color: white;
             padding: 16px 24px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
         }}
 
         #header h1 {{
             margin: 0;
             font-size: 24px;
+        }}
+
+        .header-left {{
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }}
+
+        .header-actions {{
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }}
+
+        .header-button {{
+            background: #4169E1;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }}
+
+        .header-button:hover {{
+            background: #3657b7;
+        }}
+
+        .header-button.secondary {{
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.6);
+        }}
+
+        .header-button.secondary:hover {{
+            background: rgba(255,255,255,0.1);
+        }}
+
+        .header-button:disabled {{
+            opacity: 0.5;
+            cursor: not-allowed;
+        }}
+
+        .layout-status {{
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }}
+
+        .layout-status.saved {{
+            color: #90EE90;
+        }}
+
+        .layout-status.disabled {{
+            color: rgba(255,255,255,0.5);
         }}
 
         #container {{
@@ -866,7 +1213,14 @@ def generate_interactive_html(data_model: DataModel, *, debug: bool = False) -> 
 </head>
 <body>
     <div id="header">
-        <h1>Table Relationships - {data_model.organization_name}</h1>
+        <div class="header-left">
+            <h1>Table Relationships - {data_model.organization_name}</h1>
+            <div id="layoutStatus" class="layout-status">Layout not saved</div>
+        </div>
+        <div class="header-actions">
+            <button id="saveLayoutBtn" class="header-button">Save Layout</button>
+            <button id="resetLayoutBtn" class="header-button secondary">Reset Layout</button>
+        </div>
     </div>
     <div id="container">
         <div id="left-panel">
