@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from dummy_data_generator.graph import DependencyGraph, load_dependency_graph
-from dummy_data_generator.schema_loader import TableSchema, load_migration_templates
-from dummy_data_generator.sequencer import GenerationSequencer
+from dummy_data.core.graph import DependencyGraph, load_dependency_graph
+from dummy_data.core.schema_loader import TableSchema, load_migration_templates
+from dummy_data.core.sequencer import GenerationSequencer
 
 from .agent import OpenAIResponsesAgent
 from .data_store import GenerationBatch, StructuredDataStore
@@ -20,8 +20,8 @@ MAX_BATCH_SIZE = 50
 SYSTEM_PROMPT_PATH = Path(__file__).resolve().parent / "system_prompt.txt"
 
 
-def build_argument_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Generate dummy data using OpenAI structured outputs")
+def configure_parser(parser: argparse.ArgumentParser) -> None:
+    parser.description = "Generate dummy data using OpenAI structured outputs"
     parser.add_argument("extracted_dir", type=Path, help="Path to extracted organization directory")
     parser.add_argument("--theme", required=True, help="Short description of the data theme")
     parser.add_argument("--rows", type=int, default=DEFAULT_ROWS_PER_TABLE, help="Target number of rows per table")
@@ -37,7 +37,6 @@ def build_argument_parser() -> argparse.ArgumentParser:
         dest="tables",
         help="Restrict generation to the specified table name (can be provided multiple times)",
     )
-    return parser
 
 
 def load_system_prompt(override_path: Optional[Path]) -> str:
@@ -94,16 +93,13 @@ def write_table_csv(schema: TableSchema, table_state, output_dir: Path):
             writer.writerow(row)
 
 
-def main(argv: Optional[list] = None) -> int:
-    parser = build_argument_parser()
-    args = parser.parse_args(argv)
-
+def run_from_args(args: argparse.Namespace) -> int:
     if args.batch_size <= 0 or args.batch_size > MAX_BATCH_SIZE:
-        parser.error("--batch-size must be between 1 and 50")
+        raise ValueError("--batch-size must be between 1 and 50")
 
     extracted_dir = args.extracted_dir.resolve()
     if not extracted_dir.exists():
-        parser.error(f"Extracted directory not found: {extracted_dir}")
+        raise FileNotFoundError(f"Extracted directory not found: {extracted_dir}")
 
     reference_csv = select_reference_csv(extracted_dir, args.reference_csv)
     migration_dir = select_migration_dir(extracted_dir, args.migration_dir)
@@ -180,6 +176,10 @@ def main(argv: Optional[list] = None) -> int:
     print(f"Dummy data written to {output_dir}")
     print("Run 'python3 scripts/validate_migration.py <extracted_dir>' to verify the output.")
     return 0
+def main(argv: Optional[list] = None) -> int:
+    parser = argparse.ArgumentParser()
+    configure_parser(parser)
+    return run_from_args(parser.parse_args(argv))
 
 
 if __name__ == "__main__":

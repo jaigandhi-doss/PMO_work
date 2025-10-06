@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional
 
-from dummy_data_generator.graph import DependencyGraph, FieldMetadata
+from dummy_data.core.graph import DependencyGraph, FieldMetadata
 
 
 def _normalize_value(value: Any) -> str:

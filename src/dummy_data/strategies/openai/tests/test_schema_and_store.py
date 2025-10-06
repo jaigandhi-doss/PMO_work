@@ -2,11 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dummy_data_generator.schema_loader import ColumnSchema, TableSchema
-from openai_dummy_data_generator.data_store import StructuredDataStore
-from openai_dummy_data_generator.schema_builder import build_schema_for_batch
-
-from dummy_data_generator.graph import load_dependency_graph
+from dummy_data.core.graph import load_dependency_graph
+from dummy_data.core.schema_loader import ColumnSchema, TableSchema
+from dummy_data.strategies.openai.data_store import StructuredDataStore
+from dummy_data.strategies.openai.schema_builder import build_schema_for_batch
 
 
 REFERENCE_CSV_HEADER = (

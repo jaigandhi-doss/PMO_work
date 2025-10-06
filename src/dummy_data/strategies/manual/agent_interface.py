@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Protocol
 
-from .graph import FieldMetadata
-from .schema_loader import TableSchema
+from dummy_data.core.graph import FieldMetadata
+from dummy_data.core.schema_loader import TableSchema
 
 
 @dataclass
@@ -23,6 +23,7 @@ class AgentTaskContext:
     placeholders: List[Dict[str, Any]]
     existing_rows: List[Dict[str, Any]]
     row_count: int = 5
+    validator_feedback: List[str] = field(default_factory=list)
 
     def build_user_prompt(self) -> str:
         """Render a human-readable prompt for the agent."""
@@ -42,6 +43,7 @@ class AgentTaskContext:
 
         placeholder_summary = json.dumps(self.placeholders, indent=2) if self.placeholders else "[]"
         existing_summary = json.dumps(self.existing_rows, indent=2) if self.existing_rows else "[]"
+        feedback = "\n".join(self.validator_feedback)
 
         return (
             f"Theme: {self.theme}\n"
@@ -55,6 +57,7 @@ class AgentTaskContext:
             + existing_summary
             + "\nPlaceholders derived from dependent tables:\n"
             + placeholder_summary
+            + ("\nValidator feedback to resolve:\n" + feedback if feedback else "")
             + "\nReturn ONLY a JSON array of objects keyed by the exact column names."
         )
 

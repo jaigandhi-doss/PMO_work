@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Optional
 
-from .graph import DependencyGraph, FieldMetadata
-from .schema_loader import TYPE_HINT_MARKER
+from dummy_data.core.graph import DependencyGraph, FieldMetadata
+from dummy_data.core.schema_loader import TYPE_HINT_MARKER
 
 
 def _normalize_value(value: object) -> str:
@@ -110,6 +110,22 @@ class DataStore:
         """Return current row dictionaries for the table."""
 
         return [dict(row.values) for row in self._tables[table_id].rows]
+
+    def clear_table(self, table_id: str) -> None:
+        """Remove all persisted rows and placeholders for a table."""
+
+        table_state = self._tables[table_id]
+        placeholders = [row for row in table_state.rows if row.is_placeholder]
+        table_state.rows = placeholders
+
+        placeholder_ids = {id(row) for row in placeholders}
+        keys_to_remove = [
+            key
+            for key, record in self._lookup_index.items()
+            if key[0] == table_id and id(record) not in placeholder_ids
+        ]
+        for key in keys_to_remove:
+            self._lookup_index.pop(key, None)
 
     def missing_required_fields(self, table_id: str) -> Dict[str, bool]:
         """Return mapping of required column -> bool indicating if any row lacks value."""

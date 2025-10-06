@@ -2,9 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dummy_data_generator.data_store import DataStore
-from dummy_data_generator.graph import load_dependency_graph
-from dummy_data_generator.sequencer import GenerationSequencer
+from dummy_data.core.graph import load_dependency_graph
+from dummy_data.core.sequencer import GenerationSequencer
+from dummy_data.strategies.manual.data_store import DataStore
 
 
 REFERENCE_CSV_HEADER = (

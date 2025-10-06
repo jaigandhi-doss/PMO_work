@@ -9,13 +9,13 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from dummy_data_generator.graph import DependencyGraph, load_dependency_graph
-from dummy_data_generator.schema_loader import TableSchema, load_migration_templates
-from dummy_data_generator.sequencer import GenerationSequencer
-from dummy_data_generator.validators import sanitize_rows
+from dummy_data.core.graph import DependencyGraph, load_dependency_graph
+from dummy_data.core.schema_loader import TableSchema, load_migration_templates
+from dummy_data.core.sequencer import GenerationSequencer
+from dummy_data.core.validators import sanitize_rows
 
-from .data_store import GenerationBatch, StructuredDataStore
 from .csv_agent import OpenAICsvAgent
+from .data_store import GenerationBatch, StructuredDataStore
 
 DEFAULT_ROWS_PER_TABLE = 5
 MAX_BATCH_SIZE = 50

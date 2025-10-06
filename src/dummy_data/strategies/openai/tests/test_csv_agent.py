@@ -1,7 +1,7 @@
 import unittest
 
-from openai_dummy_data_generator.agent import AgentError
-from openai_dummy_data_generator.csv_agent import _extract_csv_block, _parse_csv_rows
+from dummy_data.strategies.openai.agent import AgentError
+from dummy_data.strategies.openai.csv_agent import _extract_csv_block, _parse_csv_rows
 
 
 class CsvAgentParsingTests(unittest.TestCase):

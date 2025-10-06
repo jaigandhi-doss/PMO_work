@@ -10,6 +10,9 @@ Usage:
     # Download all tables (default: 2000 row limit per table)
     python3 scripts/download_all_table_data.py <extracted_data_model_dir>
 
+    # Download all tables with custom default row limit
+    python3 scripts/download_all_table_data.py <extracted_data_model_dir> --limit 1000
+
     # Download specific tables with custom row limits
     python3 scripts/download_all_table_data.py <extracted_data_model_dir> --tables "Table Name1:5000" "Table Name2:10000"
 
@@ -18,6 +21,8 @@ Usage:
 
 Examples:
     python3 scripts/download_all_table_data.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304
+
+    python3 scripts/download_all_table_data.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304 --limit 1000
 
     python3 scripts/download_all_table_data.py Extracted_Orgs/DupeBot_Complete_Data_Model_20251001_151304 --tables "SKUs:5000" "Orders:10000"
 """
@@ -73,7 +78,7 @@ class TableDataExtractor:
         table_id: str,
         table_name: str,
         max_rows: Optional[int] = 2000
-    ) -> Tuple[str, int, bool, Optional[str]]:
+    ) -> Tuple[str, int, bool, Optional[int], Optional[str]]:
         """
         Download data for a single table.
 
@@ -83,7 +88,7 @@ class TableDataExtractor:
             max_rows: Maximum rows to download (None = unlimited)
 
         Returns:
-            Tuple of (status, row_count, was_truncated, error_message)
+            Tuple of (status, row_count, was_truncated, total_rows_available, error_message)
             status: "success", "empty", or "error"
         """
         try:
@@ -110,17 +115,20 @@ class TableDataExtractor:
 
             if not rows:
                 print(f"  ⏩ Table is empty, skipping")
-                return ("empty", 0, False, None)
+                return ("empty", 0, False, 0, None)
 
-            # Check if truncated
+            # Check if truncated and get total row count
             # We know it's truncated if we got exactly max_rows and the API says there are more
             was_truncated = False
+            total_rows_available = len(rows)  # Default to what we downloaded
+
             if max_rows and len(rows) == max_rows:
                 # Make one more request to check if there are more rows
                 test_result = self.api.download_table_rows(table_id, limit=1, offset=max_rows)
                 if "data" in test_result:
                     paginated_data = test_result["data"].get("paginatedTableRows", {})
                     total_count = paginated_data.get("totalCount", 0)
+                    total_rows_available = total_count
                     if total_count > max_rows:
                         was_truncated = True
                         print(f"  ⚠️  Table has {total_count} total rows, downloaded only {max_rows}")
@@ -136,12 +144,12 @@ class TableDataExtractor:
 
             print(f"  ✓ Exported {len(data_rows)} rows to {output_file.name}")
 
-            return ("success", len(data_rows), was_truncated, None)
+            return ("success", len(data_rows), was_truncated, total_rows_available, None)
 
         except Exception as e:
             error_msg = str(e)
             print(f"  ✗ Error: {error_msg}")
-            return ("error", 0, False, error_msg)
+            return ("error", 0, False, None, error_msg)
 
     def download_all_tables(
         self,
@@ -198,7 +206,7 @@ class TableDataExtractor:
                 custom_limit = specific_tables[table_name]
                 max_rows = None if custom_limit == 0 else custom_limit
 
-            status, row_count, was_truncated, error = self.download_table(
+            status, row_count, was_truncated, total_rows, error = self.download_table(
                 table_id, table_name, max_rows
             )
 
@@ -209,6 +217,7 @@ class TableDataExtractor:
                 "status": status,
                 "row_count": row_count,
                 "was_truncated": was_truncated,
+                "total_rows_available": total_rows,
                 "max_rows": max_rows,
                 "error": error
             })
@@ -251,7 +260,7 @@ class TableDataExtractor:
         with open(report_file, 'w', newline='', encoding='utf-8') as f:
             writer = csv.DictWriter(f, fieldnames=[
                 "table_name", "table_id", "status", "row_count",
-                "was_truncated", "max_rows", "error"
+                "total_rows_available", "was_truncated", "max_rows", "error"
             ])
             writer.writeheader()
             writer.writerows(self.results)
@@ -263,10 +272,12 @@ class TableDataExtractor:
             truncated_file = self.data_model_dir / "truncated_tables.csv"
             with open(truncated_file, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
-                writer.writerow(["Table Name", "Rows Downloaded", "Limit", "Command to Re-download"])
+                writer.writerow(["Table Name", "Rows Downloaded", "Total Rows Available", "Limit", "Command to Re-download"])
                 for table_name, rows, limit in self.truncated_tables:
+                    # Find the total rows for this table
+                    total_rows = next((r.get("total_rows_available", rows) for r in self.results if r["table_name"] == table_name), rows)
                     cmd = f'python3 scripts/download_all_table_data.py {self.data_model_dir.name} --tables "{table_name}:0"'
-                    writer.writerow([table_name, rows, limit, cmd])
+                    writer.writerow([table_name, rows, total_rows, limit, cmd])
 
             print(f"✓ Truncated tables log saved to: {truncated_file}")
 
@@ -300,8 +311,11 @@ class TableDataExtractor:
             if successful_sorted:
                 f.write(f"\nTables with Data ({len(successful_sorted)}):\n")
                 for result in successful_sorted:
-                    truncated_flag = " (TRUNCATED)" if result["was_truncated"] else ""
-                    f.write(f"  {result['table_name']}: {result['row_count']:,} rows{truncated_flag}\n")
+                    if result["was_truncated"]:
+                        total = result.get("total_rows_available", "unknown")
+                        f.write(f"  {result['table_name']}: {result['row_count']:,} rows (TRUNCATED - {total:,} total rows available)\n")
+                    else:
+                        f.write(f"  {result['table_name']}: {result['row_count']:,} rows\n")
 
             if empty:
                 f.write(f"\nEmpty Tables ({len(empty)}):\n")
@@ -338,7 +352,7 @@ class TableDataExtractor:
         row_counts_file = self.data_model_dir / "table_row_counts.csv"
         with open(row_counts_file, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
-            writer.writerow(["Table Name", "Row Count", "Status", "Truncated"])
+            writer.writerow(["Table Name", "Rows Downloaded", "Total Rows Available", "Status", "Truncated"])
 
             # Sort by status (success first), then by row count (desc), then by name
             all_results = sorted(
@@ -354,6 +368,7 @@ class TableDataExtractor:
                 writer.writerow([
                     result["table_name"],
                     result["row_count"],
+                    result.get("total_rows_available", result["row_count"]),
                     result["status"],
                     "Yes" if result["was_truncated"] else "No"
                 ])
@@ -406,6 +421,22 @@ def main():
     default_max_rows = 2000
     specific_tables = None
 
+    # Check for --limit flag
+    if len(sys.argv) > 2 and sys.argv[2] == '--limit':
+        if len(sys.argv) < 4:
+            print("Error: --limit flag requires a numeric value")
+            print(__doc__)
+            sys.exit(1)
+
+        try:
+            default_max_rows = int(sys.argv[3])
+            if default_max_rows < 0:
+                print("Error: --limit must be a positive number (use 0 with --tables for unlimited)")
+                sys.exit(1)
+        except ValueError:
+            print(f"Error: Invalid limit value '{sys.argv[3]}', must be a number")
+            sys.exit(1)
+
     # Check for --tables flag
     if len(sys.argv) > 2 and sys.argv[2] == '--tables':
         if len(sys.argv) < 4:
@@ -414,6 +445,18 @@ def main():
             sys.exit(1)
 
         table_specs = sys.argv[3:]
+        specific_tables = parse_table_specs(table_specs)
+
+        # When specific tables are specified, only download those tables
+        print(f"\nMode: Downloading specific tables only")
+    elif len(sys.argv) > 4 and sys.argv[4] == '--tables':
+        # Handle case: script <dir> --limit 1000 --tables "Table:5000"
+        if len(sys.argv) < 6:
+            print("Error: --tables flag requires at least one table specification")
+            print(__doc__)
+            sys.exit(1)
+
+        table_specs = sys.argv[5:]
         specific_tables = parse_table_specs(table_specs)
 
         # When specific tables are specified, only download those tables

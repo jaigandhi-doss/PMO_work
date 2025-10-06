@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Set, Tuple
 
-from dummy_data_generator.schema_loader import ColumnSchema, TableSchema, TYPE_HINT_MARKER
+from dummy_data.core.schema_loader import ColumnSchema, TableSchema, TYPE_HINT_MARKER
 
 
 ENUM_PATTERN = re.compile(r"ENUM\s*:\s*\{([^}]*)\}", re.IGNORECASE)

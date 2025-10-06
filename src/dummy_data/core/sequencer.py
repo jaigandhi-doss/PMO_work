@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Set
-
-from .data_store import DataStore
+from typing import Dict, Iterable, List, Optional, Protocol, Set
 from .graph import DependencyGraph, FieldMetadata, TableMetadata
 
 
@@ -24,10 +22,16 @@ class GenerationTask:
         return self.table.lookup_fields
 
 
+class SupportsDataStore(Protocol):
+    def table_state(self, table_id: str): ...
+
+    def existing_values(self, table_id: str) -> List[Dict[str, object]]: ...
+
+
 class GenerationSequencer:
     """Determines table ordering for dummy data generation."""
 
-    def __init__(self, graph: DependencyGraph, store: DataStore):
+    def __init__(self, graph: DependencyGraph, store: SupportsDataStore):
         self.graph = graph
         self.store = store
         self._remaining: Set[str] = set(graph.tables.keys())
