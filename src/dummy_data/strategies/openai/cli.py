@@ -86,10 +86,17 @@ def select_reference_csv(extracted_dir: Path, explicit: Optional[Path]) -> Path:
 def select_migration_dir(extracted_dir: Path, explicit: Optional[Path]) -> Path:
     if explicit:
         return explicit
-    default = extracted_dir / "migration"
-    if not default.exists():
-        raise FileNotFoundError("Migration directory not found. Generate migration templates first.")
-    return default
+    candidates = [
+        extracted_dir / "data_templates",
+        extracted_dir / "migration",
+        extracted_dir / "dummy_data" / "data_templates",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        "Data templates directory not found. Generate migration templates first or specify --migration-dir."
+    )
 
 
 def ensure_output_dir(path: Path) -> Path:

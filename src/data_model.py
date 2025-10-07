@@ -35,6 +35,8 @@ class Column:
     lookup_column_id: Optional[str] = None
     lookup_column_name: Optional[str] = None
     lookup_column_slug: Optional[str] = None
+    lookup_group_id: Optional[str] = None
+    lookup_group_label: Optional[str] = None
     # For ENUM columns
     enum_options: List[str] = field(default_factory=list)
     # Auto-generated index field flag
@@ -313,7 +315,9 @@ class DataModel:
                             "lookup_table_id": c.lookup_table_id,
                             "lookup_table_name": c.lookup_table_name,
                             "lookup_column_id": c.lookup_column_id,
-                            "lookup_column_name": c.lookup_column_name
+                            "lookup_column_name": c.lookup_column_name,
+                            "lookup_group_id": c.lookup_group_id,
+                            "lookup_group_label": c.lookup_group_label
                         }
                         for c in t.columns
                     ]

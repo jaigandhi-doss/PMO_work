@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 from dummy_data import cli as dummy_cli
+from dummy_data.core.graph import load_dependency_graph
+from dummy_data.core.schema_loader import load_migration_templates
 
 from .migration import _templates_module
 
@@ -29,12 +31,12 @@ def register(subparsers) -> None:
     parser.add_argument(
         "--provider",
         choices=["manual", "openai", "agent"],
-        default="manual",
-        help="Generation backend to use (default: manual/Claude)",
+        default="agent",
+        help="Generation backend to use (default: agent)",
     )
     parser.add_argument("--rows", type=int, default=5, help="Number of rows per table to target")
     parser.add_argument("--reference-csv", type=Path, help="Override tables_and_fields CSV path")
-    parser.add_argument("--migration-dir", type=Path, help="Override migration templates directory")
+    parser.add_argument("--migration-dir", type=Path, help="Override data templates directory")
     parser.add_argument("--output-dir", type=Path, help="Directory for generated CSVs")
     parser.add_argument("--model", help="Model identifier for OpenAI or Claude Agent providers")
     parser.add_argument("--max-steps", type=int, help="Maximum agent steps (agent provider)")
@@ -55,6 +57,7 @@ PROMPT_FILENAMES = (
     "Dummy Data Prompt.md",
     "Dummy Data Prompt.txt",
 )
+CREATION_ORDER_FILENAME = "creation_order.txt"
 
 
 def _resolve_prompt_file(directory: Path) -> Path:
@@ -113,6 +116,77 @@ def _locate_reference_csv(org_dir: Path) -> Path:
     return matches[0]
 
 
+def _write_creation_order(reference_csv: Path, templates_dir: Path, workspace_dir: Path) -> Optional[Path]:
+    try:
+        graph = load_dependency_graph(reference_csv)
+    except Exception:
+        return None
+
+    try:
+        schemas = load_migration_templates(templates_dir)
+    except FileNotFoundError:
+        return None
+
+    template_names = set(schemas.keys())
+    if not template_names:
+        return None
+
+    id_to_name = {table_id: table.table_name for table_id, table in graph.tables.items()}
+    name_to_id = {table.table_name: table_id for table_id, table in graph.tables.items()}
+
+    ordered_names: list[str] = []
+    cycle_note: Optional[str] = None
+    try:
+        topo_ids = graph.topological_order()
+        for table_id in topo_ids:
+            name = id_to_name.get(table_id)
+            if name and name in template_names and name not in ordered_names:
+                ordered_names.append(name)
+    except ValueError as exc:
+        cycle_note = str(exc)
+
+    leftovers = [name for name in sorted(template_names) if name not in ordered_names]
+    ordered_names.extend(leftovers)
+    if not ordered_names:
+        return None
+
+    ordered_names = list(reversed(ordered_names))
+
+    lines: list[str] = [
+        "Creation Order for Dummy Data Population",
+        "=======================================",
+        "",
+        "Populate tables in this order so that lookup sources are filled after their dependents.",
+        "This ordering is the reverse of the typical upload order used during migrations.",
+        "",
+    ]
+
+    for index, name in enumerate(ordered_names, 1):
+        line = f"{index}. {name}"
+        table_id = name_to_id.get(name)
+        if table_id:
+            deps = {
+                id_to_name.get(dep)
+                for dep in graph.dependencies_of(table_id)
+                if id_to_name.get(dep) in template_names
+            }
+            deps.discard(None)
+            if deps:
+                line += f" (depends on: {', '.join(sorted(deps))})"
+        lines.append(line)
+
+    if cycle_note:
+        lines.extend([
+            "",
+            "Note: Dependency cycles were detected while computing the order.",
+            cycle_note,
+        ])
+
+    creation_path = workspace_dir / CREATION_ORDER_FILENAME
+    creation_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return creation_path
+
+
 def _detect_workspace(base_path: Path) -> Tuple[Path, Path]:
     resolved = base_path.resolve()
     if resolved.name in WORKSPACE_DIR_CANDIDATES:
@@ -129,7 +203,7 @@ def _detect_workspace(base_path: Path) -> Tuple[Path, Path]:
     return resolved, resolved / WORKSPACE_DIR_CANDIDATES[0]
 
 
-def _ensure_workspace(org_dir: Path, workspace_dir: Path) -> tuple[Path, Path, Path, bool]:
+def _ensure_workspace(org_dir: Path, workspace_dir: Path) -> Tuple[Path, Path, Path, Optional[Path], bool]:
     workspace_dir.mkdir(parents=True, exist_ok=True)
     created = False
 
@@ -147,18 +221,29 @@ def _ensure_workspace(org_dir: Path, workspace_dir: Path) -> tuple[Path, Path, P
         shutil.copy2(source, reference_copy)
         created = True
 
-    migration_dir = workspace_dir / "migration"
-    should_generate = not migration_dir.exists() or not any(migration_dir.glob("*.csv"))
-    migration_dir.mkdir(parents=True, exist_ok=True)
+    templates_dir = workspace_dir / "data_templates"
+    legacy_dir = workspace_dir / "migration"
+    if not templates_dir.exists():
+        if legacy_dir.exists() and legacy_dir.is_dir():
+            shutil.move(str(legacy_dir), str(templates_dir))
+        else:
+            templates_dir.mkdir(parents=True, exist_ok=True)
+        created = True
+    else:
+        templates_dir.mkdir(parents=True, exist_ok=True)
+
+    should_generate = not any(templates_dir.glob("*.csv"))
     if should_generate:
         templates_module = _templates_module()
         try:
-            templates_module.create_migration_templates(org_dir, output_dir=migration_dir)
+            templates_module.create_migration_templates(org_dir, output_dir=templates_dir)
         except SystemExit as exc:  # pragma: no cover - reuse script behaviour
             raise RuntimeError("Failed to generate migration templates for dummy data workspace") from exc
         created = True
 
-    return prompt_path, reference_copy, migration_dir, created
+    creation_order_path = _write_creation_order(reference_copy, templates_dir, workspace_dir)
+
+    return prompt_path, reference_copy, templates_dir, creation_order_path, created
 
 
 def _validate_path_within_workspace(path: Path, workspace: Path, label: str, *, require_exists: bool = True) -> Path:
@@ -177,14 +262,22 @@ def _run(args) -> int:
     if not org_dir.exists():
         raise FileNotFoundError(f"Extracted organization directory not found: {org_dir}")
 
-    prompt_path, reference_copy, migration_dir, initialized = _ensure_workspace(org_dir, workspace_dir)
+    (
+        prompt_path,
+        reference_copy,
+        templates_dir,
+        creation_order_path,
+        initialized,
+    ) = _ensure_workspace(org_dir, workspace_dir)
 
     prompt_path, prompt_text = _load_prompt_text(workspace_dir)
     if not prompt_text:
         if initialized:
             print(f"Initialized dummy data workspace at {workspace_dir}.")
             print("- Created prompt template: Dummy Data Gen Prompt.md")
-            print("- Copied tables_and_fields reference and generated migration templates")
+            print("- Copied tables_and_fields reference and generated data templates")
+            if creation_order_path:
+                print("- Generated creation_order.txt from dependency graph")
         message = (
             f"Prompt file {prompt_path} is empty. Fill it with instructions and rerun the command."
         )
@@ -194,12 +287,12 @@ def _run(args) -> int:
     theme_value = _derive_theme(prompt_text, args.theme)
 
     reference_csv = reference_copy
-    migration_path = migration_dir
+    templates_path = templates_dir
 
     if args.reference_csv:
         reference_csv = _validate_path_within_workspace(args.reference_csv, workspace_dir, "--reference-csv")
     if args.migration_dir:
-        migration_path = _validate_path_within_workspace(args.migration_dir, workspace_dir, "--migration-dir")
+        templates_path = _validate_path_within_workspace(args.migration_dir, workspace_dir, "--migration-dir")
 
     output_dir: Path = workspace_dir
     if args.output_dir:
@@ -218,7 +311,7 @@ def _run(args) -> int:
         "--reference-csv",
         str(reference_csv),
         "--migration-dir",
-        str(migration_path),
+        str(templates_path),
         "--output-dir",
         str(output_dir),
     ]
@@ -239,6 +332,8 @@ def _run(args) -> int:
             argv.extend(["--agent-cli", args.agent_cli])
         if args.launch:
             argv.append("--launch")
+        if creation_order_path and creation_order_path.exists():
+            argv.extend(["--creation-order", str(creation_order_path)])
 
     argv.extend(["--initial-prompt-text", prompt_text])
 

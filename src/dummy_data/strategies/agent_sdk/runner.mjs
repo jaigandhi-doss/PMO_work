@@ -68,9 +68,10 @@ async function main() {
   const repoRoot = paths?.repo_root ?? process.cwd();
   const extractedDir = paths?.extracted_dir;
   const referenceCsv = paths?.reference_csv;
-  const migrationDir = paths?.migration_dir;
+  const templatesDir = paths?.templates_dir ?? paths?.migration_dir;
   const outputDir = paths?.output_dir;
   const sessionDir = paths?.session_dir ?? path.dirname(manifestPath);
+  const creationOrder = paths?.creation_order;
 
   const theme = metadata?.theme ?? "Generic";
   const rows = metadata?.rows_per_table ?? 5;
@@ -79,26 +80,35 @@ async function main() {
 
   const additionalPrompt = (metadata?.additional_prompt ?? "").trim();
 
+  const creationOrderLine = creationOrder
+    ? `• Creation order instructions: ${creationOrder}\n`
+    : "";
+
   const prompt = `You are an autonomous Claude Agent operating inside a local repository.\n\n` +
     `Your mission is to generate ${rows} rows of themed dummy data (theme: "${theme}") for every migration template CSV located in:\n` +
-    `${migrationDir}.\n\n` +
+    `${templatesDir}.\n\n` +
     (additionalPrompt ? `Additional instructions:\n${additionalPrompt}\n\n` : "") +
     `Context resources:\n` +
     `• Extracted org directory: ${extractedDir}\n` +
     `• Tables & fields reference: ${referenceCsv}\n` +
+    `• Data templates directory: ${templatesDir}\n` +
+    creationOrderLine +
     `• Output directory for results: ${outputDir}\n` +
     `• Session artifacts should be stored under: ${sessionDir}\n\n` +
     `Workflow requirements:\n` +
-    `1. Inspect the reference CSV to understand table schemas and lookup relationships.\n` +
-    `2. Update the migration CSV templates by appending ${rows} data rows per table without altering headers or type hint rows.\n` +
-    `   Ensure lookup values remain consistent across tables.\n` +
-    `3. After editing, run the validator script: python scripts/validate_migration.py ${extractedDir}.\n` +
-    `4. If the validator reports issues, iterate until warnings are resolved.\n` +
-    `5. Summarize generated files and validator status in your final message.\n\n` +
+    `1. Inspect the reference CSV to understand table schemas, lookup relationships, and required fields.\n` +
+    `2. Follow the creation order (if provided) so tables that depend on others are filled before backfilling their references.\n` +
+    `3. Edit the CSV templates in place inside ${templatesDir}, optionally writing Python helper scripts to automate row creation.\n` +
+    `   Preserve headers and type hint rows, and keep lookup values aligned across tables.\n` +
+    `4. After finishing updates for a table or batch, run: robopmo backfill-values ${templatesDir}\n` +
+    `   Use this to ensure referenced lookup rows exist before proceeding.\n` +
+    `5. Once backfill succeeds, run: python scripts/validate_migration.py ${extractedDir}\n` +
+    `   Iterate on fixes until the validator reports no outstanding issues.\n` +
+    `6. Summarize generated files, backfill results, and validator status in your final message.\n\n` +
     `Operational constraints:\n` +
     `• Operate non-interactively; do not wait for human confirmation.\n` +
     `• Prefer the Bash tool for running commands from the repository root (${repoRoot}).\n` +
-    `• Use the Edit tool to modify CSV files, keeping CSV formatting intact.\n` +
+    `• Use the Edit tool (or Python scripts) to modify CSV files while keeping formatting intact.\n` +
     `• Avoid installing global packages or modifying unrelated project files.\n` +
     `• End the session with a concise summary when tasks are complete.\n`;
 
@@ -111,7 +121,7 @@ async function main() {
     additionalDirectories: [
       repoRoot,
       outputDir,
-      migrationDir,
+      templatesDir,
       extractedDir,
       sessionDir,
     ].filter(Boolean),
@@ -121,8 +131,10 @@ async function main() {
       DUMMY_DATA_THEME: theme,
       DUMMY_DATA_ROWS: String(rows),
       DUMMY_DATA_REFERENCE_CSV: referenceCsv ?? "",
-      DUMMY_DATA_MIGRATION_DIR: migrationDir ?? "",
+      DUMMY_DATA_MIGRATION_DIR: templatesDir ?? "",
+      DUMMY_DATA_TEMPLATES_DIR: templatesDir ?? "",
       DUMMY_DATA_OUTPUT_DIR: outputDir ?? "",
+      DUMMY_DATA_CREATION_ORDER: creationOrder ?? "",
     },
   };
 

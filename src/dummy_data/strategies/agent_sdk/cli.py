@@ -48,6 +48,11 @@ def configure_parser(parser) -> None:
         help="Optional explicit migration templates directory",
     )
     parser.add_argument(
+        "--creation-order",
+        type=Path,
+        help="Optional path to the creation order instructions file",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         help="Directory to hold generated CSVs and agent run artifacts (default: <extracted_dir>/dummy_data)",
@@ -99,10 +104,14 @@ def run_from_args(args) -> int:
     reference_csv = select_reference_csv(extracted_dir, args.reference_csv)
     migration_dir = select_migration_dir(extracted_dir, args.migration_dir)
     output_dir = ensure_output_dir(args.output_dir or (extracted_dir / "dummy_data"))
-    theme = _derive_theme(args.theme, args.initial_prompt_text)
+    initial_prompt = getattr(args, "initial_prompt_text", None)
+    theme = _derive_theme(args.theme, initial_prompt)
 
     session_dir = _prepare_session_dir(output_dir)
     manifest_path = session_dir / "agent_manifest.json"
+
+    creation_arg = getattr(args, "creation_order", None)
+    creation_order = creation_arg.resolve() if creation_arg else None
 
     manifest = _build_manifest(
         extracted_dir=extracted_dir,
@@ -114,7 +123,8 @@ def run_from_args(args) -> int:
         model=args.model,
         max_steps=args.max_steps,
         session_dir=session_dir,
-        initial_prompt=args.initial_prompt_text,
+        initial_prompt=initial_prompt,
+        creation_order=creation_order,
     )
 
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -174,6 +184,7 @@ def _build_manifest(
     max_steps: int,
     session_dir: Path,
     initial_prompt: Optional[str],
+    creation_order: Optional[Path],
 ) -> dict:
     return {
         "metadata": {
@@ -185,10 +196,11 @@ def _build_manifest(
         "paths": {
             "extracted_dir": str(extracted_dir),
             "reference_csv": str(reference_csv),
-            "migration_dir": str(migration_dir),
+            "templates_dir": str(migration_dir),
             "output_dir": str(output_dir),
             "repo_root": str(REPO_ROOT),
             "session_dir": str(session_dir),
+            "creation_order": str(creation_order) if creation_order else None,
         },
         "agent": {
             "model": model,

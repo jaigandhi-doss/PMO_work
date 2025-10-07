@@ -31,7 +31,9 @@ class CSVGenerator:
         'Field Looks Up to Table (Slug)',
         'Field Looks Up to Field (Name)',
         'Field Looks Up to Field (ID)',
-        'Field Looks Up to Field (Slug)'
+        'Field Looks Up to Field (Slug)',
+        'Field Lookup Group ID',
+        'Field Lookup Group Label'
     ]
 
     @staticmethod
@@ -118,7 +120,9 @@ class CSVGenerator:
             'Field Looks Up to Table (Slug)': '',
             'Field Looks Up to Field (Name)': '',
             'Field Looks Up to Field (ID)': '',
-            'Field Looks Up to Field (Slug)': ''
+            'Field Looks Up to Field (Slug)': '',
+            'Field Lookup Group ID': '',
+            'Field Lookup Group Label': ''
         }
 
         # Add workspace information if table is on a workspace
@@ -142,6 +146,13 @@ class CSVGenerator:
             row['Field Looks Up to Field (Name)'] = column.lookup_column_name or ''
             row['Field Looks Up to Field (ID)'] = column.lookup_column_id or ''
             row['Field Looks Up to Field (Slug)'] = column.lookup_column_slug or ''
+            row['Field Lookup Group ID'] = column.lookup_group_id or ''
+            row['Field Lookup Group Label'] = column.lookup_group_label or ''
+
+        elif column.lookup_group_id:
+            # Handle rare cases where group info exists without lookup metadata
+            row['Field Lookup Group ID'] = column.lookup_group_id or ''
+            row['Field Lookup Group Label'] = column.lookup_group_label or ''
 
         return row
 
@@ -177,7 +188,9 @@ class CSVGenerator:
             'Field Looks Up to Table (Slug)': '',
             'Field Looks Up to Field (Name)': '',
             'Field Looks Up to Field (ID)': '',
-            'Field Looks Up to Field (Slug)': ''
+            'Field Looks Up to Field (Slug)': '',
+            'Field Lookup Group ID': '',
+            'Field Lookup Group Label': ''
         }
 
         # Add workspace information if table is on a workspace

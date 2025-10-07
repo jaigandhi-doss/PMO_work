@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Callable, Iterable
 
-from .commands import bootloader, dummy_data, migration, retrieve, setup
+from .commands import backfill, bootloader, dummy_data, migration, retrieve, setup
 
 
 Handler = Callable[[argparse.Namespace], int]
@@ -24,6 +24,7 @@ def _iter_registrars() -> Iterable[Callable[[argparse._SubParsersAction], None]]
     yield retrieve.register
     yield bootloader.register
     yield dummy_data.register
+    yield backfill.register
     yield migration.register
 
 
