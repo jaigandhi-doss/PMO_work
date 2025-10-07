@@ -102,7 +102,7 @@ def _prepare_run_directory(extracted_dir: Path) -> Path:
     """Create an isolated copy of ``extracted_dir`` for validation."""
 
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-    sandbox_root = extracted_dir / "dummy_data" / ".validator_runs"
+    sandbox_root = extracted_dir / ".validator_runs"
     sandbox_root.mkdir(parents=True, exist_ok=True)
 
     run_dir = sandbox_root / f"run_{timestamp}"

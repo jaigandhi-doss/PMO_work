@@ -32,7 +32,10 @@ RUNNER_SCRIPT = (
 def configure_parser(parser) -> None:
     parser.description = "Generate dummy data by delegating to the Claude Agent SDK runtime"
     parser.add_argument("extracted_dir", type=Path, help="Path to extracted organization directory")
-    parser.add_argument("--theme", required=True, help="Short description of the data theme")
+    parser.add_argument(
+        "--theme",
+        help="Optional short description of the data theme (defaults to prompt-derived summary)",
+    )
     parser.add_argument("--rows", type=int, default=5, help="Number of rows per table to target")
     parser.add_argument(
         "--reference-csv",
@@ -55,6 +58,11 @@ def configure_parser(parser) -> None:
         help="Claude model slug to request for the agent runtime",
     )
     parser.add_argument(
+        "--initial-prompt-text",
+        type=str,
+        help="Additional instructions appended to the agent mission prompt",
+    )
+    parser.add_argument(
         "--max-steps",
         type=int,
         default=50,
@@ -72,6 +80,17 @@ def configure_parser(parser) -> None:
     )
 
 
+def _derive_theme(user_theme: Optional[str], initial_prompt: Optional[str]) -> str:
+    if user_theme:
+        return user_theme
+    if initial_prompt:
+        for line in initial_prompt.splitlines():
+            candidate = line.strip()
+            if candidate:
+                return candidate[:120]
+    return "Custom Dummy Data"
+
+
 def run_from_args(args) -> int:
     extracted_dir: Path = args.extracted_dir.resolve()
     if not extracted_dir.exists():
@@ -80,6 +99,7 @@ def run_from_args(args) -> int:
     reference_csv = select_reference_csv(extracted_dir, args.reference_csv)
     migration_dir = select_migration_dir(extracted_dir, args.migration_dir)
     output_dir = ensure_output_dir(args.output_dir or (extracted_dir / "dummy_data"))
+    theme = _derive_theme(args.theme, args.initial_prompt_text)
 
     session_dir = _prepare_session_dir(output_dir)
     manifest_path = session_dir / "agent_manifest.json"
@@ -89,11 +109,12 @@ def run_from_args(args) -> int:
         reference_csv=reference_csv,
         migration_dir=migration_dir,
         output_dir=output_dir,
-        theme=args.theme,
+        theme=theme,
         rows=args.rows,
         model=args.model,
         max_steps=args.max_steps,
         session_dir=session_dir,
+        initial_prompt=args.initial_prompt_text,
     )
 
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -152,12 +173,14 @@ def _build_manifest(
     model: str,
     max_steps: int,
     session_dir: Path,
+    initial_prompt: Optional[str],
 ) -> dict:
     return {
         "metadata": {
             "theme": theme,
             "rows_per_table": rows,
             "generated_at": datetime.utcnow().isoformat() + "Z",
+            "additional_prompt": initial_prompt or "",
         },
         "paths": {
             "extracted_dir": str(extracted_dir),

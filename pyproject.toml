@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robopmo"
+dynamic = ["version"]
+description = "Unified CLI tooling for DOSS PMO workflows"
+readme = "CLAUDE.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [
+  { name = "DOSS" }
+]
+dependencies = [
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dummy-data = [
+  "openai>=1.40",
+  "anthropic>=0.21",
+]
+
+[project.scripts]
+robopmo = "robopmo.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src", "scripts" = "scripts" }
+py-modules = [
+  "config",
+  "csv_generator",
+  "data_discovery",
+  "data_model",
+  "doss_api",
+  "enum_extractor",
+  "graph_analyzer",
+  "html_generator",
+  "schema_parser",
+  "table_data_download",
+  "table_data_upload",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "robopmo.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = [
+  "robopmo*",
+  "dummy_data*",
+  "migration_automation*",
+  "scripts*",
+]

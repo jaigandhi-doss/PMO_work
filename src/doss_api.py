@@ -95,6 +95,10 @@ class DossAPI:
     id
     name
     slug
+    icon {
+      id
+      __typename
+    }
     columns {
       id
       name
@@ -229,6 +233,7 @@ class DossAPI:
         query = """query getWorkspaces($organizationId: ID) {
   workspaces(organizationId: $organizationId) {
     id
+    name
     table {
       id
       name
@@ -337,3 +342,25 @@ class DossAPI:
             variables={"tableId": table_id},
             operation_name="getTableWithWorkspace"
         )
+
+    def update_table_icon(self, table_id: str, icon_id: str) -> Dict[str, Any]:
+        """Update the icon for a table using the front-end GraphQL endpoint."""
+        mutation = """mutation updateTableIcon($input: UpdateTableInput!) {
+  updateTable(input: $input) {
+    id
+    name
+    icon {
+      id
+    }
+  }
+}"""
+
+        payload = {
+            "operationName": "updateTableIcon",
+            "variables": {"input": {"tableId": table_id, "iconId": icon_id}},
+            "query": mutation,
+        }
+
+        response = requests.post("https://api.doss.com/graphql", json=payload, headers=self.headers)
+        response.raise_for_status()
+        return response.json()

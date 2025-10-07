@@ -81,7 +81,9 @@ class MigrationValidator:
             data_model_dir: Path to extracted data model directory
         """
         self.data_model_dir = Path(data_model_dir)
-        self.migration_dir = self.data_model_dir / "migration"
+        self.migration_root = self.data_model_dir / "migration"
+        self.migration_root.mkdir(parents=True, exist_ok=True)
+        self.migration_dir = self._determine_active_migration_dir()
         self.data_model = DataModel("", "")
         self.migration_tables: Dict[str, MigrationTable] = {}
         self.validation_errors: List[ValidationError] = []
@@ -90,6 +92,13 @@ class MigrationValidator:
         self.generated_tables: Dict[str, MigrationTable] = {}
         self.modified_files: List[str] = []
         self.backup_dir: Optional[Path] = None
+
+    def _determine_active_migration_dir(self) -> Path:
+        """Prefer migration/target_schemas if present."""
+        target_dir = self.migration_root / "target_schemas"
+        if target_dir.exists() and target_dir.is_dir():
+            return target_dir
+        return self.migration_root
 
     def _clean_column_name(self, col_name: str) -> str:
         """Remove BOM and other invisible characters from column names"""
@@ -154,7 +163,7 @@ class MigrationValidator:
         Args:
             file_path: Path to the file to backup
         """
-        originals_dir = self.migration_dir / 'originals'
+        originals_dir = self.migration_root / 'originals'
         originals_dir.mkdir(exist_ok=True)
 
         if file_path.exists():
@@ -398,7 +407,7 @@ class MigrationValidator:
 
     def create_backup(self):
         """Create backup directory and copy original files"""
-        self.backup_dir = self.migration_dir / 'original_backup'
+        self.backup_dir = self.migration_root / 'original_backup'
         self.backup_dir.mkdir(exist_ok=True)
         return self.backup_dir
 
@@ -1005,7 +1014,7 @@ class MigrationValidator:
                         mt = self.migration_tables[table_name]
                         f.write(f"  • {table_name}.csv\n")
                         f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
-                originals_dir = self.migration_dir / 'originals'
+                originals_dir = self.migration_root / 'originals'
                 if originals_dir.exists():
                     f.write(f"\nOriginal files backed up to: migration/originals/\n")
                 f.write("\n" + "="*50 + "\n\n")
@@ -1107,7 +1116,7 @@ class MigrationValidator:
         print(f"  - Upload order: {order_file.name}")
         if self.validation_errors:
             print(f"  - Validation warnings: validation_warnings.csv")
-        originals_dir = self.migration_dir / 'originals'
+        originals_dir = self.migration_root / 'originals'
         if originals_dir.exists():
             print(f"  - Original files backed up to: migration/originals/")
 

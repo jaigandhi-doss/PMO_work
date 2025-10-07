@@ -136,16 +136,20 @@ def main():
         print(f"Error: migration/ subdirectory not found in {data_model_dir}")
         sys.exit(1)
 
-    prepped_dir = data_model_dir / "prepped_to_migrate"
+    source_dir = migration_dir / "target_schemas"
+    if not source_dir.exists():
+        source_dir = migration_dir
+
+    prepped_dir = migration_dir / "prepped_for_upload"
 
     # Find all CSV files in migration directory
-    csv_files = list(migration_dir.glob('*.csv'))
+    csv_files = list(source_dir.glob('*.csv'))
 
     if not csv_files:
         print(f"No CSV files found in {migration_dir}")
         sys.exit(0)
 
-    print(f"Found {len(csv_files)} CSV files in migration/")
+    print(f"Found {len(csv_files)} CSV files in {source_dir.relative_to(data_model_dir)}")
     print(f"Output directory: {prepped_dir}/")
     print(f"\n{'='*80}")
 

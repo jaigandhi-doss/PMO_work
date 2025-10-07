@@ -77,9 +77,12 @@ async function main() {
   const model = agent?.model ?? "claude-3-5-sonnet-latest";
   const maxSteps = agent?.max_steps ?? 50;
 
+  const additionalPrompt = (metadata?.additional_prompt ?? "").trim();
+
   const prompt = `You are an autonomous Claude Agent operating inside a local repository.\n\n` +
     `Your mission is to generate ${rows} rows of themed dummy data (theme: "${theme}") for every migration template CSV located in:\n` +
     `${migrationDir}.\n\n` +
+    (additionalPrompt ? `Additional instructions:\n${additionalPrompt}\n\n` : "") +
     `Context resources:\n` +
     `• Extracted org directory: ${extractedDir}\n` +
     `• Tables & fields reference: ${referenceCsv}\n` +

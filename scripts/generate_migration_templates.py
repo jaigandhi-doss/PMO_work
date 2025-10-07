@@ -46,11 +46,16 @@ def find_reference_csv(data_model_dir: Path) -> Optional[Path]:
 
 def find_enum_analysis(data_model_dir: Path) -> Optional[Path]:
     """Find the enum analysis CSV file if it exists."""
-    enum_dir = data_model_dir / 'enum_analysis'
-    if enum_dir.exists():
-        enum_csv = enum_dir / 'enum_fields.csv'
-        if enum_csv.exists():
-            return enum_csv
+    candidates = [
+        data_model_dir / 'enum_analysis',
+        data_model_dir / 'data_model' / 'enum_analysis'
+    ]
+
+    for enum_dir in candidates:
+        if enum_dir.exists():
+            enum_csv = enum_dir / 'enum_fields.csv'
+            if enum_csv.exists():
+                return enum_csv
     return None
 
 
@@ -89,6 +94,9 @@ def load_schema_metadata(data_model_dir: Path) -> Dict[str, Dict[str, Dict[str, 
     schema_dirs = list(data_model_dir.glob("*_schemas"))
     if not schema_dirs:
         schema_dirs = list(data_model_dir.glob("schemas"))
+    if not schema_dirs:
+        schema_dirs = [data_model_dir / 'data_model' / 'schemas']
+        schema_dirs = [path for path in schema_dirs if path.exists()]
 
     if not schema_dirs:
         return schema_metadata
