@@ -441,7 +441,8 @@ class SchemaParser:
             table = Table(
                 id=table_data.get('id', ''),
                 name=table_data.get('name', ''),
-                slug=table_data.get('slug')
+                slug=table_data.get('slug'),
+                icon_id=(table_data.get('icon') or {}).get('id') if table_data.get('icon') else None
             )
 
             # Parse basic column info

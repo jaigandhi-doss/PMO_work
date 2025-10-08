@@ -93,6 +93,7 @@ class Table:
     id: str
     name: str
     slug: Optional[str] = None
+    icon_id: Optional[str] = None
     columns: List[Column] = field(default_factory=list)
     # Parent table if this is a child table
     parent_table_id: Optional[str] = None

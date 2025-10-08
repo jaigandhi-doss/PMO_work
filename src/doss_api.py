@@ -343,6 +343,33 @@ class DossAPI:
             operation_name="getTableWithWorkspace"
         )
 
+    def fetch_all_icons(self) -> Dict[str, Any]:
+        """Fetch all icons with associated tables from the public API endpoint."""
+        query = """query Icons {
+  icons {
+    id
+    name
+    tables {
+      id
+      slug
+      name
+      organization {
+        id
+      }
+    }
+  }
+}"""
+
+        payload = {
+            "operationName": "Icons",
+            "variables": {},
+            "query": query,
+        }
+
+        response = requests.post("https://api.doss.com/graphql", json=payload, headers=self.headers)
+        response.raise_for_status()
+        return response.json()
+
     def update_table_icon(self, table_id: str, icon_id: str) -> Dict[str, Any]:
         """Update the icon for a table using the front-end GraphQL endpoint."""
         mutation = """mutation updateTableIcon($input: UpdateTableInput!) {
