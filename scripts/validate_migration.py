@@ -19,6 +19,7 @@ import sys
 import json
 import csv
 import os
+import argparse
 from pathlib import Path
 from typing import Dict, List, Set, Optional, Tuple, Any
 from dataclasses import dataclass, field
@@ -104,7 +105,7 @@ class TableBackfillRequirements:
 class MigrationValidator:
     """Validates migration data against DOSS schema with improved lookup validation"""
 
-    def __init__(self, data_model_dir: str):
+    def __init__(self, data_model_dir: str, force_correct: bool = False):
         """
         Initialize validator with extracted data model directory.
 
@@ -124,6 +125,7 @@ class MigrationValidator:
         self.generated_tables: Dict[str, MigrationTable] = {}
         self.modified_files: List[str] = []
         self.backup_dir: Optional[Path] = None
+        self.force_correct = force_correct
 
     def _determine_active_migration_dir(self) -> Path:
         """Prefer migration/target_schemas if present."""
@@ -195,6 +197,9 @@ class MigrationValidator:
         Args:
             file_path: Path to the file to backup
         """
+        if not self.force_correct:
+            return
+
         originals_dir = self.migration_root / 'originals'
         originals_dir.mkdir(exist_ok=True)
 
@@ -451,7 +456,7 @@ class MigrationValidator:
         return self.backup_dir
 
     def add_missing_columns(self):
-        """Add missing columns to CSV files to match schema (excluding auto-generated ID fields)"""
+        """Handle missing columns in CSV files (excluding auto-generated ID fields)."""
         print("\nChecking for missing columns in CSV files...")
 
         for table_name, migration_table in self.migration_tables.items():
@@ -469,7 +474,23 @@ class MigrationValidator:
             missing_columns = expected_columns - current_columns
 
             if missing_columns:
-                print(f"  Adding {len(missing_columns)} missing columns to {table_name}: {', '.join(sorted(missing_columns))}")
+                sorted_missing = sorted(missing_columns)
+                if not self.force_correct:
+                    print(
+                        f"  WARNING: Table '{table_name}' is missing columns: {', '.join(sorted_missing)}"
+                        " (run with --force-correct to add automatically)"
+                    )
+                    for col in sorted_missing:
+                        self.validation_errors.append(ValidationError(
+                            table_name=table_name,
+                            row_number=0,
+                            column_name=col,
+                            error_type='SCHEMA_MISSING_COLUMN',
+                            message=f"Column '{col}' is required by schema but missing from CSV",
+                        ))
+                    continue
+
+                print(f"  Adding {len(sorted_missing)} missing columns to {table_name}: {', '.join(sorted_missing)}")
 
                 original_file = Path(migration_table.file_path)
 
@@ -480,22 +501,22 @@ class MigrationValidator:
                 if 'TYPE_HINT_DELETE_BEFORE_UPLOAD' in migration_table.headers:
                     # Insert missing columns before the marker
                     marker_index = migration_table.headers.index('TYPE_HINT_DELETE_BEFORE_UPLOAD')
-                    for col in sorted(missing_columns):
+                    for col in sorted_missing:
                         migration_table.headers.insert(marker_index, col)
                         marker_index += 1
                 else:
-                    migration_table.headers.extend(sorted(missing_columns))
+                    migration_table.headers.extend(sorted_missing)
 
-                migration_table.columns_added = list(missing_columns)
+                migration_table.columns_added = list(sorted_missing)
 
                 # Add empty values for missing columns in all rows
                 for row in migration_table.data:
-                    for col in missing_columns:
+                    for col in sorted_missing:
                         row[col] = ''
 
                 # Also add missing columns to type hint row if it exists
                 if migration_table.type_hint_row:
-                    for col in missing_columns:
+                    for col in sorted_missing:
                         # Leave empty for new columns in type hint row
                         migration_table.type_hint_row[col] = ''
 
@@ -698,42 +719,23 @@ class MigrationValidator:
         dataset = self._get_table_dataset(target_table_name, target_table_id)
 
         for row_num, row in enumerate(source_table.data, 1):
-            values: Dict[str, str] = {}
+            filled_values: Dict[str, str] = {}
             source_columns: List[str] = []
-            filled_count = 0
 
             for col, target_col in zip(columns, target_columns):
                 raw_value = row.get(col.name, '')
                 value = raw_value.strip() if isinstance(raw_value, str) else raw_value
                 if value:
-                    filled_count += 1
-                    values[target_col] = str(value)
+                    filled_values[target_col] = str(value)
                     source_columns.append(col.name)
-                else:
-                    values[target_col] = ''
 
-            if filled_count == 0:
+            if not filled_values:
                 continue
 
-            if filled_count != len(columns):
-                column_label = ", ".join(col.name for col in columns)
-                self.validation_errors.append(ValidationError(
-                    table_name=source_table.name,
-                    row_number=row_num,
-                    column_name=column_label,
-                    error_type='LOOKUP_GROUP_INCOMPLETE',
-                    message=(
-                        f"Lookup group '{group_id}' requires values for all columns "
-                        f"({column_label}) on the same row."
-                    ),
-                ))
-                errors_found = True
-                continue
-
-            if not self._lookup_group_row_exists(dataset, target_columns, values):
+            if not self._lookup_group_row_exists(dataset, filled_values):
                 display_table = target_table_name or target_table_id or "target table"
                 formatted_values = ", ".join(
-                    f"{col}='{values[col]}'" for col in target_columns if values[col]
+                    f"{col}='{filled_values[col]}'" for col in filled_values
                 )
                 self.validation_errors.append(ValidationError(
                     table_name=source_table.name,
@@ -750,8 +752,8 @@ class MigrationValidator:
                     target_table_name=target_table_name,
                     target_table_id=target_table_id,
                     group_id=group_id,
-                    target_columns=target_columns,
-                    values=values,
+                    target_columns=list(filled_values.keys()),
+                    values=filled_values,
                     source_table_name=source_table.name,
                     source_columns=source_columns,
                     row_number=row_num,
@@ -796,7 +798,6 @@ class MigrationValidator:
     def _lookup_group_row_exists(
         self,
         dataset: List[Dict[str, str]],
-        target_columns: List[str],
         values: Dict[str, str],
     ) -> bool:
         if not dataset:
@@ -804,13 +805,11 @@ class MigrationValidator:
 
         for candidate in dataset:
             match = True
-            for column in target_columns:
+            for column, expected_value in values.items():
                 candidate_value = candidate.get(column, '')
                 candidate_value = candidate_value.strip() if isinstance(candidate_value, str) else candidate_value
-                expected_value = values.get(column, '')
                 if not expected_value:
-                    match = False
-                    break
+                    continue
                 if isinstance(candidate_value, str):
                     if candidate_value == expected_value:
                         continue
@@ -996,6 +995,20 @@ class MigrationValidator:
         for group_data in self.missing_lookup_groups.values():
             req = ensure_requirement(group_data.target_table, group_data.target_table_id)
             req.group_requirements.append(group_data)
+
+        if not self.force_correct:
+            print("  Missing lookup values detected. Run with --force-correct to generate required rows.")
+            for table_name, requirement in requirements.items():
+                single_total = sum(len(data.missing_values) for data in requirement.single_columns)
+                group_total = sum(len(data.rows) for data in requirement.group_requirements)
+                parts = []
+                if single_total:
+                    parts.append(f"{single_total} single-column value(s)")
+                if group_total:
+                    parts.append(f"{group_total} group row(s)")
+                detail = ", ".join(parts) if parts else "values"
+                print(f"    • {table_name}: {detail}")
+            return
 
         for table_name, requirement in requirements.items():
             matching_table = self.data_model.get_table_by_name(table_name)
@@ -1504,27 +1517,47 @@ class MigrationValidator:
 
 def main():
     """Main entry point"""
-    if len(sys.argv) != 2:
-        print("Usage: python3 validate_migration_v2.py <data_model_directory>")
-        print("\nThe data_model_directory should contain:")
-        print("  - A CSV file with table/field definitions (*_tables_and_fields.csv)")
-        print("  - A 'migration' subdirectory with CSV files to upload")
-        print("\nEach CSV in 'migration' should be named after the target table")
-        print("\nThis version will:")
-        print("  - Handle multi-select enum fields with comma-separated values")
-        print("  - Add missing columns to CSV files to match schema")
-        print("  - Generate missing lookup target tables with detailed source info")
-        print("  - Provide reduced terminal output with detailed file outputs")
+    parser = argparse.ArgumentParser(
+        description="Validate migration CSV files against a DOSS data model",
+    )
+    parser.add_argument(
+        "data_model_directory",
+        help="Path to the extracted data model directory containing migration CSVs",
+    )
+    parser.add_argument(
+        "--force-correct",
+        action="store_true",
+        help=(
+            "Copy the data model directory to '<name>-FORCED_VALID' and apply automatic"
+            " corrections (add missing columns, generate lookup rows)."
+        ),
+    )
+
+    args = parser.parse_args()
+
+    data_model_path = Path(args.data_model_directory).resolve()
+
+    if not data_model_path.exists():
+        print(f"ERROR: Directory '{data_model_path}' does not exist")
         sys.exit(1)
 
-    data_model_dir = sys.argv[1]
+    working_path = data_model_path
 
-    if not os.path.exists(data_model_dir):
-        print(f"ERROR: Directory '{data_model_dir}' does not exist")
-        sys.exit(1)
+    if args.force_correct:
+        forced_path = data_model_path.parent / f"{data_model_path.name}-FORCED_VALID"
+        if forced_path.exists():
+            print(f"ERROR: Forced-validation directory '{forced_path}' already exists. Remove it or choose a different location.")
+            sys.exit(1)
+
+        print(f"Creating forced-validation copy at {forced_path}...")
+        shutil.copytree(str(data_model_path), str(forced_path))
+        working_path = forced_path
+        print("Running validation with automatic corrections in forced-validation directory.")
+    else:
+        print("Running in validation-only mode; source files will not be modified.")
 
     # Run validation
-    validator = MigrationValidator(data_model_dir)
+    validator = MigrationValidator(str(working_path), force_correct=args.force_correct)
     success = validator.run()
 
     if success:

@@ -59,7 +59,7 @@ def configure_parser(parser) -> None:
     )
     parser.add_argument(
         "--model",
-        default=os.getenv("CLAUDE_AGENT_MODEL", "claude-3-5-sonnet-latest"),
+        default=os.getenv("CLAUDE_AGENT_MODEL", "claude-sonnet-4-5-20250929"),
         help="Claude model slug to request for the agent runtime",
     )
     parser.add_argument(

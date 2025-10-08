@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from "node:fs/promises";
+import { createWriteStream } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
@@ -73,6 +74,12 @@ async function main() {
   const sessionDir = paths?.session_dir ?? path.dirname(manifestPath);
   const creationOrder = paths?.creation_order;
 
+  const logPath = path.join(sessionDir, "agent_chat.log");
+  const logStream = createWriteStream(logPath, { flags: "a" });
+  const logLine = (line = "") => {
+    logStream.write(line + "\n");
+  };
+
   const theme = metadata?.theme ?? "Generic";
   const rows = metadata?.rows_per_table ?? 5;
   const model = agent?.model ?? "claude-3-5-sonnet-latest";
@@ -138,40 +145,78 @@ async function main() {
     },
   };
 
+  options.headers = {
+    ...(options.headers ?? {}),
+    "anthropic-beta": "context-1m-2025-08-07",
+  };
+
   let exitCode = 0;
   try {
+    logLine(`[system] Agent run started at ${new Date().toISOString()}`);
     const stream = query({ prompt, options });
     for await (const message of stream) {
       switch (message.type) {
         case "assistant":
-          console.log("\n[assistant]\n" + formatAssistantMessage(message));
+          {
+            const formatted = "\n[assistant]\n" + formatAssistantMessage(message);
+            console.log(formatted);
+            logLine(formatted);
+          }
           break;
         case "partial_assistant":
           // Streamed updates
-          process.stdout.write(message.delta ?? "");
+          {
+            const delta = message.delta ?? "";
+            process.stdout.write(delta);
+            if (delta) {
+              logStream.write(delta);
+            }
+          }
           break;
         case "user":
-          console.log("\n[user]\n" + formatUserMessage(message));
+          {
+            const formatted = "\n[user]\n" + formatUserMessage(message);
+            console.log(formatted);
+            logLine(formatted);
+          }
           break;
         case "system":
-          console.log(formatSystemMessage(message));
+          {
+            const formatted = formatSystemMessage(message);
+            console.log(formatted);
+            logLine(formatted);
+          }
           break;
         case "result":
           if (message.subtype !== "success") {
             exitCode = 1;
             console.error("Agent session ended with errors:", JSON.stringify(message, null, 2));
+            logLine("[agent-session-error]");
+            logLine(JSON.stringify(message, null, 2));
           } else {
-            console.log("\n[agent-session]");
-            console.log(JSON.stringify(message, null, 2));
+            const header = "\n[agent-session]";
+            const payload = JSON.stringify(message, null, 2);
+            console.log(header);
+            console.log(payload);
+            logLine(header);
+            logLine(payload);
           }
           break;
         default:
-          console.log(JSON.stringify(message, null, 2));
+          {
+            const formatted = JSON.stringify(message, null, 2);
+            console.log(formatted);
+            logLine(formatted);
+          }
       }
     }
   } catch (error) {
     console.error("Agent runner encountered an error:", error);
+    logLine(`[error] ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
     exitCode = 1;
+  } finally {
+    logLine(`[system] Agent run finished at ${new Date().toISOString()} with exit code ${exitCode}`);
+    logStream.end();
   }
 
   process.exit(exitCode);

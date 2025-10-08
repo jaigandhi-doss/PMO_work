@@ -21,6 +21,8 @@
 - Unit regression: `python3 -m pytest src/dummy_data/strategies/tests/test_agent_sdk_cli.py`.
 - Syntax checks via `python3 -m compileall` over modified modules.
 - Manual flows verified by launching the agent runner manifest and ensuring backfill/validator commands are embedded in the prompt.
+- `scripts/validate_migration.py` now defaults to **validation-only** mode. It reports schema, lookup, and enum issues without modifying input CSVs. When automated fixes are desired, rerun with `--force-correct`; the tool copies the data model directory to `<name>-FORCED_VALID`, applies column additions and lookup backfills there, and leaves the original workspace untouched.
+- Validation warnings for lookup groups now focus on consistency (non-empty values must match a target row) rather than completeness.
 
 ## Node & SDK Setup Notes
 
@@ -37,3 +39,8 @@
 ## Summary
 
 `generate-dummy-data` now provisions a `data_templates` workspace with reverse dependency guidance, orchestrates `backfill-values` plus validator loops, and assumes the Claude Agent SDK path once Node and the SDK are visible. Manual/OpenAI providers continue to function with the new directory layout, and explicit instructions are provided for setting up Node and the SDK when PATH issues arise.
+
+## Rerunning Agent Sessions
+
+- Update `dummy_data/Dummy Data Gen Prompt.md` (or pass `--initial-prompt-text`) with new guidance and run `robopmo generate-dummy-data <workspace>/dummy_data --provider agent --launch`.
+- The CLI reuses existing templates, drops a new `agent_runs/session_*` folder, and resumes iterative edits without regenerating the workspace.
