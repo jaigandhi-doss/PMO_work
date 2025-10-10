@@ -25,6 +25,14 @@ DOSS organizes its data model using tables, lookup columns, child tables, and ta
 
 7. **CSV Upload**: Import CSV data directly to DOSS tables with validation and auto-generation of Row IDs
 
+8. **Workflow Extraction & Analysis** (NEW): Extract and analyze DOSS workflows, actions, and steps to understand automation and data flows:
+   - Extract complete workflow hierarchies (workflows → actions → steps)
+   - Download full action JSONs with triggers and configurations
+   - Build table dependency graphs showing which workflows read from/write to tables
+   - Generate impact analysis reports (what workflows affect a specific table?)
+   - Create visual network diagrams of workflow-table relationships
+   - Trace direct and indirect dependencies between tables via workflow logic
+
 These are the key relations between tables:
 1. TABLE_LOOKS_UP_TO(A, B). This holds if there is a field in Table A that looks up to a field in Table B.
       This depends on the more specific relation: FIELD_LOOKS_UP_TO(A.X, B.Y), which holds if field X on Table A looks up to field Y on Table B
@@ -361,6 +369,93 @@ This script:
 - Server auto-generates Row IDs and indexed column values
 - Server handles type conversion and LOOKUP resolution automatically
 - Prompts for confirmation before uploading
+
+### Workflow Extraction & Analysis
+
+The workflow extraction feature allows you to extract and analyze DOSS workflows, actions, and steps to understand how workflows interact with your data model.
+
+**Setup (first time):**
+```bash
+# Install workflow extraction dependencies
+pip install -r requirements-workflow-extraction.txt
+
+# Set authentication token
+export DOSS_AUTH_TOKEN="your_admin_token_here"
+```
+
+**Extract all workflows and actions:**
+```bash
+python src/robopmo/workflow_extraction_scripts/scripts/extraction/extract_all_action_jsons.py <org_id>
+
+# Example
+python src/robopmo/workflow_extraction_scripts/scripts/extraction/extract_all_action_jsons.py b70991b4-e31d-4a19-b3bc-f62e58eb3653
+```
+
+This creates a timestamped directory (e.g., `action_jsons_20251009_134523/`) with:
+- Individual JSON files for each action
+- `extraction_report.md` - Summary statistics
+- `action_index.json` - Index of all actions with metadata
+
+**Build table dependency graph:**
+```bash
+python src/robopmo/workflow_extraction_scripts/scripts/postprocessing/build_table_graph.py <extraction_dir> \
+  [--data-model <data_model_json>] \
+  [--output-dir <output_dir>]
+
+# Example
+python src/robopmo/workflow_extraction_scripts/scripts/postprocessing/build_table_graph.py ./action_jsons_20251009_134523/ \
+  --data-model Extracted_Orgs/MyOrg_Complete_Data_Model_20250101/complete_data_model.json
+```
+
+Output files:
+- `table_graph_nodes.json` - All tables with workflow connections
+- `table_graph_edges.json` - All workflow→table relationships
+- `table_graph_summary.json` - Statistics
+- `table_graph_pairs.csv` - Flat adjacency list
+
+**Table impact analysis (what affects a specific table?):**
+```bash
+python src/robopmo/workflow_extraction_scripts/scripts/postprocessing/table_impact_report.py <extraction_dir> \
+  --table <TABLE_ID_OR_SLUG> \
+  [--field <FIELD_ID>] \
+  [--data-model <data_model_json>] \
+  [--json]
+
+# Example - Find what workflows impact the "Orders" table
+python src/robopmo/workflow_extraction_scripts/scripts/postprocessing/table_impact_report.py ./action_jsons_20251009_134523/ \
+  --table "Table:orders" \
+  --data-model Extracted_Orgs/MyOrg_Complete_Data_Model_20250101/complete_data_model.json
+```
+
+This shows:
+- Direct impacts: workflows that write to or trigger on the target table
+- Indirect impacts: upstream tables that cascade changes
+- Which workflow/action/step creates each relationship
+
+**Visualize workflow-table relationships:**
+```bash
+python src/robopmo/workflow_extraction_scripts/scripts/postprocessing/visualize_table_graph.py <extraction_dir> \
+  [--output <output_path>] \
+  [--data-model <data_model_json>] \
+  [--include-read] \
+  [--max-nodes <N>]
+
+# Example
+python src/robopmo/workflow_extraction_scripts/scripts/postprocessing/visualize_table_graph.py ./action_jsons_20251009_134523/ \
+  --output workflow_table_network.png \
+  --data-model Extracted_Orgs/MyOrg_Complete_Data_Model_20250101/complete_data_model.json \
+  --max-nodes 30
+```
+
+Generates PNG network diagram with:
+- Red edges: Write operations
+- Orange edges: Trigger operations
+- Blue edges: Read operations (if `--include-read` flag used)
+- Action/step names on edges
+
+**For complete documentation**, see:
+- `docs/workflow_extraction/README.md` - Full feature documentation
+- `docs/workflow_extraction/CLAUDE.md` - AI assistant guide for this feature
 
 ### Subgraph Visualization: Generate Focused PNG Diagrams
 

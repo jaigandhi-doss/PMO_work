@@ -9,11 +9,9 @@ import json
 from pathlib import Path
 import glob
 
-# Add src directory to path
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(project_root, 'src'))
 
-from doss_workflows import WorkflowAPI, DossAPIConfig, get_auth_token
+from robopmo.workflow_extraction import WorkflowAPI, DossAPIConfig, get_auth_token
 
 def analyze_triggers(org_id):
     """Analyze trigger distribution across actions."""

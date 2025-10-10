@@ -4,9 +4,8 @@
 import sys
 import os
 import json
-sys.path.insert(0, 'src')
 
-from doss_workflows import WorkflowAPI, DossAPIConfig, get_auth_token
+from robopmo.workflow_extraction import WorkflowAPI, DossAPIConfig, get_auth_token
 
 auth_token = get_auth_token()
 config = DossAPIConfig(

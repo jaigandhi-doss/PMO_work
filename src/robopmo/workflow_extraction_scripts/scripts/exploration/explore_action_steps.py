@@ -14,10 +14,8 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
 
-# Add src directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
 
-from doss_workflows import WorkflowAPI, DossAPIConfig, get_auth_token
+from robopmo.workflow_extraction import WorkflowAPI, DossAPIConfig, get_auth_token
 
 # Setup logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')

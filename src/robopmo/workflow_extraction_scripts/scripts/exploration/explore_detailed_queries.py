@@ -7,9 +7,8 @@ about action steps and triggers.
 import sys
 import json
 import pprint
-sys.path.insert(0, 'src')
 
-from doss_workflows import WorkflowAPI, DossAPIConfig, get_auth_token
+from robopmo.workflow_extraction import WorkflowAPI, DossAPIConfig, get_auth_token
 
 def explore_action_step_details(api, step_id, step_name=None):
     """Explore various queries for a specific action step."""

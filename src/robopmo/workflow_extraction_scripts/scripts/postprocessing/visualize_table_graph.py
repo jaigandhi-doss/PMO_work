@@ -16,7 +16,7 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from doss_workflows import TableGraphBuilder  # noqa: E402
+from robopmo.workflow_extraction import TableGraphBuilder  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:

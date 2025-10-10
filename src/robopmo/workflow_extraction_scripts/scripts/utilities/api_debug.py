@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from doss_workflows import DossAPIConfig, WorkflowAPI
+from robopmo.workflow_extraction import DossAPIConfig, WorkflowAPI
 
 # Test the workflow detail query
 query = """

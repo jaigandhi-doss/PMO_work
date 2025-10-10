@@ -13,11 +13,9 @@ from typing import Dict, Any, List, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 
-# Add src directory to path
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(project_root, 'src'))
 
-from doss_workflows import WorkflowAPI, DossAPIConfig, get_auth_token
+from robopmo.workflow_extraction import WorkflowAPI, DossAPIConfig, get_auth_token
 
 # Setup logging
 logging.basicConfig(
