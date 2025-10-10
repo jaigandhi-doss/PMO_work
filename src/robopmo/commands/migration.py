@@ -90,6 +90,21 @@ def register(subparsers) -> None:
     )
     upload_parser.set_defaults(handler=_run_upload)
 
+    auto_upload_parser = subparsers.add_parser(
+        "auto-upload",
+        help="Complete automated upload workflow (validation, prep, upload with parent-child support)",
+    )
+    auto_upload_parser.add_argument(
+        "migration_dir",
+        type=Path,
+        help="Migration subdirectory containing CSV files (e.g., Org_20251008/migration)",
+    )
+    auto_upload_parser.add_argument(
+        "--org-id",
+        help="Target organization ID (if different from source)",
+    )
+    auto_upload_parser.set_defaults(handler=_run_auto_upload)
+
 
 def _load_script_module(name: str):
     try:
@@ -278,6 +293,55 @@ def _run_upload(args) -> int:
 
     print("Upload process completed.")
     return 0
+
+
+def _run_auto_upload(args) -> int:
+    from datetime import datetime
+    from ..utils import infer_org_directory
+    from ..auto_upload_orchestrator import AutoUploadOrchestrator
+
+    migration_dir = _ensure_org_dir(args.migration_dir)
+
+    # Infer organization directory from migration subdirectory
+    try:
+        org_dir = infer_org_directory(migration_dir)
+        print(f"Inferred organization directory: {org_dir}")
+    except FileNotFoundError as e:
+        print(f"Error: {e}")
+        return 1
+
+    # Create timestamped output directory
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_dir = org_dir / f"upload_{timestamp}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Initialize orchestrator
+    orchestrator = AutoUploadOrchestrator(
+        migration_dir=migration_dir,
+        org_dir=org_dir,
+        output_dir=output_dir,
+        target_org_id=args.org_id,
+    )
+
+    # Run the full workflow
+    report = orchestrator.run_full_workflow()
+
+    # Print summary
+    print(f"\n{'='*80}")
+    print(f"AUTO-UPLOAD COMPLETED")
+    print(f"{'='*80}")
+    print(f"Status: {'✓ SUCCESS' if report.success else '✗ FAILED'}")
+    print(f"Duration: {report.duration_seconds:.1f} seconds")
+    print(f"")
+    print(f"Tables uploaded: {len(report.uploaded_tables)}")
+    print(f"Tables failed: {len(report.failed_tables)}")
+    print(f"Tables skipped: {len(report.skipped_tables)}")
+    print(f"")
+    print(f"Full report saved to: {output_dir / 'UPLOAD_SUMMARY.txt'}")
+    print(f"Output directory: {output_dir}")
+    print(f"{'='*80}\n")
+
+    return 0 if report.success else 1
 
 
 def _read_upload_order(org_dir: Path) -> List[str]:

@@ -223,10 +223,16 @@ class MigrationValidator:
         """
         print(f"Loading data model from {self.data_model_dir}...")
 
-        # Find and load the complete CSV file
+        # Find and load the complete CSV file (try multiple naming patterns)
         csv_files = list(self.data_model_dir.glob("*_tables_and_fields.csv"))
         if not csv_files:
-            print("ERROR: No tables_and_fields.csv file found in data model directory")
+            # Try alternative naming: Tables_and_Fields_Reference.csv
+            csv_files = list(self.data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+        if not csv_files:
+            # Try case-insensitive search
+            csv_files = list(self.data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
+        if not csv_files:
+            print("ERROR: No tables_and_fields.csv or Tables_and_Fields_Reference.csv found in data model directory")
             return False
 
         csv_file = csv_files[0]

@@ -102,8 +102,12 @@ def load_child_table_info(data_model_dir: Path) -> Set[str]:
     Returns:
         Set of child table names
     """
-    # Find the tables_and_fields CSV
+    # Find the tables_and_fields CSV (try multiple naming patterns)
     csv_files = list(data_model_dir.glob("*_tables_and_fields.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
     if not csv_files:
         print("WARNING: No tables_and_fields.csv found. Cannot identify child tables.")
         return set()
@@ -131,8 +135,12 @@ def load_formula_fields(data_model_dir: Path) -> Dict[str, Set[str]]:
     Returns:
         Dict mapping table name -> set of formula field names
     """
-    # Find the tables_and_fields CSV
+    # Find the tables_and_fields CSV (try multiple naming patterns)
     csv_files = list(data_model_dir.glob("*_tables_and_fields.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
     if not csv_files:
         print("WARNING: No tables_and_fields.csv found. Cannot identify formula fields.")
         return {}

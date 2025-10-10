@@ -261,6 +261,66 @@ The files in `prepped_to_migrate/` are ready to upload directly to DOSS without 
 
 Use this script after completing validation (Step 3) to prepare your final upload files.
 
+### Step 3.6: Complete Auto-Upload Workflow (Recommended)
+
+**NEW: Automated end-to-end upload with parent-child support via robopmo CLI:**
+```bash
+robopmo auto-upload <migration_subdirectory>
+
+# Example
+robopmo auto-upload Oxide_Demo_20251008_090614/migration
+```
+
+This command orchestrates the **complete automated upload workflow**:
+
+**What it does:**
+1. **Infers organization directory** - Automatically finds the org root from the migration path
+2. **Creates timestamped output folder** - All artifacts organized in `upload_YYYYMMDD_HHMMSS/`
+3. **Copies original files** - Backs up your CSV files before any modifications
+4. **Validates migration data** - Runs full validation against the schema
+5. **Preps files for upload** - Removes type hints, organizes by child/non-child tables
+6. **Uploads non-child tables** - With dependency resolution and retry logic
+7. **Downloads parent tables** - Gets DOSS-generated Row IDs for parent matching
+8. **Populates child Parent Row IDs** - Uses `_PARENT_MATCH_*` columns to link children
+9. **Uploads child tables** - Completes the upload with proper parent references
+10. **Generates summary report** - Comprehensive report saved to `UPLOAD_SUMMARY.txt`
+
+**Output structure:**
+```
+upload_20251009_120000/
+├── 00_original_files/          # Backup of input CSVs
+├── 01_validation_report/       # Validation warnings and upload order
+├── 02_prepped_files/           # Cleaned CSVs (organized by child/non-child)
+├── 03_upload_reports/          # JSON reports for each upload phase
+├── 04_downloaded_parents/      # Parent tables with DOSS Row IDs
+├── 05_final_child_files/       # Child CSVs with populated Parent Row IDs
+└── UPLOAD_SUMMARY.txt          # Complete session report
+```
+
+**Key features:**
+- ✅ **Fully automated** - Single command handles entire workflow
+- ✅ **Parent-child support** - Automatic Row ID population for child tables
+- ✅ **Dependency resolution** - Tables uploaded in correct order
+- ✅ **Retry logic** - 3 attempts per table with exponential backoff
+- ✅ **Skip failed tables** - Continues uploading remaining tables on failure
+- ✅ **Progress streaming** - Real-time output shows current phase and status
+- ✅ **Comprehensive reporting** - Detailed success/failure tracking
+
+**Prerequisites:**
+1. Your migration CSVs must be in a subdirectory of an extracted org directory
+2. For child tables, add `_PARENT_MATCH_<ColumnName>` columns (see Phase 4 in automated_upload/README.md)
+3. Set auth token: `export DOSS_AUTH_TOKEN="your_admin_token"`
+
+**Uploading to different organization:**
+```bash
+robopmo auto-upload Oxide_Demo_20251008_090614/migration --org-id target-org-id
+```
+
+**When to use this vs manual steps:**
+- Use `robopmo auto-upload` for complex migrations with parent-child tables
+- Use manual steps (Step 3 → 3.5 → upload-to-org) for simple standalone tables
+- See `AUTO_UPLOAD_STATUS.md` for detailed comparison of upload methods
+
 ### Step 4: Icon Updates (Optional)
 
 **Option A: Generate mutation file (manual execution in GraphQL playground):**

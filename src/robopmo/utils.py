@@ -99,3 +99,45 @@ def write_enum_analysis(enum_extractor, directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     enum_extractor.export_to_csv(str(directory / "enum_fields.csv"))
     enum_extractor.export_to_json(str(directory / "enum_fields.json"))
+
+
+def infer_org_directory(path: Path) -> Path:
+    """
+    Infer the organization root directory from a subdirectory path.
+
+    Walks up the directory tree looking for Tables_and_Fields_Reference.csv
+    or tables_and_fields_reference.csv (case-insensitive match).
+
+    Args:
+        path: Starting path (could be migration/, prepped_to_migrate/, etc.)
+
+    Returns:
+        Path to the organization root directory
+
+    Raises:
+        FileNotFoundError: If no org directory found within reasonable depth
+    """
+    current = path.resolve()
+
+    # Check if the path itself is the org directory
+    for candidate_name in ["Tables_and_Fields_Reference.csv", "tables_and_fields_reference.csv"]:
+        if (current / candidate_name).exists():
+            return current
+
+    # Walk up the tree (max 5 levels to avoid going too far)
+    for _ in range(5):
+        current = current.parent
+
+        # Check for the reference CSV (case-insensitive)
+        for candidate_name in ["Tables_and_Fields_Reference.csv", "tables_and_fields_reference.csv"]:
+            if (current / candidate_name).exists():
+                return current
+
+        # Stop at filesystem root
+        if current.parent == current:
+            break
+
+    raise FileNotFoundError(
+        f"Could not infer organization directory from {path}. "
+        f"No Tables_and_Fields_Reference.csv found in parent directories."
+    )
