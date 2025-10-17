@@ -17,9 +17,10 @@ To get the correct token:
 2. Open DevTools (F12) → Network tab
 3. Look for any request to api.doss.com/graphql
 4. Copy the Bearer token from the Authorization header
-5. Set it: export DOSS_AUTH_TOKEN="your_app_token_here"
+5. Set it: export DOSS_APP_TOKEN="your_app_token_here"
 
-Note: Tokens from admin.doss.com will NOT work for this script.
+Note: This script now uses DOSS_APP_TOKEN for app.doss.com operations.
+Note: Tokens from admin.doss.com (DOSS_AUTH_TOKEN) will NOT work for icon updates.
 """
 
 import csv
@@ -159,7 +160,8 @@ def execute_bulk_mutation(api: DossAPI, mutation: str) -> Dict:
     }
 
     try:
-        response = requests.post(API_DOSS_URL, json=payload, headers=api.headers)
+        # Use app_headers for api.doss.com endpoint (requires DOSS_APP_TOKEN)
+        response = requests.post(API_DOSS_URL, json=payload, headers=api.app_headers)
         response.raise_for_status()
         return response.json()
     except requests.exceptions.RequestException as e:
@@ -269,10 +271,18 @@ def main():
         api = DossAPI()
     except ValueError as e:
         print(f"Error: {e}")
-        print("\nPlease set your DOSS_AUTH_TOKEN using one of these methods:")
-        print("  1. Environment variable: export DOSS_AUTH_TOKEN='your_token'")
-        print("  2. .env file: echo 'DOSS_AUTH_TOKEN=\"your_token\"' > .env")
-        print("  3. config.json: echo '{\"DOSS_AUTH_TOKEN\": \"your_token\"}' > config.json")
+        print("\nFor icon updates, you need BOTH tokens:")
+        print("  - DOSS_AUTH_TOKEN for admin operations (api-admin.doss.com)")
+        print("  - DOSS_APP_TOKEN for icon operations (api.doss.com)")
+        print("\nSet them using one of these methods:")
+        print("  1. Environment variables:")
+        print("     export DOSS_AUTH_TOKEN='your_admin_token'")
+        print("     export DOSS_APP_TOKEN='your_app_token'")
+        print("  2. .env file:")
+        print("     echo 'DOSS_AUTH_TOKEN=\"your_admin_token\"' >> .env")
+        print("     echo 'DOSS_APP_TOKEN=\"your_app_token\"' >> .env")
+        print("  3. config.json:")
+        print("     echo '{\"DOSS_AUTH_TOKEN\": \"admin_token\", \"DOSS_APP_TOKEN\": \"app_token\"}' > config.json")
         sys.exit(1)
 
     # Execute bulk mutation

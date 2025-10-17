@@ -49,13 +49,31 @@ for update in summary.updates:
 
 ## Authentication
 
-Set `DOSS_AUTH_TOKEN` with a token captured from **app.doss.com**; it is reused for both admin (`https://api-admin.doss.com/graphql`) and public (`https://api.doss.com/graphql`) requests:
+This command requires BOTH authentication tokens:
 
 ```bash
-export DOSS_AUTH_TOKEN="your_token_here"
+# Admin token for fetching table schemas (from admin.doss.com)
+export DOSS_AUTH_TOKEN="your_admin_token_here"
+
+# App token for fetching and updating icons (from app.doss.com)
+export DOSS_APP_TOKEN="your_app_token_here"
 ```
 
-Tokens expire frequently, so refresh before running the command.
+**Getting the tokens:**
+
+**Admin token** (DOSS_AUTH_TOKEN):
+- Open admin.doss.com → DevTools (F12) → Network tab
+- Find GraphQL requests to api-admin.doss.com
+- Copy Bearer token from Authorization header
+
+**App token** (DOSS_APP_TOKEN):
+- Open app.doss.com → DevTools (F12) → Network tab
+- Find GraphQL requests to api.doss.com
+- Copy Bearer token from Authorization header
+
+**Note**: Tokens expire frequently (~15 minutes), so refresh before running the command.
+
+**Backward compatibility**: If DOSS_APP_TOKEN is not set, the system will attempt to use DOSS_AUTH_TOKEN for icon operations, but this will likely fail as admin tokens don't work on the front-end API.
 
 ## Error Handling
 

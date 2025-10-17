@@ -1,6 +1,6 @@
 """Subcommand registration utilities for the ROBOPMO CLI."""
 
-from . import setup, retrieve, dummy_data, migration, bootloader, icons
+from . import setup, retrieve, dummy_data, migration, bootloader, icons, copy_table
 
 __all__ = [
     "setup",
@@ -9,4 +9,5 @@ __all__ = [
     "migration",
     "bootloader",
     "icons",
+    "copy_table",
 ]
