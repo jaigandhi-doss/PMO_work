@@ -31,6 +31,11 @@ def register(subparsers) -> None:
         action="store_true",
         help="Find tables with [RF] tag in description instead of using workspace",
     )
+    parser.add_argument(
+        "--icons-only",
+        action="store_true",
+        help="Only sync table icons between orgs, skip data copying",
+    )
     parser.set_defaults(handler=_run_initialize)
 
 
@@ -39,15 +44,23 @@ def _run_initialize(args) -> int:
     data_api = DossDataAPIV3(api.auth_token)
     uploader = CSVUploader(api.auth_token)
 
-    # Choose discovery method based on flag
+    # Always sync icons for ALL tables (not just reference tables)
+    _sync_all_icons(api, args.source_org_id, args.target_org_id)
+
+    # If icons-only flag is set, exit after syncing icons
+    if args.icons_only:
+        print("Icon sync complete. Skipping data copying (--icons-only flag set).")
+        return 0
+
+    # Choose discovery method based on flag for data copying
     if args.use_ref_tag:
-        print("Using [RF] tag-based discovery")
+        print("Using [RF] tag-based discovery for data copying")
         source_tables = _get_ref_tagged_tables(api, args.source_org_id)
         if not source_tables:
             print("No tables with [RF] tag found in source org.")
             return 1
     else:
-        print(f"Using workspace-based discovery (workspace: '{args.workspace_name}')")
+        print(f"Using workspace-based discovery for data copying (workspace: '{args.workspace_name}')")
         source_tables = _get_reference_tables(
             api, args.source_org_id, args.workspace_name
         )
@@ -62,8 +75,6 @@ def _run_initialize(args) -> int:
         print("Warning: These tables are missing in the target org and will be skipped:")
         for name in missing_targets:
             print(f"  - {name}")
-
-    _sync_icons(api, source_tables, target_tables)
 
     # Build list of tables that exist in both orgs
     tables_to_process_dict = {
@@ -232,6 +243,68 @@ def _sync_icons(api: DossAPI, source_tables: Dict[str, Dict[str, str]], target_t
             print(f"Updated icon for {table_name}")
         except Exception as exc:  # pragma: no cover - network interaction
             print(f"Failed to update icon for {table_name}: {exc}")
+
+
+def _sync_all_icons(api: DossAPI, source_org_id: str, target_org_id: str) -> int:
+    """
+    Sync icons for ALL tables between source and target orgs (not just reference tables).
+
+    Returns:
+        Number of icons successfully updated
+    """
+    print("\nSyncing icons for all tables...")
+
+    # Get all tables from both orgs
+    source_tables = _get_table_map(api, source_org_id)
+    target_tables = _get_table_map(api, target_org_id)
+
+    updated_count = 0
+    skipped_no_icon = 0
+    skipped_matched = 0
+    skipped_missing = 0
+    failed_count = 0
+
+    for table_name, source_meta in source_tables.items():
+        icon_id = source_meta.get("icon_id")
+        target_meta = target_tables.get(table_name)
+
+        # Skip if no icon in source
+        if not icon_id:
+            skipped_no_icon += 1
+            continue
+
+        # Skip if table doesn't exist in target
+        if not target_meta:
+            print(f"  ⊘ {table_name}: not found in target org")
+            skipped_missing += 1
+            continue
+
+        # Skip if icon already matches
+        if target_meta.get("icon_id") == icon_id:
+            print(f"  ✓ {table_name}: icon already matches")
+            skipped_matched += 1
+            continue
+
+        # Update icon
+        try:
+            api.update_table_icon(target_meta["id"], icon_id)
+            print(f"  ✓ Updated icon for {table_name}")
+            updated_count += 1
+        except Exception as exc:  # pragma: no cover - network interaction
+            print(f"  ✗ Failed to update icon for {table_name}: {exc}")
+            failed_count += 1
+
+    # Print summary
+    print(f"\n{'='*60}")
+    print(f"Icon sync summary:")
+    print(f"  Updated: {updated_count}")
+    print(f"  Already matched: {skipped_matched}")
+    print(f"  No icon in source: {skipped_no_icon}")
+    print(f"  Missing in target: {skipped_missing}")
+    print(f"  Failed: {failed_count}")
+    print(f"{'='*60}\n")
+
+    return updated_count
 
 
 def _export_table(data_api: DossDataAPIV3, table_id: str, csv_path: Path) -> bool:
