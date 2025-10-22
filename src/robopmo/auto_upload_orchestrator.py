@@ -380,24 +380,19 @@ class AutoUploadOrchestrator:
         if not upload_script.exists():
             raise FileNotFoundError(f"Upload script not found: {upload_script}")
 
+        # Run with live output streaming (no capture) so user can see progress and respond to prompts
         result = subprocess.run(
             ["python3", str(upload_script), str(self.org_dir)],
-            capture_output=True,
-            text=True,
             timeout=600,
         )
-
-        print(result.stdout)
 
         # Copy upload session report
         for report_file in self.org_dir.glob("upload_*_report.json"):
             shutil.copy2(report_file, self.upload_reports_dir / report_file.name)
 
-        # Parse results to update our report
-        self._parse_upload_results(result.stdout, is_child_upload=False)
-
         if result.returncode != 0:
             print(f"⚠ Upload completed with some failures")
+            # Don't fail the workflow - let it continue to next phases
         else:
             print(f"✓ Non-child tables uploaded successfully")
 
@@ -470,21 +465,15 @@ class AutoUploadOrchestrator:
         if not upload_script.exists():
             raise FileNotFoundError(f"Child upload script not found: {upload_script}")
 
+        # Run with live output streaming (no capture) so user can see progress and respond to prompts
         result = subprocess.run(
             ["python3", str(upload_script), str(self.org_dir)],
-            capture_output=True,
-            text=True,
             timeout=600,
         )
-
-        print(result.stdout)
 
         # Copy upload reports
         for report_file in self.org_dir.glob("upload_*_child_*_report.json"):
             shutil.copy2(report_file, self.upload_reports_dir / report_file.name)
-
-        # Parse results
-        self._parse_upload_results(result.stdout, is_child_upload=True)
 
         if result.returncode != 0:
             print(f"⚠ Child table upload completed with some failures")

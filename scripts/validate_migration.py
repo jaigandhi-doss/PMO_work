@@ -462,7 +462,7 @@ class MigrationValidator:
         return self.backup_dir
 
     def add_missing_columns(self):
-        """Handle missing columns in CSV files (excluding auto-generated ID fields)."""
+        """Handle missing columns in CSV files (excluding auto-generated fields and FORMULA fields)."""
         print("\nChecking for missing columns in CSV files...")
 
         for table_name, migration_table in self.migration_tables.items():
@@ -470,8 +470,12 @@ class MigrationValidator:
             if not table_def:
                 continue
 
-            # Get expected columns from schema, excluding auto-generated index fields
-            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
+            # Get expected columns from schema, excluding:
+            # - Auto-generated index fields (indexAutogenerate: true)
+            # - FORMULA fields (type='FORMULA') - these are computed
+            expected_columns = {col.name for col in table_def.columns
+                              if not col.index_autogenerate
+                              and col.type != 'FORMULA'}
 
             # Get current columns (excluding empty column names and marker column)
             current_columns = set(h for h in migration_table.headers if h and h != 'TYPE_HINT_DELETE_BEFORE_UPLOAD')
@@ -556,8 +560,10 @@ class MigrationValidator:
 
             # Check that all required columns exist (after adding missing ones)
             csv_columns = set(migration_table.headers)
-            # Expected columns excluding auto-generated index fields
-            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
+            # Expected columns excluding auto-generated index fields and FORMULA fields
+            expected_columns = {col.name for col in table_def.columns
+                              if not col.index_autogenerate
+                              and col.type != 'FORMULA'}
 
             # Only show extra columns as info
             extra_columns = csv_columns - expected_columns - {''}  # Exclude empty column name
