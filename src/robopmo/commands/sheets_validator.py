@@ -44,6 +44,11 @@ def register(subparsers) -> None:
         action='store_false',
         help="Do NOT include lookup dependencies (only specified tables)",
     )
+    parser.add_argument(
+        "--ms",
+        action='store_true',
+        help="Include only tables with [MS] tag in description",
+    )
     parser.set_defaults(handler=_run_generate)
 
 
@@ -71,6 +76,9 @@ def _run_generate(args) -> int:
 
     if not args.include_dependencies:
         cmd.append('--no-dependencies')
+
+    if args.ms:
+        cmd.append('--ms')
 
     # Execute the script
     try:

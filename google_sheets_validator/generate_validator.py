@@ -82,6 +82,12 @@ def main():
         help='Do NOT include lookup dependencies (only specified tables)'
     )
 
+    parser.add_argument(
+        '--ms',
+        action='store_true',
+        help='Include only tables with [MS] tag in description (and their dependencies if --include-dependencies)'
+    )
+
     args = parser.parse_args()
 
     # Validate data model directory
@@ -92,7 +98,19 @@ def main():
 
     # Determine table filter
     table_filter = None
-    if args.tables:
+    if args.ms:
+        # Parse all tables first to get descriptions, then filter by [MS] tag
+        print("Filtering to tables with [MS] tag...")
+        parser = DataModelSchemaParser(data_model_dir)
+        all_tables = parser.parse(table_filter=None)
+        table_filter = set(
+            name for name, table in all_tables.items()
+            if '[MS]' in table.description
+        )
+        print(f"Found {len(table_filter)} tables with [MS] tag")
+        if not table_filter:
+            print("WARNING: No tables found with [MS] tag")
+    elif args.tables:
         table_filter = set(args.tables)
         print(f"Filtering to {len(table_filter)} specified tables")
     elif args.tables_file:

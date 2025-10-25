@@ -70,14 +70,13 @@ function validateAllTables() {
 
     // Write results
     writeErrorsToSheet(errors);
-    generateUploadOrderSheet();
     highlightErrorCells(errors);
 
     // Show results dialog
     if (errors.length === 0) {
       ui.alert(
         '✅ Validation Passed!',
-        'All data is valid. See "Upload Order" tab for upload sequence.',
+        'All data is valid. Use "Generate Upload Order" from menu to see upload sequence.',
         ui.ButtonSet.OK
       );
     } else {
@@ -150,15 +149,16 @@ function validateTable(tableName, sheet, lookupData) {
   const missingColumns = checkMissingColumns(tableName, headers, schema);
   errors.push(...missingColumns);
 
-  // Get data (skip row 1=headers, row 2=type hints if present)
+  // Get data (skip row 1=headers, row 2=descriptions, row 3=type hints)
   const lastRow = sheet.getLastRow();
-  if (lastRow <= 1) {
+  if (lastRow <= 3) {
     // No data rows, not an error
     return errors;
   }
 
-  // Detect if row 2 is type hints
-  const startRow = hasTypeHintRow(sheet, headers) ? 3 : 2;
+  // Detect if row 3 is type hints (new format with descriptions)
+  // Data starts at row 4 in new format, row 3 in legacy format, row 2 if no type hints
+  const startRow = hasTypeHintRow(sheet, headers) ? 4 : (lastRow >= 2 ? 2 : 1);
 
   if (lastRow < startRow) {
     // No data rows
@@ -204,16 +204,17 @@ function validateTable(tableName, sheet, lookupData) {
 }
 
 /**
- * Check for type hint row in row 2
+ * Check for type hint row in row 3 (with description row in row 2)
+ * Also supports legacy format with type hints in row 2
  */
 function hasTypeHintRow(sheet, headers) {
-  if (sheet.getLastRow() < 2) {
+  if (sheet.getLastRow() < 3) {
     return false;
   }
 
-  const row2 = sheet.getRange(2, 1, 1, headers.length).getValues()[0];
+  const row3 = sheet.getRange(3, 1, 1, headers.length).getValues()[0];
 
-  // Check if row 2 contains type hint patterns
+  // Check if row 3 contains type hint patterns
   const typeHintPatterns = [
     'LOOKUP TO:',
     'ENUM:',
@@ -229,7 +230,7 @@ function hasTypeHintRow(sheet, headers) {
   let matches = 0;
   let nonEmpty = 0;
 
-  for (let value of row2) {
+  for (let value of row3) {
     if (value && String(value).trim() !== '') {
       nonEmpty++;
       const valueUpper = String(value).toUpperCase();
@@ -510,8 +511,9 @@ function buildLookupDatasets() {
 
     const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
 
-    // Detect if row 2 is type hints
-    const startRow = hasTypeHintRow(sheet, headers) ? 3 : 2;
+    // Detect if row 3 is type hints (new format)
+    // Data starts at row 4 in new format
+    const startRow = hasTypeHintRow(sheet, headers) ? 4 : 2;
 
     if (lastRow < startRow) {
       continue;
@@ -830,14 +832,34 @@ function setupAllTables() {
           .setHorizontalAlignment('center');
       }
 
-      // Row 2: Type hints
+      // Row 2: Field descriptions
+      const descriptions = columns.map(colName => {
+        const colSchema = tableSchema.columns[colName];
+        return colSchema.fieldDescription || '';
+      });
+
+      if (descriptions.length > 0) {
+        sheet.getRange(2, 1, 1, descriptions.length)
+          .setValues([descriptions])
+          .setFontColor('#444444')
+          .setFontSize(9)
+          .setBackground('#fafafa')
+          .setWrap(true);
+
+        // Protect description row
+        const descProtection = sheet.getRange(2, 1, 1, descriptions.length).protect();
+        descProtection.setDescription('Field description row - for reference only');
+        descProtection.setWarningOnly(true);
+      }
+
+      // Row 3: Type hints
       const typeHints = columns.map(colName => {
         const colSchema = tableSchema.columns[colName];
         return colSchema.description || colSchema.type;
       });
 
       if (typeHints.length > 0) {
-        sheet.getRange(2, 1, 1, typeHints.length)
+        sheet.getRange(3, 1, 1, typeHints.length)
           .setValues([typeHints])
           .setFontColor('#666666')
           .setFontStyle('italic')
@@ -845,24 +867,26 @@ function setupAllTables() {
           .setWrap(true);
 
         // Protect type hint row (users can still edit, but with warning)
-        const protection = sheet.getRange(2, 1, 1, typeHints.length).protect();
+        const protection = sheet.getRange(3, 1, 1, typeHints.length).protect();
         protection.setDescription('Type hint row - for reference only');
         protection.setWarningOnly(true);
       }
 
-      // Row 3: Empty data row (for reference)
+      // Row 4: Empty data row (for reference)
       if (headers.length > 0) {
         const emptyRow = new Array(headers.length).fill('');
-        sheet.getRange(3, 1, 1, headers.length).setValues([emptyRow]);
+        sheet.getRange(4, 1, 1, headers.length).setValues([emptyRow]);
       }
 
-      // Auto-resize columns
+      // Auto-resize columns with padding
       for (let i = 1; i <= headers.length; i++) {
         sheet.autoResizeColumn(i);
-        // Set max width to 300px
-        if (sheet.getColumnWidth(i) > 300) {
-          sheet.setColumnWidth(i, 300);
-        }
+        // Add 20px padding
+        const currentWidth = sheet.getColumnWidth(i);
+        const paddedWidth = currentWidth + 20;
+        // Set max width to 400px
+        const finalWidth = Math.min(paddedWidth, 400);
+        sheet.setColumnWidth(i, finalWidth);
       }
 
       // Freeze header row
@@ -946,6 +970,7 @@ function onOpen() {
     .addItem('🔧 Setup Tables', 'setupAllTables')
     .addSeparator()
     .addItem('✅ Validate All Data', 'validateAllTables')
+    .addItem('📊 Generate Upload Order', 'generateUploadOrderSheet')
     .addSeparator()
     .addItem('Clear Error Highlighting', 'clearHighlighting')
     .addItem('Clear Validation Issues', 'clearValidationIssues')
