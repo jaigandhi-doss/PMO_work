@@ -1,5 +1,362 @@
 {
   "tables": {
+    "Additional Contact Info": {
+      "columns": {
+        "Contact": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": "Contacts"
+    },
+    "Bill of Materials": {
+      "columns": {
+        "Line Total - Standard": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Parent SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Standard Cost": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Standard Unit Cost ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Standard Unit Cost"
+        },
+        "Stock Keeping Unit Qty": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Stock Units / Component": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU Type ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU Type"
+        },
+        "UOM": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: UoM ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "UoM"
+        }
+      },
+      "parent_table": "SKUs"
+    },
+    "COGS Systems": {
+      "columns": {
+        "Systems": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Consumption Line Items": {
+      "columns": {
+        "Adjustment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Adjustment ID ON Manual Adjustments",
+          "lookup_table": "Manual Adjustments",
+          "lookup_column": "Adjustment ID"
+        },
+        "Consumed Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Consumption ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Consumption Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Fulfillment Request ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "FR ID"
+        },
+        "Is Scrap": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Lot(s) Consumed": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "OUT Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "OUT Shipment ID"
+        },
+        "OUT Shipment Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment Status ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "OUT Shipment Status"
+        },
+        "Parent SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Primary Reference ID": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Prior Consumed Quantity (WO)": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Quantity UoM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Reference Transaction": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Remaining Quantity to Consume": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "RowID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Sales Order - Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "Sales Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO ID"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "To Consume Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Work Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        }
+      },
+      "parent_table": null
+    },
+    "Consumption Line Items by Item Group": {
+      "columns": {
+        "Consumed Quantity by Lot": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Consumption Line Item ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Consumption ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Consumption ID"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Description"
+        },
+        "FO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Fulfillment Request ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Fulfillment Request ID"
+        },
+        "LOT": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Ship From Location ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Ship From Location"
+        },
+        "Lot Unit Cost": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Landed Unit Cost ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Landed Unit Cost"
+        },
+        "OUT": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "OUT Shipment ID"
+        },
+        "Quantity UoM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "SKU"
+        },
+        "Sales Order - Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Sales Order - Customer Order ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Sales Order - Customer Order ID"
+        },
+        "Sales Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Sales Order ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Sales Order ID"
+        },
+        "TO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Transfer ID"
+        },
+        "Total Consumed Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "WO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Work Order ID ON Consumption Line Items",
+          "lookup_table": "Consumption Line Items",
+          "lookup_column": "Work Order ID"
+        }
+      },
+      "parent_table": "Consumption Line Items"
+    },
     "Contacts": {
       "columns": {
         "Contact ID": {
@@ -70,6 +427,68 @@
           "type": "STRING",
           "required": false,
           "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Corporate Address Information": {
+      "columns": {
+        "Billing Address 1": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Address 2": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Attention": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing City": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Country": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing State": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing ZIP": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Company Legal Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Company Short Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Organization": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
         }
       },
       "parent_table": null
@@ -203,6 +622,1335 @@
       },
       "parent_table": null
     },
+    "Customer Invoice Line Items": {
+      "columns": {
+        "Description": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Discount Percent": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Invoice ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Invoice ID ON Customer Invoices",
+          "lookup_table": "Customer Invoices",
+          "lookup_column": "Invoice ID"
+        },
+        "Invoiced Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Invoiced Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Line Amount Total": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Line Number": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Lot Number": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "QBO Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "QBO SKU": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Unit Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Customer Invoices"
+    },
+    "Customer Invoices": {
+      "columns": {
+        "Additional Discount": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Aging Category": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Amount Paid": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Balance Outstanding": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Customer": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Days Overdue": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Discount Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Discount Terms (Days)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Days for Calculation ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Days for Calculation"
+        },
+        "Discount Terms (Percent)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Discount Percentage ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Discount Percentage"
+        },
+        "Early Payment Discount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "FR ID": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "FR ID"
+        },
+        "Generate Invoice File": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Invoice Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Invoice Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Invoice Discount Due Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Invoice Due Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Invoice Email Sent": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Invoice File": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        },
+        "Invoice ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Invoice Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Invoice Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Net Invoice Due": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "OUT Shipment ID": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "OUT Shipment ID"
+        },
+        "Paid Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Parent Organization": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "Payment Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Payment Terms (Days)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Days for Calculation ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Days for Calculation"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "SO Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Order Status ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Order Status"
+        },
+        "Send Customer Invoice Email": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Successful Import to QBO": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Today (Date)": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Write Invoice to QBO": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        }
+      },
+      "parent_table": null
+    },
+    "Customer Payment Allocations": {
+      "columns": {
+        "Actual Invoice Application": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Application Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Application Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Applied By": {
+          "type": "USER",
+          "required": true,
+          "description": "REQUIRED - USER"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Currency ON Customer Payments",
+          "lookup_table": "Customer Payments",
+          "lookup_column": "Currency"
+        },
+        "Early Payment Discount Taken": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Invoice ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Invoice ID ON Customer Invoices",
+          "lookup_table": "Customer Invoices",
+          "lookup_column": "Invoice ID"
+        },
+        "Net Remittance Applied": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Payment ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Payment ID ON Customer Payments",
+          "lookup_table": "Customer Payments",
+          "lookup_column": "Payment ID"
+        },
+        "Payment Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Status ON Customer Payments",
+          "lookup_table": "Customer Payments",
+          "lookup_column": "Status"
+        },
+        "Remittance Amount": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Write Off Amount": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        }
+      },
+      "parent_table": null
+    },
+    "Customer Payments": {
+      "columns": {
+        "Applied Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Auto Apply": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Bank Deposit": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Cleared Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Customer": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Customer Memo": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Internal Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Organization": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "Payment Amount": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Payment Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Payment ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Payment Method": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Reference Number": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Unapplied Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        }
+      },
+      "parent_table": null
+    },
+    "Departments": {
+      "columns": {
+        "Department Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Department ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Department Name": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
+    "DossARP Bulk Automations": {
+      "columns": {
+        "Automation ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Last Ran": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Migration Automation": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Outcomes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Prerequisites": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Run Automation?": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        }
+      },
+      "parent_table": null
+    },
+    "Email Outbox": {
+      "columns": {
+        "Delivered Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Email ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Email Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Error Message": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "External Email ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Max Retries": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Opened Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Priority": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Recipient Email": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Recipient Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Retry Count": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Sent Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Source Transaction ID": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Source Transaction Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Subject": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Email Send From Settings": {
+      "columns": {
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Reply to Email": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Send From Email Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Signature: Company": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Signature: Email": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Signature: Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Signature: Phone": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Signature: Title": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
+    "Employee Directory": {
+      "columns": {
+        "Date Joined": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Date of Birth": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Department": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Department Name ON Departments",
+          "lookup_table": "Departments",
+          "lookup_column": "Department Name"
+        },
+        "Doss User Account": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Email": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Employee ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "First Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Full Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Initials": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Last Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Location": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Middle Initial": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Preferred Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Role": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Role Name ON Roles",
+          "lookup_table": "Roles",
+          "lookup_column": "Role Name"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
+    "FR Line Items": {
+      "columns": {
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "FR ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "FR ID"
+        },
+        "Item Group": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Line Item Subtotal": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Line Number": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Ordered Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Pending Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Requested Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Requested Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "SO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "SO ID"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship From Location ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "Ship From Location"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship To Location ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "Ship To Location"
+        },
+        "Shipped Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Shipped Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "Transfer ID"
+        },
+        "Unit Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Fulfillment Requests"
+    },
+    "Fiscal Calendar": {
+      "columns": {
+        "End Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Month": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Next Period Number": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Period Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Period Number": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Start Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Year": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        }
+      },
+      "parent_table": null
+    },
+    "Fulfillment Requests": {
+      "columns": {
+        "Created At Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "FR File": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        },
+        "FR ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Fulfillment Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Generate Pick Ticket File": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "SO Channel": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Sales Channel ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Sales Channel"
+        },
+        "SO Channel Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Sales Channel Type ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Sales Channel Type"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "SO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO ID"
+        },
+        "SO Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Order Status ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Order Status"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Short Fulfill Flag": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Total Remaining Items to Fulfill": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Transfer Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer Status ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer Status"
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
+    "Inbound Shipments": {
+      "columns": {
+        "Customs Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Est. Arrival Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Freight Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "IS ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Inbound BOL #": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Inbound Shipment Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Outstanding Line Items to Receive": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Outstanding Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Primary Reference ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Purchase Order #": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Receive in Full": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Received Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Return Order #": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Return ID ON Returns",
+          "lookup_table": "Returns",
+          "lookup_column": "Return ID"
+        },
+        "Send ASN to WMS": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Ship Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Ship From - Parent Organization": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Parent Organization Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Parent Organization Name"
+        },
+        "Ship From Full Address": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Ship From Location ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location ID ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Location ID"
+        },
+        "Ship To Address 1": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Ship To Address 2": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ship To City": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ship To Country (ISO 2)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ISO Code ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "ISO Code"
+        },
+        "Ship To Country (Name)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Country ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "Country"
+        },
+        "Ship To Full Address": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Ship To Location ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location ID ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Location ID"
+        },
+        "Ship To Postal Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ship To State": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipment File": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        },
+        "Shipment Total Inventory Value": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Shipment Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Shipping Total Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Tax Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Total Shipped Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Transfer Order #": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        }
+      },
+      "parent_table": null
+    },
+    "Inbound Shipments: Line Items": {
+      "columns": {
+        "Inbound Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: IS ID ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "IS ID"
+        },
+        "Inventory Value / Unit": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Outstanding Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "PO Original Order Qty": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "PO Total SKU Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "PO Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Purchase Order": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Received Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ID ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "ID"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship To Location ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "Ship To Location"
+        },
+        "Shipment Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inbound Shipment Status ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "Inbound Shipment Status"
+        },
+        "Shipped Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "TO Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Total Inventory Value": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Transfer Order": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Weighted Shipment Distribution Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Weighted Shipment Distribution Cost / Unit": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        }
+      },
+      "parent_table": "Inbound Shipments"
+    },
     "Incoterms": {
       "columns": {
         "Description": {
@@ -232,6 +1980,216 @@
         }
       },
       "parent_table": null
+    },
+    "Input Line Items": {
+      "columns": {
+        "Actual Line Cost - Delta": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Actual Line Cost - Total": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Actual Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Buildable Inventory": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Consumed Lots": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Consumed Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Consumed Quantity Delta": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Cost Delta": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "Currency"
+        },
+        "Demanded Quantity Outstanding": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Disposition Method": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Excess Quantity to Disposition": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Fulfillment Completion Check": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Inventory Is Tracked": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inventory Tracked ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Inventory Tracked"
+        },
+        "Item": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Line Number": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Line Production Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Lot Selection Method": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Parent SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Production Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Quantity Available at Production Location": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Quantity to Complete Outstanding": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Quantity to Produce": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Shipset Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Standard Line Cost - Total": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Standard Unit Cost": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Total Quantity Demanded": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU Type ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU Type"
+        },
+        "UOM": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "WO ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        },
+        "WO Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Status ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "Status"
+        }
+      },
+      "parent_table": "Work Orders"
+    },
+    "Installment Schedule": {
+      "columns": {
+        "Date Type": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Installment Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Installment Number": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Payment Percentage": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Payment Terms"
     },
     "Inventory": {
       "columns": {
@@ -409,6 +2367,364 @@
         }
       },
       "parent_table": null
+    },
+    "Inventory Ledger": {
+      "columns": {
+        "Adjustment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Adjustment ID ON Manual Adjustments",
+          "lookup_table": "Manual Adjustments",
+          "lookup_column": "Adjustment ID"
+        },
+        "Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Datetime": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "FR ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "FR ID"
+        },
+        "IN Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: IS ID ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "IS ID"
+        },
+        "Inventory ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inventory ID ON Inventory",
+          "lookup_table": "Inventory",
+          "lookup_column": "Inventory ID"
+        },
+        "Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Log ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Lot": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "OUT Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "OUT Shipment ID"
+        },
+        "On Hand +/-": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "PO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Primary Reference ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "RT ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Receiving Ticket ID ON Receiving Tickets",
+          "lookup_table": "Receiving Tickets",
+          "lookup_column": "Receiving Ticket ID"
+        },
+        "Reference Transaction": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Return ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Return ID ON Returns",
+          "lookup_table": "Returns",
+          "lookup_column": "Return ID"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU Type ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU Type"
+        },
+        "WO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        }
+      },
+      "parent_table": null
+    },
+    "Inventory Lots": {
+      "columns": {
+        "Created At": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Current Lot Total Value": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Expiration Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Initial Lot Total Value": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Inventory ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inventory ID ON Inventory",
+          "lookup_table": "Inventory",
+          "lookup_column": "Inventory ID"
+        },
+        "Landed Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Location ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location ID ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Location ID"
+        },
+        "Location Name": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Lot ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "PO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Primary Reference ID": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Quantity Available": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Quantity Consumed": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Quantity Received": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "RT ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Receiving Ticket ID ON Receiving Tickets",
+          "lookup_table": "Receiving Tickets",
+          "lookup_column": "Receiving Ticket ID"
+        },
+        "Reference Transaction": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Return ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Return ID ON Returns",
+          "lookup_table": "Returns",
+          "lookup_column": "Return ID"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "System Landed Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "WO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        },
+        "[OVERRIDE] Landed Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": null
+    },
+    "Invoice Email Recipients": {
+      "columns": {
+        "Email": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Email ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Email"
+        },
+        "Full Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Full Name ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Full Name"
+        },
+        "Recipient Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": "Customer Invoices"
+    },
+    "Line Items - WMS Receiving Notification Staging Table": {
+      "columns": {
+        "Matched SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Meta Data Field 1": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Meta Data Field 2": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Reported Physical Lot ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Reported Received Qty": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Reported SKU": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU Match found?": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        }
+      },
+      "parent_table": "WMS Receiving Notification Staging Table"
     },
     "Locations": {
       "columns": {
@@ -700,6 +3016,132 @@
       },
       "parent_table": null
     },
+    "Manual Adjustments": {
+      "columns": {
+        "Adjustment ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Date and Time": {
+          "type": "DATE_TIME",
+          "required": true,
+          "description": "REQUIRED - DATE_TIME"
+        },
+        "Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Logged By": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Name of Adjuster": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "On Hand +/-": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Reason": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        }
+      },
+      "parent_table": null
+    },
+    "Org Assets": {
+      "columns": {
+        "Asset": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Preview": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        }
+      },
+      "parent_table": null
+    },
+    "Organization Bank Routing Info": {
+      "columns": {
+        "Account Number": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Bank Address": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Bank Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Beneficiary Address": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Beneficiary Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Organization": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "Routing Number": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Organization Types": {
+      "columns": {
+        "Organization Type": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
     "Organizations": {
       "columns": {
         "Billing Address 1": {
@@ -883,6 +3325,592 @@
         }
       },
       "parent_table": null
+    },
+    "Outbound Shipment Line Items": {
+      "columns": {
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "FR ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "FR ID"
+        },
+        "Line Item Subtotal": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Line Item Tax": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Line Item Total": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Line Number": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Ordered Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Ordered Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Outbound Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "OUT Shipment ID"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "SO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "SO ID"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship From Location ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "Ship From Location"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship To Location ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "Ship To Location"
+        },
+        "Shipped Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Shipped Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "Transfer ID"
+        },
+        "Unit Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Outbound Shipments"
+    },
+    "Outbound Shipments": {
+      "columns": {
+        "BOL File": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        },
+        "Created At Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Delivery Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "FR ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "FR ID"
+        },
+        "Freight Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Incoterm ON Incoterms",
+          "lookup_table": "Incoterms",
+          "lookup_column": "Incoterm"
+        },
+        "OUT Shipment ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "OUT Shipment Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "OUT Shipment Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Outbound BOL#": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Primary Reference ID": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Remaining Items to Ship": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "SO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO ID"
+        },
+        "SO Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Order Status ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Order Status"
+        },
+        "Send Delivered Email": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Send Shipped Email": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Ship Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Shipment Weight": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Shipment Weight UOM": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Shipping Broker": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Carrier": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Shipping Option": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Shipping Size": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Total Shipping Item Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Tracking Link": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Tracking PRO#": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Transfer Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer Status ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer Status"
+        }
+      },
+      "parent_table": null
+    },
+    "Output Line Items": {
+      "columns": {
+        "Actual Line Total": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Actual Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Actual Unit Cost - Delta": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Actual Unit Cost 2": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Buildable Inventory": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Completed Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Completed Quantity Delta": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Cost Delta": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "Currency"
+        },
+        "Enough to Produce": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Input Fulfillment Check": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Inventory Is Tracked": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inventory Tracked ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Inventory Tracked"
+        },
+        "Item": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Last Event Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Line Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Line Number": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Line Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Lot Expiry Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Output Lot ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "Production Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Production SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Quantity Outstanding": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Scrapped Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Standard Line Total": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Standard Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Target Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "WO ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        },
+        "WO Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Status ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "Status"
+        }
+      },
+      "parent_table": "Work Orders"
+    },
+    "PO Email Recipients": {
+      "columns": {
+        "Email": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Email ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Email"
+        },
+        "Full Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Full Name ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Full Name"
+        },
+        "Recepient Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": "Purchase Orders"
+    },
+    "PO Line Items": {
+      "columns": {
+        "Allocate across Inventory": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "In Transit Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Inventory Is Tracked": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inventory Tracked ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Inventory Tracked"
+        },
+        "Invoiced Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ordered Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Parent PO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Quantity Ordered and Not Invoiced": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Quantity Received and Not Invoiced": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Received Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Remaining Quantity to Receive": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU Type ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU Type"
+        },
+        "Scheduled Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Total Est. Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "UOM": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Purchase Orders"
     },
     "Payment Terms": {
       "columns": {
@@ -1186,6 +4214,528 @@
       },
       "parent_table": null
     },
+    "Purchasing Matrix": {
+      "columns": {
+        "Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Date Created": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Expiration Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Is Active?": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "MOQ": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU / Cost / Vendor / MOQ": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Vendor": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Primary Vendor ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Primary Vendor"
+        }
+      },
+      "parent_table": null
+    },
+    "Receiving Ticket Line Items": {
+      "columns": {
+        "Adjustment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Adjustment ID ON Manual Adjustments",
+          "lookup_table": "Manual Adjustments",
+          "lookup_column": "Adjustment ID"
+        },
+        "Adjustment Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Allocated Shipment Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Date": {
+          "type": "DATE_TIME",
+          "required": true,
+          "description": "REQUIRED - DATE_TIME"
+        },
+        "Expiration Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "IN Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: IS ID ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "IS ID"
+        },
+        "Lot": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Lot ID ON Inventory Lots",
+          "lookup_table": "Inventory Lots",
+          "lookup_column": "Lot ID"
+        },
+        "PO Received Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "PO Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Primary Reference ID": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Purchase Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "RT Line Items ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Received Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Receiving Ticket ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Receiving Ticket ID ON Receiving Tickets",
+          "lookup_table": "Receiving Tickets",
+          "lookup_column": "Receiving Ticket ID"
+        },
+        "Receiving Ticket Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Receiving Ticket Status ON Receiving Tickets",
+          "lookup_table": "Receiving Tickets",
+          "lookup_column": "Receiving Ticket Status"
+        },
+        "Reference Transaction": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Return ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Return ID ON Returns",
+          "lookup_table": "Returns",
+          "lookup_column": "Return ID"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Shipment Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Total Manufactured Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Total Unit Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "WO Output Unit Cost [Deprecated]": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "WO Percentage Completed [Deprecated]": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "WO Quantity [Deprecated]": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "WO Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Work Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        }
+      },
+      "parent_table": null
+    },
+    "Receiving Tickets": {
+      "columns": {
+        "Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Location ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location ID ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Location ID"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "PO#": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "RO#": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Return ID ON Returns",
+          "lookup_table": "Returns",
+          "lookup_column": "Return ID"
+        },
+        "Received Against PO Total Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Received Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Receiving Ticket ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Receiving Ticket Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Shipment ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: IS ID ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "IS ID"
+        },
+        "Shipment Ref#": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Inbound BOL # ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "Inbound BOL #"
+        },
+        "Timestamp": {
+          "type": "DATE_TIME",
+          "required": true,
+          "description": "REQUIRED - DATE_TIME"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Vendor ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location ID ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Location ID"
+        },
+        "Vendor Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "WO#": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        }
+      },
+      "parent_table": null
+    },
+    "Return Line Items": {
+      "columns": {
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Reason for Return": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Return ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Return ID ON Returns",
+          "lookup_table": "Returns",
+          "lookup_column": "Return ID"
+        },
+        "Returned Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        }
+      },
+      "parent_table": "Returns"
+    },
+    "Returns": {
+      "columns": {
+        "Creation Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Customer": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Customer ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Customer"
+        },
+        "Return ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Return Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        }
+      },
+      "parent_table": null
+    },
+    "Roles": {
+      "columns": {
+        "Department": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Department Name ON Departments",
+          "lookup_table": "Departments",
+          "lookup_column": "Department Name"
+        },
+        "Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Role ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Role Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Alias": {
+      "columns": {
+        "Entity": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Internal SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Name Alias": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU Alias": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Sales Channel": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Channel Name ON Sales Channels",
+          "lookup_table": "Sales Channels",
+          "lookup_column": "Channel Name"
+        },
+        "Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Label ON SKU Alias Types",
+          "lookup_table": "SKU Alias Types",
+          "lookup_column": "Label"
+        },
+        "UOM": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: UoM ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "UoM"
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Alias Types": {
+      "columns": {
+        "Label": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Pack Units": {
+      "columns": {
+        "Pack UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Pack UOM Code": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "UOM Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
     "SKU Types": {
       "columns": {
         "Inventory Tracked?": {
@@ -1345,6 +4895,71 @@
       },
       "parent_table": null
     },
+    "Sale Price Matrix": {
+      "columns": {
+        "Date Created": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Price Tier": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Price Tier Name ON Sale Price Tiers",
+          "lookup_table": "Sale Price Tiers",
+          "lookup_column": "Price Tier Name"
+        },
+        "Product Code": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Parent Product Code ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Parent Product Code"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU / Price / Tier": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Status": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "UOM": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: UoM ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "UoM"
+        }
+      },
+      "parent_table": null
+    },
     "Sale Price Tiers": {
       "columns": {
         "Price Tier Name": {
@@ -1389,6 +5004,175 @@
         }
       },
       "parent_table": null
+    },
+    "Sales Order Line Items": {
+      "columns": {
+        "Committed Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Cost of Goods Sold (Shipped)": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Cost of Goods Sold / Unit": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Customer": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Customer ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Customer"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Discount": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Invoiced Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Invoiced Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Line Number": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Order Date": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Order Date ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Order Date"
+        },
+        "Ordered Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Ordered Quantity UOM": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: UoM ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "UoM"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SO Customer Order ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO Customer Order ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO Customer Order ID"
+        },
+        "SO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO ID"
+        },
+        "Sales Channel": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Sales Channel ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Sales Channel"
+        },
+        "Sales Channel Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Sales Channel SKU": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Shipped Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Shipped Quantity UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping City": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Shipping City ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Shipping City"
+        },
+        "Shipping State": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Shipping Province ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Shipping Province"
+        },
+        "Shipping ZIP/Postal Code": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Shipping Postal Code ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "Shipping Postal Code"
+        },
+        "Subtotal Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Tax": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Total Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Unit Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Sales Orders"
     },
     "Sales Orders": {
       "columns": {
@@ -1667,6 +5451,147 @@
       },
       "parent_table": null
     },
+    "Shipment Email Recipients": {
+      "columns": {
+        "Email": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Full Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Full Name ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Full Name"
+        },
+        "Recipient Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": "Outbound Shipments"
+    },
+    "Transfer Line Items": {
+      "columns": {
+        "Committed Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "In Transit Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Received Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Scheduled Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship From Location ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Ship From Location"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Ship To Location ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Ship To Location"
+        },
+        "Shipped Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Transfer ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Transfer ID ON Transfers",
+          "lookup_table": "Transfers",
+          "lookup_column": "Transfer ID"
+        },
+        "Transferred Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Unit Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": "Transfers"
+    },
+    "Transfers": {
+      "columns": {
+        "Created At Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Created By": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Fulfill Request in Full": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Ship From Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Ship To Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Transfer ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Transfer Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
     "UOM Conversions": {
       "columns": {
         "Base UOM": {
@@ -1712,6 +5637,492 @@
       },
       "parent_table": null
     },
+    "Vendor Bill Helper Table": {
+      "columns": {
+        "Created at": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Invoice": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Vendor Bill ID ON Vendor Bills",
+          "lookup_table": "Vendor Bills",
+          "lookup_column": "Vendor Bill ID"
+        },
+        "Invoice Date": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Invoice Issue Date ON Vendor Bills",
+          "lookup_table": "Vendor Bills",
+          "lookup_column": "Invoice Issue Date"
+        },
+        "PO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Qty": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "SKU": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Status ON Vendor Bills",
+          "lookup_table": "Vendor Bills",
+          "lookup_column": "Status"
+        }
+      },
+      "parent_table": null
+    },
+    "Vendor Bill Lines": {
+      "columns": {
+        "Already Invoiced Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Formula Trigger Column": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Helper Table Ref ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ID ON Vendor Bill Helper Table",
+          "lookup_table": "Vendor Bill Helper Table",
+          "lookup_column": "ID"
+        },
+        "Invoice Quantity": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "PO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Quantity Ordered and Not Invoiced": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Quantity Received and Not Invoiced": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Three Way Match Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Total Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Unit Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Vendor Bill": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Vendor Bill ID ON Vendor Bills",
+          "lookup_table": "Vendor Bills",
+          "lookup_column": "Vendor Bill ID"
+        }
+      },
+      "parent_table": "Vendor Bills"
+    },
+    "Vendor Bills": {
+      "columns": {
+        "Amount Paid": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Approved By": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Approved Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Balance Remaining": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Billing Address": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Count of Invoice Lines": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Count of Matched Invoice Lines": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Created at Datetime": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Date Paid": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Discount Amount": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Discount Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Discount Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Due Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Invoice Issue Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Invoice Number": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Net Balance Due": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "PO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Payment Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Received Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Subtotal": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Tax Amount": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Three Way Match Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Total Amount": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Validate Invoice Match": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Vendor Bill File": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        },
+        "Vendor Bill ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Vendor Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Vendor Org": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Parent Organization Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Parent Organization Name"
+        },
+        "WO ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        }
+      },
+      "parent_table": null
+    },
+    "Vendor Payment Applications": {
+      "columns": {
+        "Application Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Application Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Applied By": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Doss Bill ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Vendor Bill ID ON Vendor Bills",
+          "lookup_table": "Vendor Bills",
+          "lookup_column": "Vendor Bill ID"
+        },
+        "Early Payment Discount": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Net Bill Application": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Paid Amount": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Payment": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Payment Number ON Vendor Payments",
+          "lookup_table": "Vendor Payments",
+          "lookup_column": "Payment Number"
+        },
+        "Payment Currency": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency ON Vendor Payments",
+          "lookup_table": "Vendor Payments",
+          "lookup_column": "Currency"
+        },
+        "Payment Status": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Status ON Vendor Payments",
+          "lookup_table": "Vendor Payments",
+          "lookup_column": "Status"
+        },
+        "VPA ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Vendor Bill": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Invoice Number ON Vendor Bills",
+          "lookup_table": "Vendor Bills",
+          "lookup_column": "Invoice Number"
+        }
+      },
+      "parent_table": null
+    },
+    "Vendor Payments": {
+      "columns": {
+        "Application Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Applied Amount (F)": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Approval Required": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Approved By": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Approved Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Bank Account": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Check Number": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Cleared Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Internal Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Payment Amount": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Payment Batch": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Payment Date": {
+          "type": "DATE",
+          "required": true,
+          "description": "REQUIRED - DATE (YYYY-MM-DD)"
+        },
+        "Payment Memo": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Payment Method": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Payment Number": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Unapplied Amount (F)": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Vendor": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        }
+      },
+      "parent_table": null
+    },
     "WMS Info": {
       "columns": {
         "Facility ID": {
@@ -1736,15 +6147,621 @@
         }
       },
       "parent_table": null
+    },
+    "WMS Out. Shipment Discrepancies": {
+      "columns": {
+        "Fulfill Microservice": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Matched FR": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: FR ID ON Fulfillment Requests",
+          "lookup_table": "Fulfillment Requests",
+          "lookup_column": "FR ID"
+        },
+        "Matched SO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SO ID ON Sales Orders",
+          "lookup_table": "Sales Orders",
+          "lookup_column": "SO ID"
+        },
+        "Matched Shipment": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: OUT Shipment ID ON Outbound Shipments",
+          "lookup_table": "Outbound Shipments",
+          "lookup_column": "OUT Shipment ID"
+        },
+        "Notification Received Date/Time": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Receiving Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Reported Out. Shipment ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Reported SO ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Sync Date/Time": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Sync Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Validate Data Completeness": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "WMS": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "WMS Reference ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "WMS Receiving Notification Staging Table": {
+      "columns": {
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Matched PO": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: PO ID ON Purchase Orders",
+          "lookup_table": "Purchase Orders",
+          "lookup_column": "PO ID"
+        },
+        "Matched Shipment": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: IS ID ON Inbound Shipments",
+          "lookup_table": "Inbound Shipments",
+          "lookup_column": "IS ID"
+        },
+        "Notification Received Date/Time": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Receiving Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Reported ASN ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Reported PO ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Reported Shipment ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Sync Date/Time": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Sync Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Validate Data Completeness": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "WMS": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "WMS Reference ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "[SYS] Post Receiving Notification": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        }
+      },
+      "parent_table": null
+    },
+    "WMS: Inv. Sync Discrepancies": {
+      "columns": {
+        "3PL Sync Source": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Discrepancy ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Discrepancy Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "Matched Location": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location Name ON Inventory",
+          "lookup_table": "Inventory",
+          "lookup_column": "Location Name"
+        },
+        "Matched SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON Inventory",
+          "lookup_table": "Inventory",
+          "lookup_column": "SKU"
+        },
+        "Reattempt Inventory Sync": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Resolution Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        },
+        "[EXT] Synced Location Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "[EXT] Synced SKU Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "WO Production History": {
+      "columns": {
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Event Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "New Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Parent SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Prior Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Quantity Change": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU Type ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU Type"
+        },
+        "Transaction Value": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "UOM": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Unit Cost": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "WO ID": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: WO ID ON Work Orders",
+          "lookup_table": "Work Orders",
+          "lookup_column": "WO ID"
+        },
+        "WO Production History ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "WO Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM (options to be loaded)"
+        }
+      },
+      "parent_table": null
+    },
+    "WO Status States": {
+      "columns": {
+        "Current Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Error Message": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Initial State": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Permissible Future Status(es)": {
+          "type": "ARRAY",
+          "required": false,
+          "description": "ARRAY"
+        },
+        "Permissible Prior Status(es)": {
+          "type": "ARRAY",
+          "required": false,
+          "description": "ARRAY"
+        },
+        "Terminal State": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        }
+      },
+      "parent_table": null
+    },
+    "Work Orders": {
+      "columns": {
+        "Actual Completion Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Actual Completion Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Actual Start Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Completed At": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Completed Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Estimated Total Cost": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "External ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Generate WO File": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Internal Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Inventory Check Ready": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Linked RT": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Receiving Ticket ID ON Receiving Tickets",
+          "lookup_table": "Receiving Tickets",
+          "lookup_column": "Receiving Ticket ID"
+        },
+        "Manufacturer": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Parent Organization Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Parent Organization Name"
+        },
+        "Manufacturer Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Production Location": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Production Location ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Location ID ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Location ID"
+        },
+        "Reference Files": {
+          "type": "ARRAY",
+          "required": false,
+          "description": "ARRAY"
+        },
+        "Release Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Scheduled Completion Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Scheduled Start Date": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Scrapped Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Send Email": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Status": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Current Status ON WO Status States",
+          "lookup_table": "WO Status States",
+          "lookup_column": "Current Status"
+        },
+        "Sufficient Inventory to Build": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM (options to be loaded)"
+        },
+        "Target Quantity": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "WO Contact": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "WO File": {
+          "type": "FILE_URL",
+          "required": false,
+          "description": "FILE_URL"
+        },
+        "WO File Generated At": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "WO ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "WO Inventory Check": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "WO Phone": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
     }
   },
   "dependencies": {
+    "Additional Contact Info": [
+      "Contacts"
+    ],
+    "Bill of Materials": [
+      "SKUs"
+    ],
+    "Consumption Line Items": [
+      "Fulfillment Requests",
+      "Inventory Lots",
+      "Locations",
+      "Manual Adjustments",
+      "Outbound Shipments",
+      "SKUs",
+      "Sales Orders",
+      "Transfers",
+      "Work Orders"
+    ],
+    "Consumption Line Items by Item Group": [
+      "Consumption Line Items",
+      "Inventory Lots"
+    ],
     "Contacts": [
       "Locations",
       "Organizations"
     ],
+    "Corporate Address Information": [
+      "Organizations"
+    ],
     "Countries": [
       "Currencies"
+    ],
+    "Customer Invoice Line Items": [
+      "Customer Invoices",
+      "Inventory Lots",
+      "SKUs",
+      "Sales Orders"
+    ],
+    "Customer Invoices": [
+      "Currencies",
+      "Fulfillment Requests",
+      "Locations",
+      "Organizations",
+      "Outbound Shipments",
+      "Payment Terms",
+      "Sales Orders"
+    ],
+    "Customer Payment Allocations": [
+      "Customer Invoices",
+      "Customer Payments"
+    ],
+    "Customer Payments": [
+      "Currencies",
+      "Locations",
+      "Organizations"
+    ],
+    "Employee Directory": [
+      "Departments",
+      "Roles"
+    ],
+    "FR Line Items": [
+      "Fulfillment Requests",
+      "Inventory Lots",
+      "SKUs"
+    ],
+    "Fulfillment Requests": [
+      "Locations",
+      "Sales Orders",
+      "Transfers"
+    ],
+    "Inbound Shipments": [
+      "Countries",
+      "Locations",
+      "Purchase Orders",
+      "Returns",
+      "Transfers"
+    ],
+    "Inbound Shipments: Line Items": [
+      "Inbound Shipments",
+      "Purchase Orders",
+      "SKUs",
+      "Transfers"
+    ],
+    "Input Line Items": [
+      "Inventory Lots",
+      "Locations",
+      "SKUs",
+      "Work Orders"
+    ],
+    "Installment Schedule": [
+      "Payment Terms"
     ],
     "Inventory": [
       "Locations",
@@ -1752,6 +6769,40 @@
     ],
     "Inventory Keeping SKUs": [
       "SKUs"
+    ],
+    "Inventory Ledger": [
+      "Fulfillment Requests",
+      "Inbound Shipments",
+      "Inventory",
+      "Inventory Lots",
+      "Locations",
+      "Manual Adjustments",
+      "Outbound Shipments",
+      "Purchase Orders",
+      "Receiving Tickets",
+      "Returns",
+      "SKUs",
+      "Sales Orders",
+      "Transfers",
+      "Work Orders"
+    ],
+    "Inventory Lots": [
+      "Inventory",
+      "Locations",
+      "Purchase Orders",
+      "Receiving Tickets",
+      "Returns",
+      "SKUs",
+      "Transfers",
+      "Work Orders"
+    ],
+    "Invoice Email Recipients": [
+      "Contacts",
+      "Customer Invoices"
+    ],
+    "Line Items - WMS Receiving Notification Staging Table": [
+      "SKUs",
+      "WMS Receiving Notification Staging Table"
     ],
     "Locations": [
       "Contacts",
@@ -1764,6 +6815,13 @@
       "Sales Channels",
       "WMS Info"
     ],
+    "Manual Adjustments": [
+      "Locations",
+      "SKUs"
+    ],
+    "Organization Bank Routing Info": [
+      "Organizations"
+    ],
     "Organizations": [
       "Countries",
       "Currencies",
@@ -1772,11 +6830,76 @@
       "Sale Price Tiers",
       "Sales Channels"
     ],
+    "Outbound Shipment Line Items": [
+      "Outbound Shipments",
+      "SKUs"
+    ],
+    "Outbound Shipments": [
+      "Fulfillment Requests",
+      "Incoterms",
+      "Locations",
+      "Sales Orders",
+      "Transfers"
+    ],
+    "Output Line Items": [
+      "Inventory Lots",
+      "Locations",
+      "SKUs",
+      "Work Orders"
+    ],
+    "PO Email Recipients": [
+      "Contacts",
+      "Purchase Orders"
+    ],
+    "PO Line Items": [
+      "Purchase Orders",
+      "SKUs"
+    ],
     "Purchase Orders": [
       "Countries",
       "Incoterms",
       "Locations",
       "Payment Terms"
+    ],
+    "Purchasing Matrix": [
+      "SKUs"
+    ],
+    "Receiving Ticket Line Items": [
+      "Inbound Shipments",
+      "Inventory Lots",
+      "Locations",
+      "Manual Adjustments",
+      "Purchase Orders",
+      "Receiving Tickets",
+      "Returns",
+      "SKUs",
+      "Transfers",
+      "Work Orders"
+    ],
+    "Receiving Tickets": [
+      "Inbound Shipments",
+      "Locations",
+      "Purchase Orders",
+      "Returns",
+      "Transfers",
+      "Work Orders"
+    ],
+    "Return Line Items": [
+      "Returns",
+      "SKUs"
+    ],
+    "Returns": [
+      "Locations",
+      "Sales Orders"
+    ],
+    "Roles": [
+      "Departments"
+    ],
+    "SKU Alias": [
+      "Organizations",
+      "SKU Alias Types",
+      "SKUs",
+      "Sales Channels"
     ],
     "SKUs": [
       "Inventory Keeping SKUs",
@@ -1785,16 +6908,86 @@
       "SKU Types",
       "UOM Conversions"
     ],
+    "Sale Price Matrix": [
+      "SKUs",
+      "Sale Price Tiers"
+    ],
+    "Sales Order Line Items": [
+      "Locations",
+      "SKUs",
+      "Sales Orders"
+    ],
     "Sales Orders": [
       "Currencies",
       "Locations",
       "Organizations",
       "Payment Terms",
       "Sales Channels"
+    ],
+    "Shipment Email Recipients": [
+      "Contacts",
+      "Outbound Shipments"
+    ],
+    "Transfer Line Items": [
+      "SKUs",
+      "Transfers"
+    ],
+    "Transfers": [
+      "Locations"
+    ],
+    "Vendor Bill Helper Table": [
+      "Purchase Orders",
+      "Vendor Bills"
+    ],
+    "Vendor Bill Lines": [
+      "Purchase Orders",
+      "SKUs",
+      "Vendor Bill Helper Table",
+      "Vendor Bills"
+    ],
+    "Vendor Bills": [
+      "Currencies",
+      "Locations",
+      "Payment Terms",
+      "Purchase Orders",
+      "Work Orders"
+    ],
+    "Vendor Payment Applications": [
+      "Vendor Bills",
+      "Vendor Payments"
+    ],
+    "Vendor Payments": [
+      "Currencies",
+      "Organizations"
+    ],
+    "WMS Out. Shipment Discrepancies": [
+      "Fulfillment Requests",
+      "Locations",
+      "Outbound Shipments",
+      "Sales Orders"
+    ],
+    "WMS Receiving Notification Staging Table": [
+      "Inbound Shipments",
+      "Locations",
+      "Purchase Orders"
+    ],
+    "WMS: Inv. Sync Discrepancies": [
+      "Inventory",
+      "Locations"
+    ],
+    "WO Production History": [
+      "SKUs",
+      "Work Orders"
+    ],
+    "Work Orders": [
+      "Currencies",
+      "Locations",
+      "Receiving Tickets",
+      "WO Status States"
     ]
   },
   "metadata": {
-    "table_count": 18,
-    "column_count": 297
+    "table_count": 78,
+    "column_count": 1114
   }
 }

@@ -302,6 +302,15 @@ class DataModelSchemaParser:
                     if 'description' in col_schema and col_schema['description']:
                         column.field_description = col_schema['description']
 
+                    # Set enum options from JSON schema
+                    if 'enumOptions' in col_schema and col_schema['enumOptions']:
+                        column.enum_options = col_schema['enumOptions']
+                        # Update type to ENUM if not already
+                        if column.field_type.upper() != 'ENUM':
+                            column.field_type = 'ENUM'
+                        # Regenerate type hint description with actual options
+                        column.description = self._generate_column_description(column)
+
                     # Set formula flag (isReadOnly)
                     if col_schema.get('isReadOnly', False):
                         column.is_formula = True
