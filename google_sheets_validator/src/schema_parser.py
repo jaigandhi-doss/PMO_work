@@ -15,6 +15,7 @@ class ColumnSchema:
     name: str
     field_type: str
     required: bool = False
+    order: int = 0  # Display order for the column
     lookup_table: Optional[str] = None
     lookup_column: Optional[str] = None
     lookup_group_id: Optional[str] = None
@@ -291,12 +292,19 @@ class DataModelSchemaParser:
                     enriched_tables += 1
 
                 # Enrich column information
-                for col_schema in schema.get('columns', []):
+                for idx, col_schema in enumerate(schema.get('columns', [])):
                     col_name = col_schema.get('columnName')
                     if not col_name or col_name not in table.columns:
                         continue
 
                     column = table.columns[col_name]
+
+                    # Set column order (from explicit field or array position)
+                    if 'order' in col_schema:
+                        column.order = col_schema['order']
+                    else:
+                        # Fallback to array index for older schemas
+                        column.order = idx
 
                     # Set column field description (not type hint)
                     if 'description' in col_schema and col_schema['description']:

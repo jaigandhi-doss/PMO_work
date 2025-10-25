@@ -1,0 +1,48 @@
+{
+  "tableName": "Product Catalog",
+  "description": "This is the external facing product catalog that ties to the baseline SKU [MS]",
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "System-generated unique identifier for the product catalog entry",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "PRD-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Product Code",
+      "description": "Unique product identifier code",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "STRING"
+    },
+    {
+      "columnName": "Product Name",
+      "description": "Display name of the product for customer-facing purposes",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

@@ -1,0 +1,617 @@
+{
+  "tableName": "Inbound Shipments",
+  "description": "Shipments from vendors or transfers coming into warehouses",
+  "columns": [
+    {
+      "columnName": "IS ID",
+      "description": "Unique identifier for the inbound shipment",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "SHIP-IN-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Primary Reference ID",
+      "description": "This column represents the primary source document for this Shipment. \n1. \"PO-\" = Purchase Order\n2. \"TO-\" = Transfer Order\n3. \"RO-\" = Return Order",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Inbound BOL #",
+      "description": "Reference # provided by carrier to identify shipment",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Inbound Shipment Status",
+      "description": "This status is automatically updated as receiving amounts change. ",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "In Progress",
+        "Partially Delivered",
+        "Delivered",
+        "Closed",
+        "Canceled",
+        "Over Received"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipment Type",
+      "description": "This column represents the primary source document for this Shipment. ",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Purchase Order",
+        "Transfer Order",
+        "Return Order"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "The Ship From Vendor may not be changed after PO creation, if you wish to change the vendor, please cancel the Purchase order and reissue with the correct information. ",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "The Ship to Location may not be changed after PO creation, if you wish to change the vendor, please cancel the Purchase order and reissue with the correct information. ",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Ship Date",
+      "description": "Date when shipment departed origin",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Est. Arrival Date",
+      "description": "Estimated arrival date at destination",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Total Cost",
+      "description": "Total shipping/freight cost for the shipment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipment Total Inventory Value",
+      "description": "Calculated total value of inventory in shipment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Purchase Order #",
+      "description": "Linked PO cannot be edited once the shipment has been created.",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "82aed5a4-f4fe-4606-be8a-9e9fe0d5af17",
+          "name": "PO ID"
+        },
+        "table": {
+          "id": "219a491b-cca5-4ad9-8d34-138d1c56ec5c",
+          "name": "Purchase Orders"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Transfer Order #",
+      "description": "Linked Transfer Order cannot be edited once the shipment has been created.",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "fbd3d699-066e-4a68-9130-7d4c871cf89e",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "21216581-0b54-4fc7-84b9-b8f8161e3a33",
+          "name": "Transfers"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Return Order #",
+      "description": "Linked Return Order cannot be edited once the shipment has been created.",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a3ae5617-0548-4182-b487-7c47c5deaa0d",
+          "name": "Return ID"
+        },
+        "table": {
+          "id": "7ea953a0-ed6b-4f10-8359-c404e92d6513",
+          "name": "Returns"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Receive in Full",
+      "description": "Flag to receive entire shipment without line-by-line receiving",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipment File",
+      "description": "URL/path to shipment documentation (BOL, packing list)",
+      "type": "FILE_URL",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Shipped Quantity",
+      "description": "Sum of all quantities in the shipment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Received Quantity",
+      "description": "Total quantity received from this shipment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Outstanding Quantity",
+      "description": "Total quantity not yet received from shipment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Outstanding Line Items to Receive",
+      "description": "Count of lines with quantities yet to receive",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Customs Cost",
+      "description": "Customs duties and fees",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Tax Cost",
+      "description": "Tax amount for the shipment (duties, customs, VAT)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Freight Cost",
+      "description": "Freight/shipping charges for the shipment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Location ID",
+      "description": "Destination warehouse, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "358fadc8-06ac-49d1-92ad-33fd6e5a679e",
+          "name": "Location ID"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Ship To Full Address",
+      "description": "Complete formatted destination address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Address 1",
+      "description": "Destination primary address line",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Address 2",
+      "description": "Destination address line 2",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To City",
+      "description": "Destination city",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To State",
+      "description": "Destination state/province for the shipment",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Postal Code",
+      "description": "Destination postal/ZIP code",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Country (Name)",
+      "description": "Destination country name, references Countries table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b8161c4c-cffb-4805-92a4-f646ce897ac5",
+          "name": "Country"
+        },
+        "table": {
+          "id": "e50fc484-3e49-4b88-8427-8dd409578f04",
+          "name": "Countries"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Ship To Country (ISO 2)",
+      "description": "Destination country 2-letter ISO code",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "aa4fae1e-4c29-4537-a150-ea80095e7f91",
+          "name": "ISO Code"
+        },
+        "table": {
+          "id": "e50fc484-3e49-4b88-8427-8dd409578f04",
+          "name": "Countries"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Ship From Location ID",
+      "description": "Origin location/vendor, references Locations or Organizations",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "358fadc8-06ac-49d1-92ad-33fd6e5a679e",
+          "name": "Location ID"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Ship From Full Address",
+      "description": "Complete formatted origin address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship From - Parent Organization",
+      "description": "Parent org of shipping origin, references Organizations",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a99073c8-fcc6-4d6b-bcaf-3172a9f700d3",
+          "name": "Parent Organization Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 4
+      }
+    }
+  ]
+}

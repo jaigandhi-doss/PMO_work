@@ -1,0 +1,573 @@
+{
+  "tableName": "Input Line Items",
+  "description": "Child table for work order material consumption tracking with lot management and costing",
+  "columns": [
+    {
+      "columnName": "WO ID",
+      "description": "Reference to parent work order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b02f8017-69c0-4a20-96d1-60c12a9f61e0",
+          "name": "WO ID"
+        },
+        "table": {
+          "id": "b75daae0-2c59-44df-90e5-948b7cef05a1",
+          "name": "Work Orders"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Line Number",
+      "description": "Display sequence number for this material line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Reference to the input SKU being consumed",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Item",
+      "description": "Material or component being consumed",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "61c18b38-f95d-48c0-a9da-c6e1557e459b",
+          "name": "Description"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "UOM",
+      "description": "Units of measure for quantities",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Quantity to Produce",
+      "description": "Calculated quantity of parent SKU to be produced",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipset Quantity",
+      "description": "Input quantity required per BOM or recipe",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Quantity Demanded",
+      "description": "Calculated total quantity required for the work order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Consumed Quantity",
+      "description": "Quantity actually used in production",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Demanded Quantity Outstanding",
+      "description": "Calculated quantity still required for production",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Actual Line Cost - Total",
+      "description": "Total cost for consumed quantity (calculated field). This may change as allocations evolve",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Currency",
+      "description": "Currency for cost calculations",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b58176a2-6af6-4782-8679-ce51f2144160",
+          "name": "Currency"
+        },
+        "table": {
+          "id": "b75daae0-2c59-44df-90e5-948b7cef05a1",
+          "name": "Work Orders"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Standard Unit Cost",
+      "description": "Standard Unit Cost per product catalog",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Actual Unit Cost",
+      "description": "Cost per unit of material - starts with standard cost and then becomes blended average of actual upon item completion ",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Standard Line Cost - Total",
+      "description": "Estimate based on standard cost",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Consumed Lots",
+      "description": "Array of lot identifiers consumed for this input line",
+      "type": "ARRAY",
+      "innerType": "LOOKUP",
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d5beea10-b798-46ec-8df5-50e75c4376f6",
+          "name": "Lot ID"
+        },
+        "table": {
+          "id": "524b808f-fbe3-49e6-b0bb-9c084cff7251",
+          "name": "Inventory Lots"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Parent SKU",
+      "description": "Reference to the SKU being produced that requires this input",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Quantity Available at Production Location",
+      "description": "Calculated current inventory available at the production location",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Lot Selection Method",
+      "description": "Method for selecting which lot to consume from",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "FIFO",
+        "FEFO",
+        "Manual",
+        "Any"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Buildable Inventory",
+      "description": "Total quantity of FG parent outputs that can the current RM inventory allotment can support",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Cost Delta",
+      "description": "Calculated cost variance between standard and actual input costs",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Quantity to Complete Outstanding",
+      "description": "Calculated standard quantity needed to complete remaining production",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Excess Quantity to Disposition",
+      "description": "Excess (Returned or Scrap) Quantity to be Dispositioned",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Consumed Quantity Delta",
+      "description": "Calculated delta between old and new consumed value.",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Disposition Method",
+      "description": "Method for disposition of line item quantity",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Return to Inventory",
+        "Scrap",
+        "Not Applicable"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Production Location",
+      "description": "Reference to the Entity location where materials are consumed",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Inventory Is Tracked",
+      "description": "Flag indicating if this input SKU is tracked in inventory",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "33242255-aacf-4e9d-bbf2-57b7c9b53c1d",
+          "name": "Inventory Tracked"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Type",
+      "description": "Classification of the input type (e.g. 'Raw Material' 'Component' 'Packaging')",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "e9ce2b93-a3cb-435c-8580-bc2b053ada94",
+          "name": "SKU Type"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Fulfillment Completion Check",
+      "description": "Percentage or flag indicating fulfillment completion status",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "WO Status",
+      "description": "Current status of the parent work order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "97856092-a5ca-4dd4-9fd6-d0c11ff99770",
+          "name": "Status"
+        },
+        "table": {
+          "id": "b75daae0-2c59-44df-90e5-948b7cef05a1",
+          "name": "Work Orders"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Actual Line Cost - Delta",
+      "description": "This is the cost calculation on the actual delta of the quantity consumed.",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Line Production Notes",
+      "description": "Any line-level notes associated with the work order production",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

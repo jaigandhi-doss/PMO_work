@@ -1,0 +1,109 @@
+{
+  "tableName": "Return Line Items",
+  "description": "Line items for customer returns with quantities and disposition instructions",
+  "columns": [
+    {
+      "columnName": "SKU",
+      "description": "Reference to the SKU being returned",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "Product name from SKU master",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "61c18b38-f95d-48c0-a9da-c6e1557e459b",
+          "name": "Description"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Returned Quantity",
+      "description": "Quantity authorized or received for return",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Return ID",
+      "description": "Reference to the parent Return Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a3ae5617-0548-4182-b487-7c47c5deaa0d",
+          "name": "Return ID"
+        },
+        "table": {
+          "id": "7ea953a0-ed6b-4f10-8359-c404e92d6513",
+          "name": "Returns"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Reason for Return",
+      "description": "Text description of return reason",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

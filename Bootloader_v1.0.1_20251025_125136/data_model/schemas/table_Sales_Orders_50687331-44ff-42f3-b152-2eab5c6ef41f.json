@@ -1,0 +1,868 @@
+{
+  "tableName": "Sales Orders",
+  "description": "Master table for customer sales orders including billing/shipping details and order status management",
+  "columns": [
+    {
+      "columnName": "SO ID",
+      "description": "System-generated unique identifier for the sales order",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "SO-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SO Customer Order ID",
+      "description": "Unique identifier for the sales order (may include channel prefix)",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Order Status",
+      "description": "Overall order processing status (e.g. 'Open' 'Processing' 'Shipped' 'Closed')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Unfulfilled",
+        "Fulfilled",
+        "Partially Shipped",
+        "Shipped",
+        "Delayed",
+        "Partially Delivered",
+        "Delivered",
+        "Canceled"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Order Date",
+      "description": "Date when the customer placed the order",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Created At",
+      "description": "Timestamp when the sales order was created in the system",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Sales Channel",
+      "description": "Reference to the specific sales channel or storefront",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bce22be7-0f25-4e8e-8a89-2a15f6d3daeb",
+          "name": "Channel Name"
+        },
+        "table": {
+          "id": "51d17062-b93b-4917-b3b3-8be40fd8fd14",
+          "name": "Sales Channels"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Sales Channel Type",
+      "description": "Reference to the type/category of sales channel (e.g. 'B2B' 'D2C' 'Marketplace')",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "36c592da-b38b-464c-8312-5e9cc45b8b0d",
+          "name": "Channel Type"
+        },
+        "table": {
+          "id": "51d17062-b93b-4917-b3b3-8be40fd8fd14",
+          "name": "Sales Channels"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "Reference to the Entity location fulfilling the order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Customer",
+      "description": "Reference to the customer Entity placing the order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Order Subtotal",
+      "description": "Calculated subtotal of all line items before taxes and shipping",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Generate SO File",
+      "description": "Creates a PDF for the Sales Order (to the right of this checkbox). \nUn-checking and Re-checking does not do anything until the Sales Order PDF is deleted.",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SO File",
+      "description": "URL to the generated sales order PDF document",
+      "type": "FILE_URL",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Fulfill Request in Full",
+      "description": "Creates Fulfillment Request for the Sales Order",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Generate Customer Invoice",
+      "description": "Generates Customer Invoice related to Sales Order and Adds to Customer Invoices table",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Cost of Goods Sold",
+      "description": "Calculated total cost of goods for all line items in the order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "External Order URL",
+      "description": "URL link to the order in the originating sales channel system",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shopify Storefront",
+      "description": "Name or identifier of the specific Shopify storefront",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shopify Channel",
+      "description": "All channels that write into Shopify",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shopify Order Status",
+      "description": "Fulfillment status from Shopify (e.g. 'unfulfilled' 'partial' 'fulfilled')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "confirmed",
+        "delayed",
+        "in_transit",
+        "delivered",
+        "canceled",
+        "out_for_delivery",
+        "failure",
+        "label_printed",
+        "label_purchased",
+        "null",
+        "carrier_picked_up",
+        "picked_up",
+        "ready_for_pickup",
+        "attempted_delivery"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shopify Financial Status",
+      "description": "Payment status from Shopify (e.g. 'paid' 'pending' 'refunded')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "pending",
+        "authorized",
+        "partially_paid",
+        "paid",
+        "partially_refunded",
+        "refunded",
+        "voided"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Amazon Order Status",
+      "description": "Order status from Amazon marketplace (e.g. 'Pending' 'Shipped' 'Canceled')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "PendingAvailability",
+        "Pending",
+        "Unshipped",
+        "PartiallyShipped",
+        "Shipped",
+        "InvoiceUnconfirmed",
+        "Canceled",
+        "Unfulfillable"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Tags",
+      "description": "Classifier tags associated with order",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Number of Fulfillments",
+      "description": "Count of fulfillment requests generated for this sales order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Number of OUT Shipments",
+      "description": "Count of outbound shipments created for this sales order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Items Quantity",
+      "description": "Sum of all line item quantities for order fulfillment planning",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Currency",
+      "description": "Reference to the currency used for the order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "af129f94-baef-4807-b814-d29850f242f6",
+          "name": "Currency Code"
+        },
+        "table": {
+          "id": "e935e489-eebe-4629-b771-874c11011940",
+          "name": "Currencies"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Shipping Street Address",
+      "description": "Primary street address line for shipping destination",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Street Address 2",
+      "description": "Secondary street address line for shipping (apt/suite/unit)",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping City",
+      "description": "City name for the shipping destination address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Province",
+      "description": "State or province for the shipping destination address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Postal Code",
+      "description": "Postal or ZIP code for the shipping destination address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Country",
+      "description": "Country name for the shipping destination address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Street Address",
+      "description": "Primary street address line for customer billing",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Street Address 2",
+      "description": "Secondary street address line for billing (apt/suite/unit)",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing City",
+      "description": "City name for the billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Province",
+      "description": "State or province for the billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Postal Code",
+      "description": "Postal or ZIP code for the billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Country",
+      "description": "Country name for the billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing/Invoice Email",
+      "description": "Primary email address for invoice delivery",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing/Invoice Email CC",
+      "description": "Additional email addresses to CC on invoice communications",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Customer Payment Terms",
+      "description": "Reference to the complete payment terms from Payment Terms table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cc563382-b24e-45da-acda-0befb168f099",
+          "name": "Term"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Customer Payment Terms (Days)",
+      "description": "Number of days for payment due date from Payment Terms",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7bb4a230-82a3-4e3f-bab9-5922c525ae23",
+          "name": "Days for Calculation"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Customer Discount Terms",
+      "description": "Reference to the complete discount terms from Payment Terms",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cc563382-b24e-45da-acda-0befb168f099",
+          "name": "Term"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Customer Discount Terms (Days)",
+      "description": "Number of days for early payment discount eligibility from Payment Terms",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7bb4a230-82a3-4e3f-bab9-5922c525ae23",
+          "name": "Days for Calculation"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Customer Discount Terms (Percent)",
+      "description": "Early payment discount percentage from Payment Terms",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1f3c9dc9-0843-4833-bc61-aedf07387ffe",
+          "name": "Discount Percentage"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "D2C Recipient Name",
+      "description": "Name of the individual recipient for direct-to-consumer shipments",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Customer Parent Organization",
+      "description": "Reference to the parent organization if customer is a subsidiary",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "8f932dfb-9eab-4364-87f7-a5a0414802eb",
+          "name": "Name"
+        },
+        "table": {
+          "id": "65c426bc-0b99-4e33-8d71-c9e46fb7bc76",
+          "name": "Organizations"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Primary Contact",
+      "description": "Name of the primary contact person for the order",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Contact Phone",
+      "description": "Primary phone number for order-related communications",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Contact Email",
+      "description": "Primary email address for order-related communications",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

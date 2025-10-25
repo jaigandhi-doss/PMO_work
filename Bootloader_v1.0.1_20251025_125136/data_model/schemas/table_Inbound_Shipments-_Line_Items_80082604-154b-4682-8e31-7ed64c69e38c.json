@@ -1,0 +1,360 @@
+{
+  "tableName": "Inbound Shipments: Line Items",
+  "description": "Line item details for inbound shipments",
+  "columns": [
+    {
+      "columnName": "SKU ID",
+      "description": "SKU identifier, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a58ac253-d872-4e12-ad26-1367f94e0dd3",
+          "name": "ID"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "SKU",
+      "description": "Stock Keeping Unit, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "Product name, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "61c18b38-f95d-48c0-a9da-c6e1557e459b",
+          "name": "Description"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Shipped Quantity",
+      "description": "Quantity shipped on this line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Received Quantity",
+      "description": "Quantity received on this line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Outstanding Quantity",
+      "description": "Remaining quantity to receive on this line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Inventory Value / Unit",
+      "description": "Calculated unit value for inventory (landed cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Inventory Value",
+      "description": "Total value of the line (qty * unit value)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Weighted Shipment Distribution Cost / Unit",
+      "description": "Per-unit allocated shipping cost for landed cost calculation",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Weighted Shipment Distribution Cost",
+      "description": "Allocated shipping cost based on value or weight",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Inbound Shipment ID",
+      "description": "Parent shipment, references Inbound Shipments table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1692faea-c27a-4fb5-801c-09871db97cfd",
+          "name": "IS ID"
+        },
+        "table": {
+          "id": "58f48e90-97f3-4efc-a333-61da0cbce671",
+          "name": "Inbound Shipments"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "Destination warehouse, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7fda914e-0d13-4502-924d-fbdf685ee3dd",
+          "name": "Ship To Location"
+        },
+        "table": {
+          "id": "58f48e90-97f3-4efc-a333-61da0cbce671",
+          "name": "Inbound Shipments"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Transfer Order",
+      "description": "Source TO if inter-warehouse transfer, references Transfer Orders",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "fbd3d699-066e-4a68-9130-7d4c871cf89e",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "21216581-0b54-4fc7-84b9-b8f8161e3a33",
+          "name": "Transfers"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Purchase Order",
+      "description": "Source PO for this shipment line, references Purchase Orders",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "82aed5a4-f4fe-4606-be8a-9e9fe0d5af17",
+          "name": "PO ID"
+        },
+        "table": {
+          "id": "219a491b-cca5-4ad9-8d34-138d1c56ec5c",
+          "name": "Purchase Orders"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "TO Unit Cost",
+      "description": "Unit cost from transfer order for inventory valuation",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "PO Unit Cost",
+      "description": "Unit cost from the purchase order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "PO Total SKU Cost",
+      "description": "Total cost for this SKU on the PO (qty * cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "PO Original Order Qty",
+      "description": "Original quantity ordered on the PO",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipment Status",
+      "description": "Current status of the line (e.g., In Transit, Received, Partial)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "80ac7d19-cd01-4e18-9944-bafafb3b8ad3",
+          "name": "Inbound Shipment Status"
+        },
+        "table": {
+          "id": "58f48e90-97f3-4efc-a333-61da0cbce671",
+          "name": "Inbound Shipments"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

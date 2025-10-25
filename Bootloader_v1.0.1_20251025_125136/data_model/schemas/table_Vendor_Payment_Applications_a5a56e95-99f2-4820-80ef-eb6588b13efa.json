@@ -1,0 +1,233 @@
+{
+  "tableName": "Vendor Payment Applications",
+  "description": "Table tracking application of vendor payments to specific bills for AP reconciliation",
+  "columns": [
+    {
+      "columnName": "VPA ID",
+      "description": "Reference ID for the vendor payment application",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "VPA-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Payment",
+      "description": "Reference to parent vendor payment",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "05a3816d-c4ac-4eea-b446-7f5e87b82190",
+          "name": "Payment Number"
+        },
+        "table": {
+          "id": "45ab015a-c034-440f-85d7-e818d437f680",
+          "name": "Vendor Payments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Payment Status",
+      "description": "Current status of the payment application (e.g., Applied, Pending, Partial)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ff5a68e7-ae1c-486c-a555-52fa5078d6ff",
+          "name": "Status"
+        },
+        "table": {
+          "id": "45ab015a-c034-440f-85d7-e818d437f680",
+          "name": "Vendor Payments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Vendor Bill",
+      "description": "Reference to the vendor bill/invoice being paid, links to Vendor Bills table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f92d8336-7250-4288-b018-5ca8e0e753de",
+          "name": "Invoice Number"
+        },
+        "table": {
+          "id": "998228da-c09e-4a41-96be-7de6f9aa0418",
+          "name": "Vendor Bills"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Paid Amount",
+      "description": "Amount applied to this bill",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Early Payment Discount",
+      "description": "Early payment discount taken. Defaults to 0 if not provided",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Net Bill Application",
+      "description": "Calculated amount applied to this bill after adjustments and discounts",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Application Date",
+      "description": "Date when payment was applied",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Application Type",
+      "description": "Type of application",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Payment",
+        "Discount",
+        "Adjustment"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Applied By",
+      "description": "User who applied the payment",
+      "type": "USER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Payment Currency",
+      "description": "Currency of the payment being applied, references Currency table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3dfce3c0-91f9-4429-9d93-919a3ea35cb9",
+          "name": "Currency"
+        },
+        "table": {
+          "id": "45ab015a-c034-440f-85d7-e818d437f680",
+          "name": "Vendor Payments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Doss Bill ID",
+      "description": "Reference to bill being paid",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "68b23d63-e7ce-42ce-a8ff-f7683fd4d918",
+          "name": "Vendor Bill ID"
+        },
+        "table": {
+          "id": "998228da-c09e-4a41-96be-7de6f9aa0418",
+          "name": "Vendor Bills"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+{
+  "tableName": "Sales Order Line Items",
+  "description": "Individual line items within sales orders containing product quantities and pricing",
+  "columns": [
+    {
+      "columnName": "Line Number",
+      "description": "Sequential line number on the order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Internal SKU reference for this line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Description",
+      "description": "Product description for this line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "61c18b38-f95d-48c0-a9da-c6e1557e459b",
+          "name": "Description"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Sales Channel SKU",
+      "description": "SKU as defined in the sales channel",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Sales Channel Description",
+      "description": "Product description from sales channel",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ordered Quantity",
+      "description": "Quantity ordered by customer",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ordered Quantity UOM",
+      "description": "Unit of measure for ordered quantity",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bfcf6283-b08d-4a08-b00c-f5346fe21fa7",
+          "name": "UoM"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Shipped Quantity",
+      "description": "Calculated quantity that has been shipped to customer",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipped Quantity UOM",
+      "description": "Unit of measure for shipped quantity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Committed Quantity",
+      "description": "Calculated quantity allocated from available inventory",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoiced Quantity",
+      "description": "Calculated quantity that has been invoiced to customer",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoiced Quantity UOM",
+      "description": "Unit of measure for invoiced quantity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Unit Price",
+      "description": "Price per unit for this line item",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Tax",
+      "description": "Tax amount for this line item",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Subtotal Amount",
+      "description": "Calculated subtotal before discounts (quantity \u221a\u00f3 unit price)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Discount",
+      "description": "Discount amount applied to this line item",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Amount",
+      "description": "Calculated total after discounts for this line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Cost of Goods Sold / Unit",
+      "description": "Calculated unit cost for COGS purposes",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Cost of Goods Sold (Shipped)",
+      "description": "Calculated COGS for the shipped quantity",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SO ID",
+      "description": "Reference to the parent Sales Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "2f0f8955-1f5d-48c8-8536-919c1928d436",
+          "name": "SO ID"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "SO Customer Order ID",
+      "description": "Parent sales order reference",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c012992b-a3a6-43ca-931d-1c07a18225a9",
+          "name": "SO Customer Order ID"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Order Date",
+      "description": "Order date from parent sales order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "aa71558a-37ff-4ebe-9993-31e83e0f6cbc",
+          "name": "Order Date"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Sales Channel",
+      "description": "Sales channel for this line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f74a04eb-d279-4e5e-9cce-68407078b1f3",
+          "name": "Sales Channel"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Customer",
+      "description": "Customer delivery location for this line",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "aa0d67a6-07da-4d46-86e3-d8d44016d6f5",
+          "name": "Customer"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "Fulfillment location for this line",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Shipping City",
+      "description": "Shipping city for this line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7504c588-2d3c-4254-af57-4883bdaf31d0",
+          "name": "Shipping City"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Shipping State",
+      "description": "Shipping state for this line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6678f210-e203-447a-9a60-ecbea73d312a",
+          "name": "Shipping Province"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Shipping ZIP/Postal Code",
+      "description": "Shipping postal code for this line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "71f7c8ca-8c96-436d-bc70-19a4933ad78e",
+          "name": "Shipping Postal Code"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

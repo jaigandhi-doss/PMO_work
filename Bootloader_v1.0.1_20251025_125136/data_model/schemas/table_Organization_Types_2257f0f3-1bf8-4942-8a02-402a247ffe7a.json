@@ -1,0 +1,20 @@
+{
+  "tableName": "Organization Types",
+  "description": "Reference table for organization type classifications (Customer, Vendor, Partner, etc.) [RF]",
+  "columns": [
+    {
+      "columnName": "Organization Type",
+      "description": "Type classification name (e.g. 'Customer' 'Vendor' 'Partner' '3PL')",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

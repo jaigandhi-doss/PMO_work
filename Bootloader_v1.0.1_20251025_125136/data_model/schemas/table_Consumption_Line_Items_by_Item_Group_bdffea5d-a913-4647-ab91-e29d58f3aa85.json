@@ -1,0 +1,348 @@
+{
+  "tableName": "Consumption Line Items by Item Group",
+  "description": "Aggregated consumption by item groups for lot traceability and cost allocation",
+  "columns": [
+    {
+      "columnName": "LOT",
+      "description": "Reference to the specific lot consumed",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d5beea10-b798-46ec-8df5-50e75c4376f6",
+          "name": "Lot ID"
+        },
+        "table": {
+          "id": "524b808f-fbe3-49e6-b0bb-9c084cff7251",
+          "name": "Inventory Lots"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Consumed Quantity by Lot",
+      "description": "Quantity consumed from this specific lot",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Lot Unit Cost",
+      "description": "Unit cost from the specific lot consumed",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bffc03ce-dc87-45c2-b3c2-f00dbbbe16f3",
+          "name": "Landed Unit Cost"
+        },
+        "table": {
+          "id": "524b808f-fbe3-49e6-b0bb-9c084cff7251",
+          "name": "Inventory Lots"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Quantity UoM",
+      "description": "Unit of measure for the quantity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Consumption Line Item ID",
+      "description": "Reference to the parent consumption line item",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "9d842c08-43e0-47e5-b82f-6520aa6342b3",
+          "name": "Consumption ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "SKU",
+      "description": "Reference to the SKU consumed",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a7ab8be5-00fd-4725-a124-364ad340c99e",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Description",
+      "description": "Product description from SKU master",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f7c919e1-5122-4786-b9ae-a79039680ebc",
+          "name": "Description"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Location",
+      "description": "Reference to the consumption location",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "0ea540b8-effe-48ac-83b0-8764ec21de1b",
+          "name": "Ship From Location"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "OUT",
+      "description": "Reference to outbound shipment",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b713eaea-4265-41cf-9f89-317440d19814",
+          "name": "OUT Shipment ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "FO",
+      "description": "Reference to Fulfillment Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4e1f8f94-a84b-492b-8d6f-c80dc5c0e0c9",
+          "name": "Fulfillment Request ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Sales Order ID",
+      "description": "Reference to the Sales Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7c392e0d-3cdd-45e4-98ee-7448f59fb059",
+          "name": "Sales Order ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Sales Order - Customer Order ID",
+      "description": "Reference to Sales Order if applicable",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a1ba051a-e479-4a32-b3b1-dd3d0a3b2ee5",
+          "name": "Sales Order - Customer Order ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "TO",
+      "description": "Reference to Transfer Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "14d3a415-e1bd-4e8d-a313-469f02fa2a7c",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "WO",
+      "description": "Reference to Work Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "e2f2bd0e-9d30-4468-8af1-e53f537a65a7",
+          "name": "Work Order ID"
+        },
+        "table": {
+          "id": "4a869f0f-e816-4183-a3fb-484ea7cc67cf",
+          "name": "Consumption Line Items"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Total Consumed Cost",
+      "description": "Calculated total cost (quantity \u221a\u00f3 lot unit cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

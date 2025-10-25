@@ -1,0 +1,846 @@
+{
+  "tableName": "Locations",
+  "description": "Locations associated with a parent Organization [MS]",
+  "columns": [
+    {
+      "columnName": "Location ID",
+      "description": "Unique identifier for the entity/location",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "LOC-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Name",
+      "description": "Display name of the entity or location",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Status",
+      "description": "Current operational status of the organization/channel (e.g., Active, Inactive, On Hold)",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Active",
+        "Former"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Attention",
+      "description": "Name or department to direct shipments to at the default shipping address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Address (Full)",
+      "description": "Complete shipping address including street, city, state, ZIP for default delivery location",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Address 1",
+      "description": "Primary street address line for default shipping",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Address 2",
+      "description": "Secondary address line for default shipping",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping City",
+      "description": "Default city for shipping address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping State/Province",
+      "description": "Default state or province for shipping address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Postal Code",
+      "description": "Default postal code for shipping address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipping Country",
+      "description": "Reference to default shipping country",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b8161c4c-cffb-4805-92a4-f646ce897ac5",
+          "name": "Country"
+        },
+        "table": {
+          "id": "e50fc484-3e49-4b88-8427-8dd409578f04",
+          "name": "Countries"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Shipping Country (ISO)",
+      "description": "ISO country code for default shipping address",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "aa4fae1e-4c29-4537-a150-ea80095e7f91",
+          "name": "ISO Code"
+        },
+        "table": {
+          "id": "e50fc484-3e49-4b88-8427-8dd409578f04",
+          "name": "Countries"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Parent Organization ID",
+      "description": "Unique identifier of the parent organization, references Organizations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "efb05d30-e47a-4a55-9fe9-a60810fafa6a",
+          "name": "Org Code"
+        },
+        "table": {
+          "id": "65c426bc-0b99-4e33-8d71-c9e46fb7bc76",
+          "name": "Organizations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Parent Organization Name",
+      "description": "Name of the parent organization if this is a subsidiary, references Organizations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "8f932dfb-9eab-4364-87f7-a5a0414802eb",
+          "name": "Name"
+        },
+        "table": {
+          "id": "65c426bc-0b99-4e33-8d71-c9e46fb7bc76",
+          "name": "Organizations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Parent Organization Type",
+      "description": "Classification of the parent organization if this is a subsidiary or division (e.g., Corporation, LLC, Partnership)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "826f158a-6e26-4c93-a1d0-03bd505e6886",
+          "name": "Type"
+        },
+        "table": {
+          "id": "65c426bc-0b99-4e33-8d71-c9e46fb7bc76",
+          "name": "Organizations"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Channel Name",
+      "description": "Reference to the sales channel or distribution channel name (e.g., B2B, B2C, Amazon, Shopify) for multi-channel fulfillment routing",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bce22be7-0f25-4e8e-8a89-2a15f6d3daeb",
+          "name": "Channel Name"
+        },
+        "table": {
+          "id": "51d17062-b93b-4917-b3b3-8be40fd8fd14",
+          "name": "Sales Channels"
+        },
+        "group": 9
+      }
+    },
+    {
+      "columnName": "Channel Type",
+      "description": "Type classification of the channel, references Channel Types table (e.g., Direct, Marketplace, Distributor, Retail)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "36c592da-b38b-464c-8312-5e9cc45b8b0d",
+          "name": "Channel Type"
+        },
+        "table": {
+          "id": "51d17062-b93b-4917-b3b3-8be40fd8fd14",
+          "name": "Sales Channels"
+        },
+        "group": 9
+      }
+    },
+    {
+      "columnName": "Default Payment Terms",
+      "description": "Reference to default payment terms from Payment Terms table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cc563382-b24e-45da-acda-0befb168f099",
+          "name": "Term"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 10
+      }
+    },
+    {
+      "columnName": "Payment Terms (Days)",
+      "description": "Number of days allowed for payment after invoice date, references Payment Terms table (e.g., Net 30, Net 60)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7bb4a230-82a3-4e3f-bab9-5922c525ae23",
+          "name": "Days for Calculation"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 10
+      }
+    },
+    {
+      "columnName": "Default Discount Terms",
+      "description": "Reference to default discount terms from Payment Terms",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cc563382-b24e-45da-acda-0befb168f099",
+          "name": "Term"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Discount Terms (Days)",
+      "description": "Number of days within which payment must be made to qualify for discount, references Discount Terms table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7bb4a230-82a3-4e3f-bab9-5922c525ae23",
+          "name": "Days for Calculation"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Discount Terms (Percent)",
+      "description": "Percentage discount offered for early payment, references Discount Terms table (e.g., 2% for 2/10 Net 30)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1f3c9dc9-0843-4833-bc61-aedf07387ffe",
+          "name": "Discount Percentage"
+        },
+        "table": {
+          "id": "0ae179ad-4745-4765-ba75-000bc5b35648",
+          "name": "Payment Terms"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Default Freight Terms",
+      "description": "Default shipping terms/Incoterms for this organization, references Freight Terms table (e.g., FOB, CIF, EXW)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3dd72f26-0612-4829-aea0-85ea9b14c68a",
+          "name": "Incoterm"
+        },
+        "table": {
+          "id": "05b7492c-a143-4aec-85d4-830e6026a72b",
+          "name": "Incoterms"
+        },
+        "group": 8
+      }
+    },
+    {
+      "columnName": "Billing Attention",
+      "description": "Name or department for billing correspondence at the default billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Address (Full)",
+      "description": "Complete billing address including street, city, state, ZIP for invoicing purposes",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Address 1",
+      "description": "Primary street address line for default billing",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Address 2",
+      "description": "Secondary address line for default billing",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing City",
+      "description": "Default city for billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing State/Province",
+      "description": "Default state or province for billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Postal Code",
+      "description": "Default postal code for billing address",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Billing Country",
+      "description": "Reference to default billing country",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b8161c4c-cffb-4805-92a4-f646ce897ac5",
+          "name": "Country"
+        },
+        "table": {
+          "id": "e50fc484-3e49-4b88-8427-8dd409578f04",
+          "name": "Countries"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Billing Country (ISO)",
+      "description": "ISO country code for default billing address",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "aa4fae1e-4c29-4537-a150-ea80095e7f91",
+          "name": "ISO Code"
+        },
+        "table": {
+          "id": "e50fc484-3e49-4b88-8427-8dd409578f04",
+          "name": "Countries"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Default Currency",
+      "description": "Default currency for transactions with this organization, references Currency table (e.g., USD, EUR, CAD)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "af129f94-baef-4807-b814-d29850f242f6",
+          "name": "Currency Code"
+        },
+        "table": {
+          "id": "e935e489-eebe-4629-b771-874c11011940",
+          "name": "Currencies"
+        },
+        "group": 12
+      }
+    },
+    {
+      "columnName": "Default Payment Method",
+      "description": "Default payment method for this entity (e.g. 'Check' 'ACH' 'Credit Card')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "ACH",
+        "Wire Transfer",
+        "Credit Card"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Notes",
+      "description": "Additional notes or comments about the entity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Default Shipping/Handling Instructions",
+      "description": "Special instructions for shipping and handling of orders to this organization",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Is Inventory Location",
+      "description": "Flag indicating if this entity maintains inventory",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Price Tier",
+      "description": "Customer pricing tier assignment, references Sale Price Tiers table for volume or loyalty-based pricing",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6e239db5-5b5a-47ba-a839-01a63dd29cce",
+          "name": "Price Tier Name"
+        },
+        "table": {
+          "id": "84ccae77-9f82-40ea-9235-a5b29f36b903",
+          "name": "Sale Price Tiers"
+        },
+        "group": 11
+      }
+    },
+    {
+      "columnName": "Default Procurement Contact(s)",
+      "description": "Array of contact records responsible for procurement and purchasing activities at this organization",
+      "type": "ARRAY",
+      "innerType": "LOOKUP",
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ac4e5488-19c4-4d47-9c72-eac284e0cec2",
+          "name": "Full Name"
+        },
+        "table": {
+          "id": "acfb99e8-a3c5-4b91-82dd-fb110af4f972",
+          "name": "Contacts"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Default Logistic(s) Contacts",
+      "description": "Array of contact records responsible for logistics and supply chain coordination",
+      "type": "ARRAY",
+      "innerType": "LOOKUP",
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1a0e2d80-a49b-40b4-a8f9-b8705ddc33a1",
+          "name": "Email"
+        },
+        "table": {
+          "id": "acfb99e8-a3c5-4b91-82dd-fb110af4f972",
+          "name": "Contacts"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Default Sales Contact(s)",
+      "description": "Array of default contact persons for sales communications",
+      "type": "ARRAY",
+      "innerType": "LOOKUP",
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ac4e5488-19c4-4d47-9c72-eac284e0cec2",
+          "name": "Full Name"
+        },
+        "table": {
+          "id": "acfb99e8-a3c5-4b91-82dd-fb110af4f972",
+          "name": "Contacts"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Default Billing Contact(s)",
+      "description": "Array of contact records responsible for accounts payable/receivable at this organization",
+      "type": "ARRAY",
+      "innerType": "LOOKUP",
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1a0e2d80-a49b-40b4-a8f9-b8705ddc33a1",
+          "name": "Email"
+        },
+        "table": {
+          "id": "acfb99e8-a3c5-4b91-82dd-fb110af4f972",
+          "name": "Contacts"
+        },
+        "group": 13
+      }
+    },
+    {
+      "columnName": "Procurement Email(s)",
+      "description": "Email addresses for purchase order and procurement communications",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

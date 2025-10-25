@@ -1,0 +1,335 @@
+{
+  "tableName": "Inventory",
+  "description": "Current inventory positions by location and SKU",
+  "columns": [
+    {
+      "columnName": "Inventory ID",
+      "description": "Unique identifier for the inventory record",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "INV-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Stock Keeping Unit, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "Product name, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "61c18b38-f95d-48c0-a9da-c6e1557e459b",
+          "name": "Description"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Location Name",
+      "description": "Warehouse/location name, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Location ID",
+      "description": "Warehouse/location identifier, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "358fadc8-06ac-49d1-92ad-33fd6e5a679e",
+          "name": "Location ID"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "UOM",
+      "description": "Unit of measure for inventory tracking, references UoM table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "bfcf6283-b08d-4a08-b00c-f5346fe21fa7",
+          "name": "UoM"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Scheduled",
+      "description": "Expected incoming quantity from purchase orders and work orders",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "WIP",
+      "description": "Quantity actively manufactured through the WO process",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "In Transit",
+      "description": "Quantity currently in transit between locations from transfer orders or inbound shipments",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "On Hand",
+      "description": "Current on-hand inventory quantity",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Committed",
+      "description": "Calculated quantity committed to orders but not yet shipped",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Available",
+      "description": "Available to promise quantity for new sales orders (on-hand minus committed)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "UPC",
+      "description": "Universal Product Code reference, links to Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "8e5932e7-eb85-4c71-94a6-73b8de1594b2",
+          "name": "UPC"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Type",
+      "description": "Inventory type classification (e.g., Stock, Non-stock, Consignment)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "e9ce2b93-a3cb-435c-8580-bc2b053ada94",
+          "name": "SKU Type"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "On Hand - Formula",
+      "description": "Calculated on-hand quantity from transactions",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "On Hand Flag",
+      "description": "Indicator flag for positive on-hand inventory (>0)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Average Unit Cost at Location",
+      "description": "Calculated weighted average cost per unit at this location",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Inventory Value",
+      "description": "Calculated total value of inventory (quantity * average cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

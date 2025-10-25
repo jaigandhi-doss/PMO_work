@@ -61,6 +61,9 @@ class JavaScriptGenerator:
         # Required
         lines.append(f"{ind}  required: {str(column.required).lower()},")
 
+        # Order
+        lines.append(f"{ind}  order: {column.order},")
+
         # Lookup info
         if column.lookup_table:
             lines.append(

@@ -1,0 +1,162 @@
+{
+  "tableName": "Vendor Bill Helper Table",
+  "description": "Three-way match helper table for automated vendor bill validation and approval workflows",
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "Unique identifier for the validation record",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "SKU identifier for three-way matching",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Qty",
+      "description": "Quantity being validated in the match process",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Invoice",
+      "description": "Reference to the Vendor Bill being validated",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "68b23d63-e7ce-42ce-a8ff-f7683fd4d918",
+          "name": "Vendor Bill ID"
+        },
+        "table": {
+          "id": "998228da-c09e-4a41-96be-7de6f9aa0418",
+          "name": "Vendor Bills"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Invoice Date",
+      "description": "Date from the vendor invoice for matching",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "5f72ef55-90d4-4e69-a804-3d91c17b4d1f",
+          "name": "Invoice Issue Date"
+        },
+        "table": {
+          "id": "998228da-c09e-4a41-96be-7de6f9aa0418",
+          "name": "Vendor Bills"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Status",
+      "description": "Validation status from three-way match process",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "96e14cec-9b63-495a-b031-2bb834fac98a",
+          "name": "Status"
+        },
+        "table": {
+          "id": "998228da-c09e-4a41-96be-7de6f9aa0418",
+          "name": "Vendor Bills"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "PO",
+      "description": "Reference to the Purchase Order for matching",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "82aed5a4-f4fe-4606-be8a-9e9fe0d5af17",
+          "name": "PO ID"
+        },
+        "table": {
+          "id": "219a491b-cca5-4ad9-8d34-138d1c56ec5c",
+          "name": "Purchase Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Created at",
+      "description": "",
+      "type": "DATE_TIME",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

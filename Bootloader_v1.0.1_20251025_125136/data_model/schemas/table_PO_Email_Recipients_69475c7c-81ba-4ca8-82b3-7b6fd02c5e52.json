@@ -1,0 +1,74 @@
+{
+  "tableName": "PO Email Recipients",
+  "description": "Email distribution list for purchase order notifications and vendor communications",
+  "columns": [
+    {
+      "columnName": "Full Name",
+      "description": "Recipient name from Entity or contact records",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ac4e5488-19c4-4d47-9c72-eac284e0cec2",
+          "name": "Full Name"
+        },
+        "table": {
+          "id": "acfb99e8-a3c5-4b91-82dd-fb110af4f972",
+          "name": "Contacts"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Email",
+      "description": "Email address from Entity or contact records",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1a0e2d80-a49b-40b4-a8f9-b8705ddc33a1",
+          "name": "Email"
+        },
+        "table": {
+          "id": "acfb99e8-a3c5-4b91-82dd-fb110af4f972",
+          "name": "Contacts"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Recepient Type",
+      "description": "Type of recipient (e.g. 'To' 'CC' 'BCC')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "To",
+        "CC",
+        "BCC"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

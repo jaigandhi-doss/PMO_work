@@ -1,0 +1,127 @@
+{
+  "tableName": "Returns",
+  "description": "Customer return authorizations for reverse logistics and credit processing",
+  "columns": [
+    {
+      "columnName": "Return ID",
+      "description": "Unique identifier for the returns",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "RO-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Return Status",
+      "description": "Status of the return (e.g. 'Authorized' 'In Transit' 'Received' 'Processed')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Processing",
+        "Shipped",
+        "Received"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SO Customer Order ID",
+      "description": "Reference to the original Sales Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c012992b-a3a6-43ca-931d-1c07a18225a9",
+          "name": "SO Customer Order ID"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Creation Date",
+      "description": "Date the return order was created",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Customer",
+      "description": "Reference to the customer Entity making the return",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "aa0d67a6-07da-4d46-86e3-d8d44016d6f5",
+          "name": "Customer"
+        },
+        "table": {
+          "id": "50687331-44ff-42f3-b152-2eab5c6ef41f",
+          "name": "Sales Orders"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "Reference to the Entity location receiving the return",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    }
+  ]
+}

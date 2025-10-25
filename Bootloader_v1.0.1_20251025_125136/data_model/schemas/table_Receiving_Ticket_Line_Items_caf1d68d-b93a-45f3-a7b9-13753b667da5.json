@@ -1,0 +1,530 @@
+{
+  "tableName": "Receiving Ticket Line Items",
+  "description": "Enhanced receiving ticket line items with lot tracking and cost allocation features",
+  "columns": [
+    {
+      "columnName": "RT Line Items ID",
+      "description": "Unique identifier for the receiving ticket line",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "RT-LI-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Reference to the SKU being received",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4ad63492-a662-4727-874d-c720aaeac621",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "7dce020f-0936-46fd-89ca-a84003e8083d",
+          "name": "SKUs"
+        },
+        "group": 8
+      }
+    },
+    {
+      "columnName": "Lot",
+      "description": "Reference to Lot Management for lot tracking",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d5beea10-b798-46ec-8df5-50e75c4376f6",
+          "name": "Lot ID"
+        },
+        "table": {
+          "id": "524b808f-fbe3-49e6-b0bb-9c084cff7251",
+          "name": "Inventory Lots"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Primary Reference ID",
+      "description": "Primary document reference (PO# WO# TO# or RO#)",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Reference Transaction",
+      "description": "Type of receipt (e.g. 'Purchase' 'Transfer' 'Production' 'Return')",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Transfer Order",
+        "Outbound Shipment",
+        "Manual Adjustment",
+        "Sales Order",
+        "Work Order",
+        "Purchase Order",
+        "Fulfillment Order",
+        "Receiving Ticket",
+        "Inbound Shipment",
+        "Return Order"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "Reference to the Entity location receiving goods",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "06ff6b88-f621-486e-a955-c2700fb46887",
+          "name": "Name"
+        },
+        "table": {
+          "id": "95cfff62-a804-4393-b3a8-63c72279e432",
+          "name": "Locations"
+        },
+        "group": 9
+      }
+    },
+    {
+      "columnName": "Date",
+      "description": "Date and time of receipt",
+      "type": "DATE_TIME",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Received Quantity",
+      "description": "Actual quantity received per receiving event",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Unit Cost",
+      "description": "Final calculated unit cost including all cost components",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Receiving Ticket ID",
+      "description": "Reference to the parent Receiving Ticket",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "8e36ca34-44ed-474c-9330-78029ab23a85",
+          "name": "Receiving Ticket ID"
+        },
+        "table": {
+          "id": "08f4ab44-2f42-4d42-ae2b-46afaf270419",
+          "name": "Receiving Tickets"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Receiving Ticket Status",
+      "description": "Status of the parent receiving ticket",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6d1ed342-46bf-420c-b48c-ec45b1bc3a5e",
+          "name": "Receiving Ticket Status"
+        },
+        "table": {
+          "id": "08f4ab44-2f42-4d42-ae2b-46afaf270419",
+          "name": "Receiving Tickets"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Purchase Order ID",
+      "description": "Reference to Purchase Order if vendor receipt",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "82aed5a4-f4fe-4606-be8a-9e9fe0d5af17",
+          "name": "PO ID"
+        },
+        "table": {
+          "id": "219a491b-cca5-4ad9-8d34-138d1c56ec5c",
+          "name": "Purchase Orders"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "PO Unit Cost",
+      "description": "Unit cost from the purchase order",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "PO Received Cost",
+      "description": "Total cost for quantity received from PO",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "IN Shipment ID",
+      "description": "Reference to the inbound shipment",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1692faea-c27a-4fb5-801c-09871db97cfd",
+          "name": "IS ID"
+        },
+        "table": {
+          "id": "58f48e90-97f3-4efc-a333-61da0cbce671",
+          "name": "Inbound Shipments"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Allocated Shipment Cost",
+      "description": "Shipment costs allocated to this line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipment Unit Cost",
+      "description": "Calculated unit cost including allocated shipment costs",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Transfer ID",
+      "description": "Reference to Transfer Order if transfer receipt",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "fbd3d699-066e-4a68-9130-7d4c871cf89e",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "21216581-0b54-4fc7-84b9-b8f8161e3a33",
+          "name": "Transfers"
+        },
+        "group": 10
+      }
+    },
+    {
+      "columnName": "Return ID",
+      "description": "Reference to Return Order if customer return",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a3ae5617-0548-4182-b487-7c47c5deaa0d",
+          "name": "Return ID"
+        },
+        "table": {
+          "id": "7ea953a0-ed6b-4f10-8359-c404e92d6513",
+          "name": "Returns"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Work Order ID",
+      "description": "Reference to Work Order if production receipt",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "b02f8017-69c0-4a20-96d1-60c12a9f61e0",
+          "name": "WO ID"
+        },
+        "table": {
+          "id": "b75daae0-2c59-44df-90e5-948b7cef05a1",
+          "name": "Work Orders"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "WO Unit Cost",
+      "description": "Unit cost value derived from underlying transaction",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "WO Quantity [Deprecated]",
+      "description": "Quantity from work order production if applicable",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "WO Percentage Completed [Deprecated]",
+      "description": "Percentage of work order completed at receipt",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "WO Output Unit Cost [Deprecated]",
+      "description": "Calculated unit cost from work order production",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Total Manufactured Cost",
+      "description": "Total cost from manufacturing if WO receipt",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Adjustment ID",
+      "description": "Reference to Manual Adjustment if quantity was adjusted",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6bbb7800-0ad0-43d1-8042-e1772e285dc4",
+          "name": "Adjustment ID"
+        },
+        "table": {
+          "id": "b4c8f19a-f3f8-42d3-960a-8de5ec17b6ff",
+          "name": "Manual Adjustments"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Adjustment Unit Cost",
+      "description": "Cost adjustment per unit if applicable",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Expiration Date",
+      "description": "Expiration date for the received lot if applicable",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

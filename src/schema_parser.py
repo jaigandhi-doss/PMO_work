@@ -332,7 +332,8 @@ class SchemaParser:
                 name=col_data.get('name', ''),
                 slug=col_data.get('slug'),
                 type=column_type,
-                is_nullable=is_nullable
+                is_nullable=is_nullable,
+                order=col_data.get('order', 0)
             )
 
             # Extract enum options if present

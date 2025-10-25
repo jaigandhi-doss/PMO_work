@@ -1,0 +1,1528 @@
+{
+  "tables": {
+    "Contacts": {
+      "columns": {
+        "Contact ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Email": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "First Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Full Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Last Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Location(s)": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Locations",
+          "lookup_table": "Locations",
+          "lookup_column": "Name"
+        },
+        "Middle Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Organization": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "Phone": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Role": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Sales, Finance, Operations, General, Logistics, Billing}",
+          "enum_options": [
+            "Sales",
+            "Finance",
+            "Operations",
+            "General",
+            "Logistics",
+            "Billing"
+          ]
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Active, Inactive}",
+          "enum_options": [
+            "Active",
+            "Inactive"
+          ]
+        },
+        "Title": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Countries": {
+      "columns": {
+        "Address Format": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Business Hours": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Country": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Country Calling Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Currency Code": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Currency Symbol": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Symbol ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Symbol"
+        },
+        "Date Format": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Default for Organization": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "ISO 3 Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "ISO Code": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Language": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Phone Number Format": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Postal Code Format": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Active, Inactive}",
+          "enum_options": [
+            "Active",
+            "Inactive"
+          ]
+        },
+        "Tax ID Format": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Time Zone": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Week Start Day": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Currencies": {
+      "columns": {
+        "Currency Code": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Currency ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Currency Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Default for Org": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Active, Inactive}",
+          "enum_options": [
+            "Active",
+            "Inactive"
+          ]
+        },
+        "Symbol": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Departments": {
+      "columns": {
+        "Department Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Department ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Department Name": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Active, Inactive}",
+          "enum_options": [
+            "Active",
+            "Inactive"
+          ]
+        }
+      },
+      "parent_table": null
+    },
+    "Employee Directory": {
+      "columns": {
+        "Date Joined": {
+          "type": "DATE",
+          "required": false,
+          "description": "DATE (YYYY-MM-DD)"
+        },
+        "Date of Birth": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Department": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Department Name ON Departments",
+          "lookup_table": "Departments",
+          "lookup_column": "Department Name"
+        },
+        "Doss User Account": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Email": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Employee ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "First Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Full Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Initials": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Last Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Location": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {HQ, Remote, Other}",
+          "enum_options": [
+            "HQ",
+            "Remote",
+            "Other"
+          ]
+        },
+        "Middle Initial": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Preferred Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Role": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Role Name ON Roles",
+          "lookup_table": "Roles",
+          "lookup_column": "Role Name"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Active, Inactive}",
+          "enum_options": [
+            "Active",
+            "Inactive"
+          ]
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Employee, Contractor, Other}",
+          "enum_options": [
+            "Employee",
+            "Contractor",
+            "Other"
+          ]
+        }
+      },
+      "parent_table": null
+    },
+    "Incoterms": {
+      "columns": {
+        "Description": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Incoterm": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Shipment Modes": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Land, Sea, Air}",
+          "enum_options": [
+            "Land",
+            "Sea",
+            "Air"
+          ]
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Visible, Not Visible}",
+          "enum_options": [
+            "Visible",
+            "Not Visible"
+          ]
+        },
+        "Transfer of Risk": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Locations": {
+      "columns": {
+        "Billing Address (Full)": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Address 1": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Address 2": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Attention": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing City": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Country": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Country ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "Country"
+        },
+        "Billing Country (ISO)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ISO Code ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "ISO Code"
+        },
+        "Billing Postal Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing State/Province": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Channel Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Channel Name ON Sales Channels",
+          "lookup_table": "Sales Channels",
+          "lookup_column": "Channel Name"
+        },
+        "Channel Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Channel Type ON Sales Channels",
+          "lookup_table": "Sales Channels",
+          "lookup_column": "Channel Type"
+        },
+        "Default Billing Contact(s)": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Email ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Email"
+        },
+        "Default Currency": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Default Discount Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Default Freight Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Incoterm ON Incoterms",
+          "lookup_table": "Incoterms",
+          "lookup_column": "Incoterm"
+        },
+        "Default Logistic(s) Contacts": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Email ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Email"
+        },
+        "Default Payment Method": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {ACH, Wire Transfer, Credit Card}",
+          "enum_options": [
+            "ACH",
+            "Wire Transfer",
+            "Credit Card"
+          ]
+        },
+        "Default Payment Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Default Procurement Contact(s)": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Full Name ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Full Name"
+        },
+        "Default Sales Contact(s)": {
+          "type": "ARRAY<LOOKUP>",
+          "required": false,
+          "description": "LOOKUP TO: Full Name ON Contacts",
+          "lookup_table": "Contacts",
+          "lookup_column": "Full Name"
+        },
+        "Default Shipping/Handling Instructions": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Discount Terms (Days)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Days for Calculation ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Days for Calculation"
+        },
+        "Discount Terms (Percent)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Discount Percentage ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Discount Percentage"
+        },
+        "Is Inventory Location": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Location ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Parent Organization ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Org Code ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Org Code"
+        },
+        "Parent Organization Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "Parent Organization Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Type ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Type"
+        },
+        "Payment Terms (Days)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Days for Calculation ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Days for Calculation"
+        },
+        "Price Tier": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Price Tier Name ON Sale Price Tiers",
+          "lookup_table": "Sale Price Tiers",
+          "lookup_column": "Price Tier Name"
+        },
+        "Procurement Email(s)": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Address (Full)": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Address 1": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Address 2": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Attention": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping City": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping Country": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Country ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "Country"
+        },
+        "Shipping Country (ISO)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ISO Code ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "ISO Code"
+        },
+        "Shipping Postal Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Shipping State/Province": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Active, Former}",
+          "enum_options": [
+            "Active",
+            "Former"
+          ]
+        }
+      },
+      "parent_table": null
+    },
+    "Organizations": {
+      "columns": {
+        "Billing Address 1": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Address 2": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing City": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing Country": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Country ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "Country"
+        },
+        "Billing Country (ISO Code)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ISO Code ON Countries",
+          "lookup_table": "Countries",
+          "lookup_column": "ISO Code"
+        },
+        "Billing Post Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing State/Province": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Billing: ATTN": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Channel Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Channel Name ON Sales Channels",
+          "lookup_table": "Sales Channels",
+          "lookup_column": "Channel Name"
+        },
+        "Channel Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Channel Type ON Sales Channels",
+          "lookup_table": "Sales Channels",
+          "lookup_column": "Channel Type"
+        },
+        "Created At": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Created By": {
+          "type": "USER",
+          "required": false,
+          "description": "USER"
+        },
+        "Currency": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Currency Code ON Currencies",
+          "lookup_table": "Currencies",
+          "lookup_column": "Currency Code"
+        },
+        "Default Freight/Incoterms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Incoterm ON Incoterms",
+          "lookup_table": "Incoterms",
+          "lookup_column": "Incoterm"
+        },
+        "Default Payment Method": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {ACH, Wire Transfer, Credit Card}",
+          "enum_options": [
+            "ACH",
+            "Wire Transfer",
+            "Credit Card"
+          ]
+        },
+        "Discount Terms": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Discount Terms (Days)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Days for Calculation ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Days for Calculation"
+        },
+        "Discount Terms (Percent)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Discount Percentage ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Discount Percentage"
+        },
+        "Legal Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Notes": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Org Code": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Organization ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Payment Terms": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Term ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Term"
+        },
+        "Payment Terms (Days)": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Days for Calculation ON Payment Terms",
+          "lookup_table": "Payment Terms",
+          "lookup_column": "Days for Calculation"
+        },
+        "Price Tier": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Price Tier Name ON Sale Price Tiers",
+          "lookup_table": "Sale Price Tiers",
+          "lookup_column": "Price Tier Name"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Active, Inactive, Pending Approval}",
+          "enum_options": [
+            "Active",
+            "Inactive",
+            "Pending Approval"
+          ]
+        },
+        "Tax ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Taxable": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Taxable, Exempt}",
+          "enum_options": [
+            "Taxable",
+            "Exempt"
+          ]
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Customer, Vendor, Co-Manufacturer, Warehouse, HQ, Other}",
+          "enum_options": [
+            "Customer",
+            "Vendor",
+            "Co-Manufacturer",
+            "Warehouse",
+            "HQ",
+            "Other"
+          ]
+        },
+        "Website": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Payment Terms": {
+      "columns": {
+        "Date Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Order Date, Shipping Date, Receiving Date, Invoice Date}",
+          "enum_options": [
+            "Order Date",
+            "Shipping Date",
+            "Receiving Date",
+            "Invoice Date"
+          ]
+        },
+        "Date for Discount Calculation": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Issue Date, Other}",
+          "enum_options": [
+            "Issue Date",
+            "Other"
+          ]
+        },
+        "Days for Calculation": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Discount Percentage": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Active, Inactive}",
+          "enum_options": [
+            "Active",
+            "Inactive"
+          ]
+        },
+        "Term": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Payment Term, Discount Term}",
+          "enum_options": [
+            "Payment Term",
+            "Discount Term"
+          ]
+        }
+      },
+      "parent_table": null
+    },
+    "Product Catalog": {
+      "columns": {
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Product Code": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Product Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Purchasing Matrix": {
+      "columns": {
+        "Cost": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Date Created": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "Description": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Expiration Date": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Is Active?": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "MOQ": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU / Cost / Vendor / MOQ": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Vendor": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Primary Vendor ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Primary Vendor"
+        }
+      },
+      "parent_table": null
+    },
+    "Roles": {
+      "columns": {
+        "Department": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Department Name ON Departments",
+          "lookup_table": "Departments",
+          "lookup_column": "Department Name"
+        },
+        "Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Role ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "Role Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Alias": {
+      "columns": {
+        "Entity": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Internal SKU": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "Name Alias": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "SKU Alias": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "Sales Channel": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Channel Name ON Sales Channels",
+          "lookup_table": "Sales Channels",
+          "lookup_column": "Channel Name"
+        },
+        "Type": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Label ON SKU Alias Types",
+          "lookup_table": "SKU Alias Types",
+          "lookup_column": "Label"
+        },
+        "UOM": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: UoM ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "UoM"
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Alias Types": {
+      "columns": {
+        "Label": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Pack Units": {
+      "columns": {
+        "Pack UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Pack UOM Code": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "UOM Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {Count}",
+          "enum_options": [
+            "Count"
+          ]
+        }
+      },
+      "parent_table": null
+    },
+    "SKU Types": {
+      "columns": {
+        "Inventory Tracked?": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Yes, No}",
+          "enum_options": [
+            "Yes",
+            "No"
+          ]
+        },
+        "Label": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "SKUs": {
+      "columns": {
+        "Allocate across Inventory ?": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "Base Quantity": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Calculated Standard Unit Cost (BOM)": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Description": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Dimensions UoM": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {in, mm}",
+          "enum_options": [
+            "in",
+            "mm"
+          ]
+        },
+        "Has BOM?": {
+          "type": "FORMULA",
+          "required": false,
+          "description": "FORMULA"
+        },
+        "Height": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Inventory Tracked": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Inventory Tracked? ON SKU Types",
+          "lookup_table": "SKU Types",
+          "lookup_column": "Inventory Tracked?"
+        },
+        "Lead Time (Days)": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Length": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Parent Product Code": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Product Code ON Product Catalog",
+          "lookup_table": "Product Catalog",
+          "lookup_column": "Product Code"
+        },
+        "Parent Product ID": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: ID ON Product Catalog",
+          "lookup_table": "Product Catalog",
+          "lookup_column": "ID"
+        },
+        "Primary Vendor": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Name ON Organizations",
+          "lookup_table": "Organizations",
+          "lookup_column": "Name"
+        },
+        "SKU": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "SKU Type": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: Label ON SKU Types",
+          "lookup_table": "SKU Types",
+          "lookup_column": "Label"
+        },
+        "Standard Unit Cost": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Status": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Pending, Active, Inactive}",
+          "enum_options": [
+            "Pending",
+            "Active",
+            "Inactive"
+          ]
+        },
+        "UPC": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "UoM": {
+          "type": "LOOKUP",
+          "required": true,
+          "description": "REQUIRED - LOOKUP TO: UOM Code ON UOM Conversions",
+          "lookup_table": "UOM Conversions",
+          "lookup_column": "UOM Code"
+        },
+        "Version": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Weight": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Weight UoM": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {lb, kg}",
+          "enum_options": [
+            "lb",
+            "kg"
+          ]
+        },
+        "Width": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        }
+      },
+      "parent_table": null
+    },
+    "Sale Price Matrix": {
+      "columns": {
+        "Date Created": {
+          "type": "DATE_TIME",
+          "required": false,
+          "description": "DATE_TIME"
+        },
+        "ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Name": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Description ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Description"
+        },
+        "Price": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Price Tier": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Price Tier Name ON Sale Price Tiers",
+          "lookup_table": "Sale Price Tiers",
+          "lookup_column": "Price Tier Name"
+        },
+        "Product Code": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: Parent Product Code ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "Parent Product Code"
+        },
+        "SKU": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: SKU ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "SKU"
+        },
+        "SKU / Price / Tier": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Status": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "UOM": {
+          "type": "LOOKUP",
+          "required": false,
+          "description": "LOOKUP TO: UoM ON SKUs",
+          "lookup_table": "SKUs",
+          "lookup_column": "UoM"
+        }
+      },
+      "parent_table": null
+    },
+    "Sale Price Tiers": {
+      "columns": {
+        "Price Tier Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "Sales Channels": {
+      "columns": {
+        "Amazon Marketplace ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Amazon Seller ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Channel ID": {
+          "type": "ID",
+          "required": false,
+          "description": "ID"
+        },
+        "Channel Name": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Channel Type": {
+          "type": "ENUM",
+          "required": false,
+          "description": "ENUM: {D2C, B2B}",
+          "enum_options": [
+            "D2C",
+            "B2B"
+          ]
+        },
+        "Shopify Store ID": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        }
+      },
+      "parent_table": null
+    },
+    "UOM Conversions": {
+      "columns": {
+        "Base UOM": {
+          "type": "STRING",
+          "required": false,
+          "description": "TEXT"
+        },
+        "Conversion Factor": {
+          "type": "NUMBER",
+          "required": false,
+          "description": "NUMBER"
+        },
+        "Decimal Places": {
+          "type": "NUMBER",
+          "required": true,
+          "description": "REQUIRED - NUMBER"
+        },
+        "Is Active": {
+          "type": "BOOLEAN",
+          "required": true,
+          "description": "REQUIRED - TRUE/FALSE"
+        },
+        "UOM Code": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "UOM ID": {
+          "type": "ID",
+          "required": true,
+          "description": "REQUIRED - ID"
+        },
+        "UOM Name": {
+          "type": "STRING",
+          "required": true,
+          "description": "REQUIRED - TEXT"
+        },
+        "UOM Type": {
+          "type": "ENUM",
+          "required": true,
+          "description": "REQUIRED - ENUM: {Weight, Volume, Length, Area, Count, Time, Other}",
+          "enum_options": [
+            "Weight",
+            "Volume",
+            "Length",
+            "Area",
+            "Count",
+            "Time",
+            "Other"
+          ]
+        }
+      },
+      "parent_table": null
+    }
+  },
+  "dependencies": {
+    "Contacts": [
+      "Locations",
+      "Organizations"
+    ],
+    "Countries": [
+      "Currencies"
+    ],
+    "Employee Directory": [
+      "Departments",
+      "Roles"
+    ],
+    "Locations": [
+      "Contacts",
+      "Countries",
+      "Currencies",
+      "Incoterms",
+      "Organizations",
+      "Payment Terms",
+      "Sale Price Tiers",
+      "Sales Channels"
+    ],
+    "Organizations": [
+      "Countries",
+      "Currencies",
+      "Incoterms",
+      "Payment Terms",
+      "Sale Price Tiers",
+      "Sales Channels"
+    ],
+    "Purchasing Matrix": [
+      "SKUs"
+    ],
+    "Roles": [
+      "Departments"
+    ],
+    "SKU Alias": [
+      "Organizations",
+      "SKU Alias Types",
+      "SKUs",
+      "Sales Channels"
+    ],
+    "SKUs": [
+      "Organizations",
+      "Product Catalog",
+      "SKU Types",
+      "UOM Conversions"
+    ],
+    "Sale Price Matrix": [
+      "SKUs",
+      "Sale Price Tiers"
+    ]
+  },
+  "metadata": {
+    "table_count": 21,
+    "column_count": 223
+  }
+}

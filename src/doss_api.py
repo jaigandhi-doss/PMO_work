@@ -153,6 +153,7 @@ class DossAPI:
       type
       innerType
       isNullable
+      order
       lookupColumn {
         id
         name
