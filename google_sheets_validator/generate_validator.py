@@ -68,6 +68,20 @@ def main():
         help='Output directory (default: data model directory)'
     )
 
+    parser.add_argument(
+        '--include-dependencies',
+        action='store_true',
+        default=True,
+        help='Automatically include tables that selected tables look up to (default: True)'
+    )
+
+    parser.add_argument(
+        '--no-dependencies',
+        dest='include_dependencies',
+        action='store_false',
+        help='Do NOT include lookup dependencies (only specified tables)'
+    )
+
     args = parser.parse_args()
 
     # Validate data model directory
@@ -99,7 +113,7 @@ def main():
 
     # Generate validator
     try:
-        generate_validator(data_model_dir, output_dir, table_filter)
+        generate_validator(data_model_dir, output_dir, table_filter, args.include_dependencies)
         print(f"\n✅ Success! Validator generated in {output_dir}")
         print(f"\nNext steps:")
         print(f"  1. Read setup instructions: {output_dir}/google_sheets_setup_instructions.md")
@@ -114,7 +128,33 @@ def main():
         sys.exit(1)
 
 
-def generate_validator(data_model_dir: Path, output_dir: Path, table_filter: set = None):
+def expand_with_dependencies(initial_tables: set, dependencies: dict) -> set:
+    """
+    Expand a set of tables to include all their transitive dependencies
+
+    Args:
+        initial_tables: Set of initial table names
+        dependencies: Dictionary mapping table -> list of dependencies
+
+    Returns:
+        Expanded set including all transitive dependencies
+    """
+    expanded = set(initial_tables)
+    to_process = list(initial_tables)
+
+    while to_process:
+        table = to_process.pop()
+        deps = dependencies.get(table, [])
+
+        for dep in deps:
+            if dep not in expanded:
+                expanded.add(dep)
+                to_process.append(dep)
+
+    return expanded
+
+
+def generate_validator(data_model_dir: Path, output_dir: Path, table_filter: set = None, include_dependencies: bool = True):
     """
     Main validator generation logic
 
@@ -122,11 +162,33 @@ def generate_validator(data_model_dir: Path, output_dir: Path, table_filter: set
         data_model_dir: Path to extracted data model
         output_dir: Path to write output files
         table_filter: Optional set of table names to include
+        include_dependencies: If True, automatically include tables that selected tables depend on
     """
     print("="*70)
     print("GOOGLE SHEETS VALIDATOR GENERATOR")
     print("="*70)
     print()
+
+    # If table filter is specified and we should include dependencies, expand it first
+    if table_filter and include_dependencies:
+        print("Expanding table filter to include dependencies...")
+
+        # Parse full schema first to extract dependencies
+        temp_parser = DataModelSchemaParser(data_model_dir)
+        all_tables = temp_parser.parse(table_filter=None)
+        all_dependencies = DependencyAnalyzer.extract_dependencies(all_tables)
+
+        # Expand table filter with transitive dependencies
+        expanded_filter = expand_with_dependencies(table_filter, all_dependencies)
+
+        print(f"  Initial tables: {len(table_filter)}")
+        print(f"  With dependencies: {len(expanded_filter)}")
+        if len(expanded_filter) > len(table_filter):
+            added = expanded_filter - table_filter
+            print(f"  Added dependencies: {', '.join(sorted(added))}")
+        print()
+
+        table_filter = expanded_filter
 
     # Parse schema
     parser = DataModelSchemaParser(data_model_dir)

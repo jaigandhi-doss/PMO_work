@@ -83,7 +83,7 @@ function validateAllTables() {
     } else {
       ui.alert(
         `⚠️ Validation Failed`,
-        `Found ${errors.length} error(s). See "Validation Errors" tab for details.`,
+        `Found ${errors.length} error(s). See "Validation Issues" tab for details.`,
         ui.ButtonSet.OK
       );
     }
@@ -547,14 +547,14 @@ function buildLookupDatasets() {
 // ============================================================================
 
 /**
- * Write errors to Validation Errors sheet
+ * Write errors to Validation Issues sheet
  */
 function writeErrorsToSheet(errors) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName('Validation Errors');
+  let sheet = ss.getSheetByName('Validation Issues');
 
   if (!sheet) {
-    sheet = ss.insertSheet('Validation Errors');
+    sheet = ss.insertSheet('Validation Issues');
   } else {
     sheet.clear();
   }
@@ -773,6 +773,167 @@ function updateProgressMessage(sheet, message) {
 }
 
 // ============================================================================
+// AUTO-SETUP
+// ============================================================================
+
+/**
+ * Automatically create all table tabs with headers and type hints
+ * Called when user clicks "Setup Tables" in menu
+ */
+function setupAllTables() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ui = SpreadsheetApp.getUi();
+
+  // Confirm with user
+  const response = ui.alert(
+    'Setup Tables',
+    `This will create ${Object.keys(SCHEMA).length} table tabs with headers and type hints.\n\n` +
+    'Existing tabs will NOT be modified.\n\n' +
+    'Continue?',
+    ui.ButtonSet.YES_NO
+  );
+
+  if (response !== ui.Button.YES) {
+    return;
+  }
+
+  const progressSheet = showProgressMessage('Setting up tables...');
+  let tabsCreated = 0;
+  let tabsSkipped = 0;
+
+  try {
+    // Create table tabs
+    for (const tableName in SCHEMA) {
+      updateProgressMessage(progressSheet, `Creating tab: ${tableName}...`);
+
+      // Check if sheet already exists
+      let sheet = ss.getSheetByName(tableName);
+      if (sheet) {
+        tabsSkipped++;
+        continue;
+      }
+
+      // Create new sheet
+      sheet = ss.insertSheet(tableName);
+
+      // Get schema
+      const tableSchema = SCHEMA[tableName];
+      const columns = Object.keys(tableSchema.columns);
+
+      // Row 1: Headers
+      const headers = columns;
+      if (headers.length > 0) {
+        sheet.getRange(1, 1, 1, headers.length)
+          .setValues([headers])
+          .setFontWeight('bold')
+          .setBackground('#f3f3f3')
+          .setHorizontalAlignment('center');
+      }
+
+      // Row 2: Type hints
+      const typeHints = columns.map(colName => {
+        const colSchema = tableSchema.columns[colName];
+        return colSchema.description || colSchema.type;
+      });
+
+      if (typeHints.length > 0) {
+        sheet.getRange(2, 1, 1, typeHints.length)
+          .setValues([typeHints])
+          .setFontColor('#666666')
+          .setFontStyle('italic')
+          .setBackground('#f9f9f9')
+          .setWrap(true);
+
+        // Protect type hint row (users can still edit, but with warning)
+        const protection = sheet.getRange(2, 1, 1, typeHints.length).protect();
+        protection.setDescription('Type hint row - for reference only');
+        protection.setWarningOnly(true);
+      }
+
+      // Row 3: Empty data row (for reference)
+      if (headers.length > 0) {
+        const emptyRow = new Array(headers.length).fill('');
+        sheet.getRange(3, 1, 1, headers.length).setValues([emptyRow]);
+      }
+
+      // Auto-resize columns
+      for (let i = 1; i <= headers.length; i++) {
+        sheet.autoResizeColumn(i);
+        // Set max width to 300px
+        if (sheet.getColumnWidth(i) > 300) {
+          sheet.setColumnWidth(i, 300);
+        }
+      }
+
+      // Freeze header row
+      sheet.setFrozenRows(1);
+
+      tabsCreated++;
+    }
+
+    // Create system tabs
+    updateProgressMessage(progressSheet, 'Creating system tabs...');
+
+    // Validation Issues tab
+    if (!ss.getSheetByName('Validation Issues')) {
+      const errorsSheet = ss.insertSheet('Validation Issues');
+      errorsSheet.getRange(1, 1)
+        .setValue('Click "Validate All Data" in the menu to run validation')
+        .setFontStyle('italic')
+        .setFontColor('#666666');
+      errorsSheet.setTabColor('#ff0000');
+      tabsCreated++;
+    }
+
+    // Upload Order tab
+    if (!ss.getSheetByName('Upload Order')) {
+      const orderSheet = ss.insertSheet('Upload Order');
+      orderSheet.getRange(1, 1)
+        .setValue('Click "Validate All Data" to generate upload order')
+        .setFontStyle('italic')
+        .setFontColor('#666666');
+      orderSheet.setTabColor('#0000ff');
+      tabsCreated++;
+    }
+
+    // Move system tabs to the front
+    const validationSheet = ss.getSheetByName('Validation Issues');
+    const orderSheet = ss.getSheetByName('Upload Order');
+    if (validationSheet) {
+      ss.setActiveSheet(validationSheet);
+      ss.moveActiveSheet(1);
+    }
+    if (orderSheet) {
+      ss.setActiveSheet(orderSheet);
+      ss.moveActiveSheet(2);
+    }
+
+    // Clean up progress sheet
+    if (progressSheet) {
+      ss.deleteSheet(progressSheet);
+    }
+
+    // Show success message
+    ui.alert(
+      '✅ Setup Complete!',
+      `Created ${tabsCreated} new tabs\n` +
+      `Skipped ${tabsSkipped} existing tabs\n\n` +
+      'You can now:\n' +
+      '1. Enter data in the table tabs (starting in row 3)\n' +
+      '2. Click "Validate All Data" when ready',
+      ui.ButtonSet.OK
+    );
+
+  } catch (error) {
+    if (progressSheet) {
+      ss.deleteSheet(progressSheet);
+    }
+    ui.alert('Error', `Setup failed: ${error.message}`, ui.ButtonSet.OK);
+    Logger.log('Setup error: ' + error.stack);
+  }
+}
+
+// ============================================================================
 // CUSTOM MENU
 // ============================================================================
 
@@ -782,10 +943,12 @@ function updateProgressMessage(sheet, message) {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('🔍 DOSS Migration')
-    .addItem('Validate All Data', 'validateAllTables')
+    .addItem('🔧 Setup Tables', 'setupAllTables')
+    .addSeparator()
+    .addItem('✅ Validate All Data', 'validateAllTables')
     .addSeparator()
     .addItem('Clear Error Highlighting', 'clearHighlighting')
-    .addItem('Clear Validation Errors', 'clearValidationErrors')
+    .addItem('Clear Validation Issues', 'clearValidationIssues')
     .addSeparator()
     .addItem('About', 'showAbout')
     .addToUi();
@@ -812,17 +975,17 @@ function clearHighlighting() {
 }
 
 /**
- * Clear validation errors sheet
+ * Clear validation issues sheet
  */
-function clearValidationErrors() {
+function clearValidationIssues() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('Validation Errors');
+  const sheet = ss.getSheetByName('Validation Issues');
 
   if (sheet) {
     sheet.clear();
   }
 
-  SpreadsheetApp.getUi().alert('✅ Validation errors cleared');
+  SpreadsheetApp.getUi().alert('✅ Validation issues cleared');
 }
 
 /**
@@ -844,7 +1007,7 @@ This spreadsheet validates migration data against the DOSS schema.
 How to use:
 📋 Add data to table tabs
 ✅ Click "Validate All Data" in menu
-📊 Review errors in "Validation Errors" tab
+📊 Review errors in "Validation Issues" tab
 📤 Follow "Upload Order" tab for dependencies
 
 For support, contact DOSS team.`;
