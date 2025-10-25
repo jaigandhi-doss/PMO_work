@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Callable, Iterable
 
-from .commands import backfill, bootloader, copy_table, dummy_data, icons, migration, retrieve, setup
+from .commands import backfill, bootloader, copy_table, dummy_data, icons, migration, retrieve, setup, sheets_validator
 
 
 Handler = Callable[[argparse.Namespace], int]
@@ -28,6 +28,7 @@ def _iter_registrars() -> Iterable[Callable[[argparse._SubParsersAction], None]]
     yield dummy_data.register
     yield backfill.register
     yield migration.register
+    yield sheets_validator.register
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -1,7 +1,7 @@
 # Google Sheets Validator - Setup Instructions
 
 **Generated for**: Bootloader v1.0.2
-**Generated on**: 2025-10-25 10:54:42
+**Generated on**: 2025-10-25 11:23:02
 **Tables**: 18
 
 ## Quick Start

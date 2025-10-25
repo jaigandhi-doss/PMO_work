@@ -2,7 +2,7 @@
  * DOSS Migration Validator - Google Apps Script
  *
  * Auto-generated validator for: Bootloader v1.0.2
- * Generated on: 2025-10-25 10:54:42
+ * Generated on: 2025-10-25 11:23:02
  * Version: 1.0.0
  *
  * This script validates migration data against a hardcoded DOSS schema.
@@ -1770,7 +1770,7 @@ const PARENT_CHILD_RELATIONSHIPS = {
 
 const METADATA = {
   organizationName: 'Bootloader v1.0.2',
-  generatedDate: '2025-10-25 10:54:42',
+  generatedDate: '2025-10-25 11:23:02',
   tableCount: 18,
   columnCount: 297,
   version: '1.0.0'
