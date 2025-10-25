@@ -1,0 +1,114 @@
+{
+  "tableName": "WO Status States",
+  "description": "This table track appropriate work order statuses and how they should change. [RF]",
+  "columns": [
+    {
+      "columnName": "Current Status",
+      "description": "Current work order statuses.",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Draft",
+        "Released",
+        "In Progress",
+        "On Hold",
+        "Complete",
+        "Cancelled",
+        "Closed"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Permissible Prior Status(es)",
+      "description": "Array of statuses that can transition to this status",
+      "type": "ARRAY",
+      "innerType": "ENUM",
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Draft",
+        "Released",
+        "In Progress",
+        "On Hold",
+        "Complete",
+        "Cancelled",
+        "Closed"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Permissible Future Status(es)",
+      "description": "Array of statuses this can transition to",
+      "type": "ARRAY",
+      "innerType": "ENUM",
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Draft",
+        "Released",
+        "In Progress",
+        "On Hold",
+        "Complete",
+        "Cancelled",
+        "Closed"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Error Message",
+      "description": "Custom error message displayed when invalid transition is attempted",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Initial State",
+      "description": "Flag indicating if this is a valid starting status for new work orders",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Terminal State",
+      "description": "Flag indicating if this is a final status (no further transitions allowed)",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

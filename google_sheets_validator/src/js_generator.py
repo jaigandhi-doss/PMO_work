@@ -4,7 +4,7 @@ Generate JavaScript code from Python schema objects
 
 import json
 from typing import Dict, List
-from .schema_parser import TableSchema, ColumnSchema
+from schema_parser import TableSchema, ColumnSchema
 
 
 class JavaScriptGenerator:

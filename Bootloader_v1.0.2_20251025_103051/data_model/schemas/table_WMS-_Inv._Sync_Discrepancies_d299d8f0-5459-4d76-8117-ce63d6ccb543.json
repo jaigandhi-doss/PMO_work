@@ -1,0 +1,172 @@
+{
+  "tableName": "WMS: Inv. Sync Discrepancies",
+  "description": "Table to manage inventory sync data mismatches for user review and resolution",
+  "columns": [
+    {
+      "columnName": "Discrepancy ID",
+      "description": "",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Discrepancy Type",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "SKU Not Found",
+        "SKU x Location Not Found",
+        "Other"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "3PL Sync Source",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "91e59ac1-a142-4456-8782-a5d04a0834cd",
+          "name": "Name"
+        },
+        "table": {
+          "id": "93037a72-f865-4c1c-a5fa-bda3b6b42249",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "[EXT] Synced SKU Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "[EXT] Synced Location Name",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Matched SKU",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "0414fbd0-9564-41f8-a619-39295e168668",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "13c3ba98-b105-4b46-8263-a0d0726dafa0",
+          "name": "Inventory"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Matched Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "0792105e-3168-4037-a94b-bb227d414caa",
+          "name": "Location Name"
+        },
+        "table": {
+          "id": "13c3ba98-b105-4b46-8263-a0d0726dafa0",
+          "name": "Inventory"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Resolution Status",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Unresolved",
+        "Resolved"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Reattempt Inventory Sync",
+      "description": "Triggers re-run of failed sync after user manually adds SKU and Location",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

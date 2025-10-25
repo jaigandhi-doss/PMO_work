@@ -1,0 +1,173 @@
+{
+  "tableName": "SKU Alias",
+  "description": "Maps external SKU identifiers from sales channels and vendors to internal SKUs for cross-system integration",
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "Unique identifier for the SKU alias mapping record",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "SAL-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU Alias",
+      "description": "External SKU identifier used by the sales channel or vendor system",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Name Alias",
+      "description": "Alternative product name or description used in external systems",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Internal SKU",
+      "description": "Reference to the internal SKU master record in the Product Catalog",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "979f69d5-c105-4d8e-977a-897981475455",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Type",
+      "description": "Reference to SKU Alias Types defining the category of this alias (e.g. vendor or channel)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "602c65c4-92a1-45bf-be59-8d63ddf5707d",
+          "name": "Label"
+        },
+        "table": {
+          "id": "0ca5666f-3db1-416e-97a7-d4cfe982d6ee",
+          "name": "SKU Alias Types"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Sales Channel",
+      "description": "Reference to the specific sales channel where this alias is used",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "885ee9f3-254d-42c6-ba60-ac68ab157cbc",
+          "name": "Channel Name"
+        },
+        "table": {
+          "id": "1a8047c4-be83-46bb-8430-5fa7e1f98e00",
+          "name": "Sales Channels"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Entity",
+      "description": "Reference to the Entity (vendor or customer organization) that uses this SKU alias",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f9692d84-dc94-40e2-a70c-13f95465582b",
+          "name": "Name"
+        },
+        "table": {
+          "id": "7faba3eb-b55c-4200-a4e0-015c30530cdd",
+          "name": "Organizations"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "UOM",
+      "description": "Reference to the unit of measure associated with this alias mapping",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c8237a7a-f9a2-4f58-a75a-5a23b4dbd85b",
+          "name": "UoM"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

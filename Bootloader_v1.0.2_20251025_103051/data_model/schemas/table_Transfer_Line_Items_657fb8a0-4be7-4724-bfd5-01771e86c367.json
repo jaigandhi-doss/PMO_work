@@ -1,0 +1,229 @@
+{
+  "tableName": "Transfer Line Items",
+  "description": "Line items for transfer orders with quantities and fulfillment status tracking",
+  "columns": [
+    {
+      "columnName": "SKU",
+      "description": "Reference to the SKU being transferred",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "979f69d5-c105-4d8e-977a-897981475455",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "Product name from SKU master",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1bace784-729a-482a-92a6-aa94988140c5",
+          "name": "Description"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Transferred Quantity",
+      "description": "Requested quantity to transfer",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Unit Cost",
+      "description": "Cost per unit for inventory valuation during transfer",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "Reference to the source location from parent transfer",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "2d2b7bf7-8571-416e-91c0-b001405d829e",
+          "name": "Ship From Location"
+        },
+        "table": {
+          "id": "10ac9e70-91e8-4366-8028-f2aa2f5c3871",
+          "name": "Transfers"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Committed Quantity",
+      "description": "Calculated quantity committed from source inventory",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipped Quantity",
+      "description": "Calculated quantity that has been shipped",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "In Transit Quantity",
+      "description": "Calculated quantity currently in transit",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "Reference to the destination location from parent transfer",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "98d42588-bbae-4bf8-8bd5-74242d2a0950",
+          "name": "Ship To Location"
+        },
+        "table": {
+          "id": "10ac9e70-91e8-4366-8028-f2aa2f5c3871",
+          "name": "Transfers"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Scheduled Quantity",
+      "description": "Calculated quantity scheduled for transfer",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Received Quantity",
+      "description": "Calculated quantity received at destination",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Transfer ID",
+      "description": "Reference to the parent Transfer Order",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "34dfebf3-b7e5-4ed5-a32a-838ef273f293",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "10ac9e70-91e8-4366-8028-f2aa2f5c3871",
+          "name": "Transfers"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

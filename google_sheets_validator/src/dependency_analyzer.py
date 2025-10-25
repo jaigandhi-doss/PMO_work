@@ -3,7 +3,7 @@ Analyze table dependencies from lookup relationships
 """
 
 from typing import Dict, List, Set
-from .schema_parser import TableSchema
+from schema_parser import TableSchema
 
 
 class DependencyAnalyzer:

@@ -1,0 +1,212 @@
+{
+  "tableName": "Bill of Materials",
+  "description": "Bill of Materials (BOM) components and quantities for production planning and costing",
+  "columns": [
+    {
+      "columnName": "SKU",
+      "description": "Reference to the component SKU",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "979f69d5-c105-4d8e-977a-897981475455",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "Component name from SKU master",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1bace784-729a-482a-92a6-aa94988140c5",
+          "name": "Description"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Quantity",
+      "description": "Required quantity of component per parent unit",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "UOM",
+      "description": "Unit of measure for the component quantity",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "c8237a7a-f9a2-4f58-a75a-5a23b4dbd85b",
+          "name": "UoM"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Standard Cost",
+      "description": "Standard cost from component SKU",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a4ee4ef3-ca1f-4042-8f4c-ab6b3529add3",
+          "name": "Standard Unit Cost"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Parent SKU",
+      "description": "Immediate SKU being produced",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "979f69d5-c105-4d8e-977a-897981475455",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Line Total - Standard",
+      "description": "Calculated standard cost (quantity \u221a\u00f3 standard cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Stock Units / Component",
+      "description": "Conversion factor to stock keeping units",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Stock Keeping Unit Qty",
+      "description": "Calculated quantity in stock keeping units",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Type",
+      "description": "Classification of BOM component type from SKU Types",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "e117d91a-c4d1-48fc-9bf2-598564dfbbd8",
+          "name": "SKU Type"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

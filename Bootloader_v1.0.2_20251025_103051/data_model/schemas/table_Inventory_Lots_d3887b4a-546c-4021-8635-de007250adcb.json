@@ -1,0 +1,450 @@
+{
+  "tableName": "Inventory Lots",
+  "description": "Lot/batch tracking for inventory with costs and traceability",
+  "columns": [
+    {
+      "columnName": "Lot ID",
+      "description": "Unique identifier for the inventory lot",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "LOT-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Stock Keeping Unit for this lot, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "979f69d5-c105-4d8e-977a-897981475455",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Name",
+      "description": "Product name for this lot, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1bace784-729a-482a-92a6-aa94988140c5",
+          "name": "Description"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 7
+      }
+    },
+    {
+      "columnName": "Created At",
+      "description": "Date lot was created",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Expiration Date",
+      "description": "Expiry Date for lot, if applicable",
+      "type": "DATE",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Quantity Received",
+      "description": "Initial quantity received into this lot",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Quantity Consumed",
+      "description": "Calculated quantity consumed from this lot",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Quantity Available",
+      "description": "Calculated remaining quantity in lot (received - consumed)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Primary Reference ID",
+      "description": "Main reference document for lot creation (PO#, WO#, etc.)",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Reference Transaction",
+      "description": "Type of transaction that created the lot (e.g., Purchase, Production, Transfer, Return)",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Item Receipt",
+        "Work Order",
+        "Transfer Order",
+        "Sales Order",
+        "Manual Adjustment",
+        "Outbound Shipment",
+        "Inbound Shipment",
+        "Return Order",
+        "Purchase Order",
+        "Fulfillment Order",
+        "Receiving Ticket"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Landed Unit Cost",
+      "description": "Final landed cost per unit for lot valuation. This will use the override value if provided",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "System Landed Unit Cost",
+      "description": "Computed landed cost from Doss' receiving and production module",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Initial Lot Total Value",
+      "description": "Original value of the lot when received (qty * landed cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Current Lot Total Value",
+      "description": "Current value of remaining lot quantity (available * landed cost)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "[OVERRIDE] Landed Unit Cost",
+      "description": "Manual override for landed unit cost calculation",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "PO ID",
+      "description": "PO reference if lot created from purchasing",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "8e4dd996-7a75-4e6d-85e8-f184a31d19a1",
+          "name": "PO ID"
+        },
+        "table": {
+          "id": "0572f1ea-790d-4cc8-89c6-9441a106ebc4",
+          "name": "Purchase Orders"
+        },
+        "group": 8
+      }
+    },
+    {
+      "columnName": "RT ID",
+      "description": "Receiving document reference for lot creation",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6e48199d-ae0d-4e11-b9f1-c897f7edb1da",
+          "name": "Receiving Ticket ID"
+        },
+        "table": {
+          "id": "ea00a03c-5759-44d6-9538-d4f6b484fe27",
+          "name": "Receiving Tickets"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "WO ID",
+      "description": "Work order reference if lot created from production",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "41325ba9-3732-47f6-8280-8a241c682f69",
+          "name": "WO ID"
+        },
+        "table": {
+          "id": "15315fe6-2ca8-4b06-b638-3fa4ba3a53c7",
+          "name": "Work Orders"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Transfer ID",
+      "description": "Transfer order reference if lot created from transfer",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "34dfebf3-b7e5-4ed5-a32a-838ef273f293",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "10ac9e70-91e8-4366-8028-f2aa2f5c3871",
+          "name": "Transfers"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Return ID",
+      "description": "Return Merchandise Authorization reference if lot from customer return",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6f4d8746-d88e-4af1-9e8e-453f703d0884",
+          "name": "Return ID"
+        },
+        "table": {
+          "id": "a86e2885-8921-4ad8-912e-64f1560209d6",
+          "name": "Returns"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Inventory ID",
+      "description": "Link to inventory position record",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "d0c5a8cb-5d59-4e62-9a9d-343e47aa9216",
+          "name": "Inventory ID"
+        },
+        "table": {
+          "id": "13c3ba98-b105-4b46-8263-a0d0726dafa0",
+          "name": "Inventory"
+        },
+        "group": 6
+      }
+    },
+    {
+      "columnName": "Location Name",
+      "description": "Warehouse location name, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "91e59ac1-a142-4456-8782-a5d04a0834cd",
+          "name": "Name"
+        },
+        "table": {
+          "id": "93037a72-f865-4c1c-a5fa-bda3b6b42249",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Location ID",
+      "description": "Warehouse location for this lot, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "df0e23a8-eb44-45df-8937-95acff362197",
+          "name": "Location ID"
+        },
+        "table": {
+          "id": "93037a72-f865-4c1c-a5fa-bda3b6b42249",
+          "name": "Locations"
+        },
+        "group": 2
+      }
+    }
+  ]
+}

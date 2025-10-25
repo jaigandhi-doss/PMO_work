@@ -1,0 +1,853 @@
+/**
+ * DOSS Migration Validator - Google Apps Script
+ *
+ * Auto-generated validator for: {{ORG_NAME}}
+ * Generated on: {{GENERATED_DATE}}
+ * Version: {{VERSION}}
+ *
+ * This script validates migration data against a hardcoded DOSS schema.
+ * No external API calls required - runs entirely in your browser.
+ */
+
+// ============================================================================
+// SCHEMA DEFINITION (Auto-generated)
+// ============================================================================
+
+{{SCHEMA}}
+
+{{DEPENDENCIES}}
+
+{{PARENT_CHILD}}
+
+{{METADATA}}
+
+// ============================================================================
+// VALIDATION LOGIC
+// ============================================================================
+
+/**
+ * Main validation orchestrator
+ * Called when user clicks "Validate All Data" in custom menu
+ */
+function validateAllTables() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ui = SpreadsheetApp.getUi();
+
+  // Show progress message
+  const progressSheet = showProgressMessage('Validating migration data...');
+
+  try {
+    const errors = [];
+    const warnings = [];
+
+    // First, verify all expected sheets exist
+    const missingSheets = checkRequiredSheets();
+    if (missingSheets.length > 0) {
+      errors.push(...missingSheets);
+    }
+
+    // Build lookup datasets once (for performance)
+    const lookupData = buildLookupDatasets();
+
+    // Validate each table
+    for (const tableName in SCHEMA) {
+      const sheet = ss.getSheetByName(tableName);
+      if (!sheet) {
+        continue; // Already reported in checkRequiredSheets
+      }
+
+      updateProgressMessage(progressSheet, `Validating ${tableName}...`);
+
+      // Validate table structure and data
+      const tableErrors = validateTable(tableName, sheet, lookupData);
+      errors.push(...tableErrors);
+    }
+
+    // Clear progress message
+    if (progressSheet) {
+      ss.deleteSheet(progressSheet);
+    }
+
+    // Write results
+    writeErrorsToSheet(errors);
+    generateUploadOrderSheet();
+    highlightErrorCells(errors);
+
+    // Show results dialog
+    if (errors.length === 0) {
+      ui.alert(
+        '✅ Validation Passed!',
+        'All data is valid. See "Upload Order" tab for upload sequence.',
+        ui.ButtonSet.OK
+      );
+    } else {
+      ui.alert(
+        `⚠️ Validation Failed`,
+        `Found ${errors.length} error(s). See "Validation Errors" tab for details.`,
+        ui.ButtonSet.OK
+      );
+    }
+
+  } catch (error) {
+    if (progressSheet) {
+      ss.deleteSheet(progressSheet);
+    }
+    ui.alert('Error', `Validation failed: ${error.message}`, ui.ButtonSet.OK);
+    Logger.log('Validation error: ' + error.stack);
+  }
+}
+
+/**
+ * Check that all required table sheets exist
+ */
+function checkRequiredSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const errors = [];
+
+  for (const tableName in SCHEMA) {
+    const sheet = ss.getSheetByName(tableName);
+    if (!sheet) {
+      errors.push({
+        table: tableName,
+        row: 0,
+        column: '',
+        errorType: 'SHEET_NOT_FOUND',
+        message: `Sheet "${tableName}" not found in workbook`,
+        value: '',
+        suggestion: `Create a sheet (tab) with the exact name: ${tableName}`
+      });
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validate a single table
+ */
+function validateTable(tableName, sheet, lookupData) {
+  const errors = [];
+  const schema = SCHEMA[tableName];
+
+  // Get headers
+  const lastCol = sheet.getLastColumn();
+  if (lastCol === 0) {
+    errors.push({
+      table: tableName,
+      row: 0,
+      column: '',
+      errorType: 'EMPTY_SHEET',
+      message: `Sheet "${tableName}" is empty`,
+      value: '',
+      suggestion: 'Add column headers in row 1'
+    });
+    return errors;
+  }
+
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+
+  // Check for missing required columns
+  const missingColumns = checkMissingColumns(tableName, headers, schema);
+  errors.push(...missingColumns);
+
+  // Get data (skip row 1=headers, row 2=type hints if present)
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    // No data rows, not an error
+    return errors;
+  }
+
+  // Detect if row 2 is type hints
+  const startRow = hasTypeHintRow(sheet, headers) ? 3 : 2;
+
+  if (lastRow < startRow) {
+    // No data rows
+    return errors;
+  }
+
+  const dataRange = sheet.getRange(startRow, 1, lastRow - startRow + 1, lastCol);
+  const data = dataRange.getValues();
+
+  // Validate each row
+  for (let i = 0; i < data.length; i++) {
+    const rowNum = i + startRow;
+    const row = data[i];
+
+    // Skip completely empty rows
+    if (row.every(cell => cell === '' || cell === null)) {
+      continue;
+    }
+
+    // Validate each column
+    for (let j = 0; j < headers.length; j++) {
+      const columnName = headers[j];
+      const columnSchema = schema.columns[columnName];
+
+      if (!columnSchema) {
+        continue; // Unknown column, not an error
+      }
+
+      const value = row[j];
+      const cellErrors = validateCell(
+        tableName,
+        rowNum,
+        columnName,
+        value,
+        columnSchema,
+        lookupData
+      );
+      errors.push(...cellErrors);
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Check for type hint row in row 2
+ */
+function hasTypeHintRow(sheet, headers) {
+  if (sheet.getLastRow() < 2) {
+    return false;
+  }
+
+  const row2 = sheet.getRange(2, 1, 1, headers.length).getValues()[0];
+
+  // Check if row 2 contains type hint patterns
+  const typeHintPatterns = [
+    'LOOKUP TO:',
+    'ENUM:',
+    'REQUIRED -',
+    'TEXT',
+    'NUMBER',
+    'DATE (',
+    'EMAIL',
+    'URL',
+    'TRUE/FALSE'
+  ];
+
+  let matches = 0;
+  let nonEmpty = 0;
+
+  for (let value of row2) {
+    if (value && String(value).trim() !== '') {
+      nonEmpty++;
+      const valueUpper = String(value).toUpperCase();
+      for (let pattern of typeHintPatterns) {
+        if (valueUpper.includes(pattern)) {
+          matches++;
+          break;
+        }
+      }
+    }
+  }
+
+  // If >50% of non-empty cells match type hint patterns, it's a type hint row
+  return nonEmpty > 0 && matches >= nonEmpty * 0.5;
+}
+
+/**
+ * Check for missing required columns
+ */
+function checkMissingColumns(tableName, headers, schema) {
+  const errors = [];
+  const expectedColumns = Object.keys(schema.columns);
+  const actualColumns = headers.filter(h => h !== '');
+
+  for (const expectedCol of expectedColumns) {
+    if (!actualColumns.includes(expectedCol)) {
+      errors.push({
+        table: tableName,
+        row: 0,
+        column: expectedCol,
+        errorType: 'MISSING_COLUMN',
+        message: `Required column "${expectedCol}" not found in sheet`,
+        value: '',
+        suggestion: `Add column "${expectedCol}" to header row`
+      });
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validate a single cell
+ */
+function validateCell(tableName, rowNum, columnName, value, columnSchema, lookupData) {
+  const errors = [];
+
+  // Check required fields
+  if (columnSchema.required && (value === '' || value === null || value === undefined)) {
+    errors.push({
+      table: tableName,
+      row: rowNum,
+      column: columnName,
+      errorType: 'REQUIRED_FIELD',
+      message: `Required field "${columnName}" is empty`,
+      value: '',
+      suggestion: 'This field must have a value'
+    });
+    return errors;
+  }
+
+  // Skip validation for empty optional fields
+  if (value === '' || value === null || value === undefined) {
+    return errors;
+  }
+
+  // Validate by type
+  const fieldType = columnSchema.type.toUpperCase();
+
+  if (fieldType === 'ENUM' || columnSchema.options) {
+    errors.push(...validateEnum(tableName, rowNum, columnName, value, columnSchema));
+  } else if (fieldType.includes('LOOKUP')) {
+    errors.push(...validateLookup(tableName, rowNum, columnName, value, columnSchema, lookupData));
+  } else if (fieldType === 'EMAIL') {
+    errors.push(...validateEmail(tableName, rowNum, columnName, value));
+  } else if (fieldType === 'URL') {
+    errors.push(...validateUrl(tableName, rowNum, columnName, value));
+  } else if (fieldType === 'NUMBER' || fieldType === 'INTEGER') {
+    errors.push(...validateNumber(tableName, rowNum, columnName, value));
+  }
+
+  return errors;
+}
+
+/**
+ * Validate enum value
+ */
+function validateEnum(tableName, rowNum, columnName, value, columnSchema) {
+  const errors = [];
+
+  if (!columnSchema.options || columnSchema.options.length === 0) {
+    return errors; // No options defined, skip
+  }
+
+  const valueStr = String(value).trim();
+
+  // Check for comma-separated multi-select
+  if (valueStr.includes(',')) {
+    const values = valueStr.split(',').map(v => v.trim());
+    const invalidValues = values.filter(v => v && !columnSchema.options.includes(v));
+
+    if (invalidValues.length > 0) {
+      errors.push({
+        table: tableName,
+        row: rowNum,
+        column: columnName,
+        errorType: 'ENUM_INVALID',
+        message: `Invalid enum value(s): ${invalidValues.join(', ')}`,
+        value: valueStr,
+        suggestion: `Must be one or more of: ${columnSchema.options.join(', ')}`
+      });
+    }
+  } else {
+    // Single value
+    if (!columnSchema.options.includes(valueStr)) {
+      errors.push({
+        table: tableName,
+        row: rowNum,
+        column: columnName,
+        errorType: 'ENUM_INVALID',
+        message: `Value "${valueStr}" not in allowed options`,
+        value: valueStr,
+        suggestion: `Must be one of: ${columnSchema.options.join(', ')}`
+      });
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validate lookup reference
+ */
+function validateLookup(tableName, rowNum, columnName, value, columnSchema, lookupData) {
+  const errors = [];
+
+  if (!columnSchema.lookupTable || !columnSchema.lookupColumn) {
+    return errors; // No lookup target defined
+  }
+
+  const lookupTable = columnSchema.lookupTable;
+  const lookupColumn = columnSchema.lookupColumn;
+  const valueStr = String(value).trim();
+
+  // Get available values from lookup table
+  const availableValues = lookupData[lookupTable]?.[lookupColumn] || [];
+
+  if (availableValues.length === 0) {
+    errors.push({
+      table: tableName,
+      row: rowNum,
+      column: columnName,
+      errorType: 'LOOKUP_TABLE_EMPTY',
+      message: `Lookup table "${lookupTable}" has no data in column "${lookupColumn}"`,
+      value: valueStr,
+      suggestion: `Add data to ${lookupTable} sheet first`
+    });
+    return errors;
+  }
+
+  // Check if value exists (case-insensitive)
+  const valueLower = valueStr.toLowerCase();
+  const found = availableValues.some(av => String(av).toLowerCase() === valueLower);
+
+  if (!found) {
+    // Provide helpful suggestions (first 3 values)
+    const suggestions = availableValues.slice(0, 3).join(', ');
+    const more = availableValues.length > 3 ? ` (and ${availableValues.length - 3} more)` : '';
+
+    errors.push({
+      table: tableName,
+      row: rowNum,
+      column: columnName,
+      errorType: 'LOOKUP_NOT_FOUND',
+      message: `Value "${valueStr}" not found in ${lookupTable}.${lookupColumn}`,
+      value: valueStr,
+      suggestion: `Add "${valueStr}" to ${lookupTable} first, or use existing: ${suggestions}${more}`
+    });
+  }
+
+  return errors;
+}
+
+/**
+ * Validate email format
+ */
+function validateEmail(tableName, rowNum, columnName, value) {
+  const errors = [];
+  const valueStr = String(value).trim();
+
+  // Simple email regex
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailRegex.test(valueStr)) {
+    errors.push({
+      table: tableName,
+      row: rowNum,
+      column: columnName,
+      errorType: 'INVALID_FORMAT',
+      message: `"${valueStr}" is not a valid email address`,
+      value: valueStr,
+      suggestion: 'Use format: user@example.com'
+    });
+  }
+
+  return errors;
+}
+
+/**
+ * Validate URL format
+ */
+function validateUrl(tableName, rowNum, columnName, value) {
+  const errors = [];
+  const valueStr = String(value).trim();
+
+  // Simple URL regex (requires http/https)
+  const urlRegex = /^https?:\/\/.+/;
+
+  if (!urlRegex.test(valueStr)) {
+    errors.push({
+      table: tableName,
+      row: rowNum,
+      column: columnName,
+      errorType: 'INVALID_FORMAT',
+      message: `"${valueStr}" is not a valid URL`,
+      value: valueStr,
+      suggestion: 'Use format: https://example.com'
+    });
+  }
+
+  return errors;
+}
+
+/**
+ * Validate number format
+ */
+function validateNumber(tableName, rowNum, columnName, value) {
+  const errors = [];
+
+  // Check if value is numeric
+  if (isNaN(Number(value))) {
+    errors.push({
+      table: tableName,
+      row: rowNum,
+      column: columnName,
+      errorType: 'INVALID_FORMAT',
+      message: `"${value}" is not a valid number`,
+      value: String(value),
+      suggestion: 'Enter numeric value only'
+    });
+  }
+
+  return errors;
+}
+
+/**
+ * Build lookup datasets for validation
+ * Returns: { tableName: { columnName: [values...] } }
+ */
+function buildLookupDatasets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const datasets = {};
+
+  for (const tableName in SCHEMA) {
+    const sheet = ss.getSheetByName(tableName);
+    if (!sheet) {
+      continue;
+    }
+
+    datasets[tableName] = {};
+
+    const lastRow = sheet.getLastRow();
+    const lastCol = sheet.getLastColumn();
+
+    if (lastRow <= 1 || lastCol === 0) {
+      continue; // No data
+    }
+
+    const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+
+    // Detect if row 2 is type hints
+    const startRow = hasTypeHintRow(sheet, headers) ? 3 : 2;
+
+    if (lastRow < startRow) {
+      continue;
+    }
+
+    const data = sheet.getRange(startRow, 1, lastRow - startRow + 1, lastCol).getValues();
+
+    // Build set of unique values per column
+    for (let j = 0; j < headers.length; j++) {
+      const columnName = headers[j];
+      if (!columnName) continue;
+
+      const values = [];
+      for (let i = 0; i < data.length; i++) {
+        const value = data[i][j];
+        if (value !== '' && value !== null && value !== undefined) {
+          const valueStr = String(value).trim();
+          if (!values.includes(valueStr)) {
+            values.push(valueStr);
+          }
+        }
+      }
+
+      datasets[tableName][columnName] = values;
+    }
+  }
+
+  return datasets;
+}
+
+// ============================================================================
+// OUTPUT GENERATION
+// ============================================================================
+
+/**
+ * Write errors to Validation Errors sheet
+ */
+function writeErrorsToSheet(errors) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('Validation Errors');
+
+  if (!sheet) {
+    sheet = ss.insertSheet('Validation Errors');
+  } else {
+    sheet.clear();
+  }
+
+  // Header
+  const headers = ['Table', 'Row', 'Column', 'Error Type', 'Message', 'Invalid Value', 'Suggestion'];
+  sheet.getRange(1, 1, 1, headers.length)
+    .setValues([headers])
+    .setFontWeight('bold')
+    .setBackground('#f3f3f3')
+    .setWrap(true);
+
+  if (errors.length === 0) {
+    sheet.getRange(2, 1, 1, headers.length)
+      .merge()
+      .setValue('✅ No errors found! All data is valid.')
+      .setFontColor('#0f9d58')
+      .setFontWeight('bold')
+      .setHorizontalAlignment('center');
+  } else {
+    // Write errors
+    const rows = errors.map(e => [
+      e.table,
+      e.row || '',
+      e.column || '',
+      e.errorType,
+      e.message,
+      e.value || '',
+      e.suggestion || ''
+    ]);
+
+    sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+
+    // Auto-resize columns
+    for (let i = 1; i <= headers.length; i++) {
+      sheet.autoResizeColumn(i);
+    }
+
+    // Set max widths
+    sheet.setColumnWidth(5, Math.min(sheet.getColumnWidth(5), 400)); // Message
+    sheet.setColumnWidth(7, Math.min(sheet.getColumnWidth(7), 400)); // Suggestion
+
+    // Enable text wrapping
+    sheet.getRange(2, 1, rows.length, headers.length).setWrap(true);
+  }
+
+  // Freeze header row
+  sheet.setFrozenRows(1);
+}
+
+/**
+ * Generate upload order based on dependencies
+ */
+function generateUploadOrderSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('Upload Order');
+
+  if (!sheet) {
+    sheet = ss.insertSheet('Upload Order');
+  } else {
+    sheet.clear();
+  }
+
+  // Title
+  sheet.getRange(1, 1)
+    .setValue('UPLOAD ORDER')
+    .setFontWeight('bold')
+    .setFontSize(14);
+
+  sheet.getRange(2, 1, 1, 2)
+    .merge()
+    .setValue('Upload tables in this order to satisfy dependencies:')
+    .setWrap(true);
+
+  // Perform topological sort
+  const order = topologicalSort(DEPENDENCIES);
+
+  // Write order
+  let row = 4;
+  for (let i = 0; i < order.length; i++) {
+    const tableName = order[i];
+    const deps = DEPENDENCIES[tableName] || [];
+
+    sheet.getRange(row, 1).setValue(`${i + 1}. ${tableName}`);
+
+    if (deps.length > 0) {
+      sheet.getRange(row, 2)
+        .setValue(`(depends on: ${deps.join(', ')})`)
+        .setFontColor('#666666');
+    } else {
+      sheet.getRange(row, 2)
+        .setValue('(no dependencies)')
+        .setFontColor('#999999');
+    }
+
+    row++;
+  }
+
+  // Add instructions
+  row += 2;
+  sheet.getRange(row, 1, 1, 2)
+    .merge()
+    .setValue('⚠️  Upload parent tables before child tables')
+    .setFontWeight('bold');
+
+  sheet.getRange(row + 1, 1, 1, 2)
+    .merge()
+    .setValue('✅ Follow this order to avoid lookup errors');
+
+  // Auto-resize
+  sheet.autoResizeColumn(1);
+  sheet.autoResizeColumn(2);
+}
+
+/**
+ * Simple topological sort
+ */
+function topologicalSort(dependencies) {
+  const sorted = [];
+  const visited = new Set();
+
+  function visit(tableName) {
+    if (visited.has(tableName)) {
+      return;
+    }
+    visited.add(tableName);
+
+    const deps = dependencies[tableName] || [];
+    for (const dep of deps) {
+      visit(dep);
+    }
+
+    sorted.push(tableName);
+  }
+
+  // Visit all tables
+  for (const tableName in SCHEMA) {
+    visit(tableName);
+  }
+
+  return sorted;
+}
+
+/**
+ * Highlight error cells with red background
+ */
+function highlightErrorCells(errors) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // First, clear all highlighting
+  for (const tableName in SCHEMA) {
+    const sheet = ss.getSheetByName(tableName);
+    if (sheet) {
+      const lastRow = sheet.getLastRow();
+      const lastCol = sheet.getLastColumn();
+      if (lastRow > 0 && lastCol > 0) {
+        sheet.getRange(1, 1, lastRow, lastCol).setBackground(null);
+      }
+    }
+  }
+
+  // Highlight error cells
+  for (const error of errors) {
+    if (!error.table || !error.column || !error.row || error.row === 0) {
+      continue; // Skip structural errors
+    }
+
+    const sheet = ss.getSheetByName(error.table);
+    if (!sheet) {
+      continue;
+    }
+
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    const colIndex = headers.indexOf(error.column) + 1;
+
+    if (colIndex > 0) {
+      sheet.getRange(error.row, colIndex).setBackground('#f4c7c3'); // Light red
+    }
+  }
+}
+
+// ============================================================================
+// PROGRESS INDICATOR
+// ============================================================================
+
+/**
+ * Show progress message in temporary sheet
+ */
+function showProgressMessage(message) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // Check if progress sheet already exists
+  let sheet = ss.getSheetByName('_Progress_');
+  if (sheet) {
+    ss.deleteSheet(sheet);
+  }
+
+  sheet = ss.insertSheet('_Progress_');
+  sheet.getRange(1, 1)
+    .setValue(message)
+    .setFontSize(14)
+    .setFontWeight('bold');
+
+  SpreadsheetApp.flush();
+  return sheet;
+}
+
+/**
+ * Update progress message
+ */
+function updateProgressMessage(sheet, message) {
+  if (sheet) {
+    sheet.getRange(1, 1).setValue(message);
+    SpreadsheetApp.flush();
+  }
+}
+
+// ============================================================================
+// CUSTOM MENU
+// ============================================================================
+
+/**
+ * Create custom menu on open
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🔍 DOSS Migration')
+    .addItem('Validate All Data', 'validateAllTables')
+    .addSeparator()
+    .addItem('Clear Error Highlighting', 'clearHighlighting')
+    .addItem('Clear Validation Errors', 'clearValidationErrors')
+    .addSeparator()
+    .addItem('About', 'showAbout')
+    .addToUi();
+}
+
+/**
+ * Clear error highlighting
+ */
+function clearHighlighting() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  for (const tableName in SCHEMA) {
+    const sheet = ss.getSheetByName(tableName);
+    if (sheet) {
+      const lastRow = sheet.getLastRow();
+      const lastCol = sheet.getLastColumn();
+      if (lastRow > 0 && lastCol > 0) {
+        sheet.getRange(1, 1, lastRow, lastCol).setBackground(null);
+      }
+    }
+  }
+
+  SpreadsheetApp.getUi().alert('✅ Error highlighting cleared');
+}
+
+/**
+ * Clear validation errors sheet
+ */
+function clearValidationErrors() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Validation Errors');
+
+  if (sheet) {
+    sheet.clear();
+  }
+
+  SpreadsheetApp.getUi().alert('✅ Validation errors cleared');
+}
+
+/**
+ * Show about dialog
+ */
+function showAbout() {
+  const ui = SpreadsheetApp.getUi();
+
+  const message = `DOSS Migration Validator
+
+Organization: ${METADATA.organizationName}
+Generated: ${METADATA.generatedDate}
+Tables: ${METADATA.tableCount}
+Columns: ${METADATA.columnCount}
+Version: ${METADATA.version}
+
+This spreadsheet validates migration data against the DOSS schema.
+
+How to use:
+📋 Add data to table tabs
+✅ Click "Validate All Data" in menu
+📊 Review errors in "Validation Errors" tab
+📤 Follow "Upload Order" tab for dependencies
+
+For support, contact DOSS team.`;
+
+  ui.alert('DOSS Migration Validator', message, ui.ButtonSet.OK);
+}

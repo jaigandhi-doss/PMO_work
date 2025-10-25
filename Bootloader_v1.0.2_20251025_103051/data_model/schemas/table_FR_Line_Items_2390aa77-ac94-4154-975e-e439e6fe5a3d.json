@@ -1,0 +1,357 @@
+{
+  "tableName": "FR Line Items",
+  "description": "Line items for fulfillment requests in order processing workflow",
+  "columns": [
+    {
+      "columnName": "Line Number",
+      "description": "Sequential line number for ordering and display",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Stock Keeping Unit reference, links to Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "979f69d5-c105-4d8e-977a-897981475455",
+          "name": "SKU"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Description",
+      "description": "Item description, references Products table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "1bace784-729a-482a-92a6-aa94988140c5",
+          "name": "Description"
+        },
+        "table": {
+          "id": "0b646398-e20a-43e7-a1a0-2b9f557d253d",
+          "name": "SKUs"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Requested Quantity",
+      "description": "Quantity requested for fulfillment",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Requested Quantity UOM",
+      "description": "Unit of measure for requested quantity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Item Group",
+      "description": "Product grouping/category reference for reporting and analysis",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "046dd21d-9969-485b-9a64-1f1ff22650cd",
+          "name": "Lot ID"
+        },
+        "table": {
+          "id": "d3887b4a-546c-4021-8635-de007250adcb",
+          "name": "Inventory Lots"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Ordered Quantity",
+      "description": "Calculated quantity ordered on the fulfillment request",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipped Quantity",
+      "description": "Calculated total quantity shipped for this line",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Shipped Quantity UOM",
+      "description": "Unit of measure for shipped quantity",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Pending Quantity",
+      "description": "Calculated quantity pending fulfillment (requested - shipped)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Unit Price",
+      "description": "Price per unit for the line item",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Line Item Subtotal",
+      "description": "Calculated subtotal for the line item (quantity *  unit price)",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Ship To Location",
+      "description": "Destination location for fulfillment, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "6428b3e3-7c1d-4b1b-87a4-beac44bacc3a",
+          "name": "Ship To Location"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Ship From Location",
+      "description": "Source warehouse/location for fulfillment, references Locations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "4dad45e0-6a11-42d1-ad05-a0e42acc0206",
+          "name": "Ship From Location"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "FR ID",
+      "description": "Fulfillment Order ID reference",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ab1b8926-a629-494f-9cbd-b312bb1b9e79",
+          "name": "FR ID"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "SO ID",
+      "description": "Sales Order ID reference for fulfillment processing",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ab6cfaca-e570-43e1-8c4d-28c97616acd3",
+          "name": "SO ID"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "SO Customer Order ID",
+      "description": "Reference to sales order with customer's order number",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "7e244528-49fe-4034-9df4-87ceae484a9f",
+          "name": "SO Customer Order ID"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "Transfer ID",
+      "description": "Transfer Order ID reference for inter-warehouse transfers",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ef2a3064-e20d-4892-9cb1-39454f4dc1be",
+          "name": "Transfer ID"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 1
+      }
+    }
+  ]
+}

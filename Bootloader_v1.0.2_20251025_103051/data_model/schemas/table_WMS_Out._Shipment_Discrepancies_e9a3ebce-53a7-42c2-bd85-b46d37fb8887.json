@@ -1,0 +1,250 @@
+{
+  "tableName": "WMS Out. Shipment Discrepancies",
+  "description": "Discrepancies related to goods/quantities shipped",
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "Notification Received Date/Time",
+      "description": "",
+      "type": "DATE_TIME",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Sync Status",
+      "description": "",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Synced",
+        "Not Synced - SKU Match Discrepency",
+        "Not Synced - No Matched Shipment"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "WMS",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Receiving Location",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "91e59ac1-a142-4456-8782-a5d04a0834cd",
+          "name": "Name"
+        },
+        "table": {
+          "id": "93037a72-f865-4c1c-a5fa-bda3b6b42249",
+          "name": "Locations"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "WMS Reference ID",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Reported Out. Shipment ID",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Matched Shipment",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "036238e8-be18-4eff-a24e-1f1f25af8310",
+          "name": "OUT Shipment ID"
+        },
+        "table": {
+          "id": "83a8f398-3bf5-42fd-b6d0-81c483c0e660",
+          "name": "Outbound Shipments"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Reported SO ID",
+      "description": "",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Matched SO",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "9137a479-f559-475e-aec8-db46e0822a91",
+          "name": "SO ID"
+        },
+        "table": {
+          "id": "d60deb52-181a-4f74-92b5-18099c41307e",
+          "name": "Sales Orders"
+        },
+        "group": 3
+      }
+    },
+    {
+      "columnName": "Matched FR",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "ab1b8926-a629-494f-9cbd-b312bb1b9e79",
+          "name": "FR ID"
+        },
+        "table": {
+          "id": "7dc51b39-ab34-4078-8209-86f6ff259959",
+          "name": "Fulfillment Requests"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Validate Data Completeness",
+      "description": "Triggers workflow to validates 3 data checks: \n1. There is an Identified Location\n2. A primary identifier to either shipments or SOs has been found\n3. All outbound shipment line items have matching SKU",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Fulfill Microservice",
+      "description": "Read only system trigger to take all data from receiving notification and write to the receiving microservice\n\nThis boolean is checked if all test cases from the Data Validation workflow (Triggered by the 'Attempt to Ship' Data Validation Workflow passes)",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Sync Date/Time",
+      "description": "",
+      "type": "DATE_TIME",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    }
+  ]
+}

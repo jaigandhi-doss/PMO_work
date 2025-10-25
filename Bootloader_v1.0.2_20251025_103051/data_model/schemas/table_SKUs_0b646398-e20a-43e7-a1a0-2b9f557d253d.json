@@ -1,0 +1,443 @@
+{
+  "tableName": "SKUs",
+  "description": "Master SKU table containing all inventory items with descriptions costs and tracking parameters",
+  "columns": [
+    {
+      "columnName": "ID",
+      "description": "Autogen ID for system record keeping",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": true,
+      "enumOptions": [],
+      "indexPrefix": "SKU-",
+      "indexSuffix": "",
+      "indexType": "NUMBER"
+    },
+    {
+      "columnName": "SKU",
+      "description": "Stock Keeping Unit identifier code",
+      "type": "ID",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "STRING"
+    },
+    {
+      "columnName": "Description",
+      "description": "Detailed description of the SKU",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Primary Vendor",
+      "description": "Default/preferred vendor for procurement, references Organizations table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "f9692d84-dc94-40e2-a70c-13f95465582b",
+          "name": "Name"
+        },
+        "table": {
+          "id": "7faba3eb-b55c-4200-a4e0-015c30530cdd",
+          "name": "Organizations"
+        },
+        "group": 1
+      }
+    },
+    {
+      "columnName": "UPC",
+      "description": "Universal Product Code for retail scanning and identification",
+      "type": "STRING",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "SKU Type",
+      "description": "Classification of SKU type (e.g., Finished Good, Raw Material, Component, Bundle)",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "3aed4b49-65ca-4a28-bcc9-2ebe4ff3d407",
+          "name": "Label"
+        },
+        "table": {
+          "id": "720afbaf-abc6-429e-a05c-748bab2e4fb0",
+          "name": "SKU Types"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Status",
+      "description": "Item status (e.g., Active, Discontinued, Hold, Obsolete)",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "Pending",
+        "Active",
+        "Inactive"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Base Quantity",
+      "description": "Base unit quantity for unit of measure conversions",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "UoM",
+      "description": "Primary unit of measure for the item, references UoM master table",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "42244d06-eb39-433e-9526-a91a78242c34",
+          "name": "UOM Code"
+        },
+        "table": {
+          "id": "4233043a-a76a-47bd-8fe4-81e1af47ccfd",
+          "name": "UOM Conversions"
+        },
+        "group": 4
+      }
+    },
+    {
+      "columnName": "Weight",
+      "description": "Product weight for shipping cost and handling calculations",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Parent Product ID",
+      "description": "Reference to parent product for variants/SKUs in product hierarchy",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "207c09f1-103c-46fe-8c16-e85357a9f657",
+          "name": "ID"
+        },
+        "table": {
+          "id": "ee6be948-b172-4404-911f-8b007daae371",
+          "name": "Product Catalog"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Parent Product Code",
+      "description": "Parent product code for variant relationships",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "56c03257-e951-4110-b23a-a0eed0825f59",
+          "name": "Product Code"
+        },
+        "table": {
+          "id": "ee6be948-b172-4404-911f-8b007daae371",
+          "name": "Product Catalog"
+        },
+        "group": 5
+      }
+    },
+    {
+      "columnName": "Weight UoM",
+      "description": "Unit of measure for weight (e.g., lbs, kg, oz)",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "lb",
+        "kg"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Length",
+      "description": "Product dimension - length measurement for shipping and storage calculations",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Width",
+      "description": "Product dimension - width measurement for shipping and storage calculations",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Height",
+      "description": "Product dimension - height measurement for shipping and storage calculations",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Dimensions UoM",
+      "description": "Unit of measure for dimensions (e.g., inches, cm, meters)",
+      "type": "ENUM",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [
+        "in",
+        "mm"
+      ],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Version",
+      "description": "Version number for product specification or configuration management",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Has BOM?",
+      "description": "Calculated field indicating whether this SKU has an associated Bill of Materials for production",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Lead Time (Days)",
+      "description": "Standard procurement or production lead time in days",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Standard Unit Cost",
+      "description": "Standard cost per unit for inventory valuation and variance analysis",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Calculated Standard Unit Cost (BOM)",
+      "description": "System-calculated standard unit cost based on current BOM components and labor rates",
+      "type": "NUMBER",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": true,
+      "showCurrency": true,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "Inventory Tracked",
+      "description": "Flag indicating if inventory levels are tracked for this SKU",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "cdd4db4f-5394-4bae-9906-516e6ca52980",
+          "name": "Inventory Tracked?"
+        },
+        "table": {
+          "id": "720afbaf-abc6-429e-a05c-748bab2e4fb0",
+          "name": "SKU Types"
+        },
+        "group": 2
+      }
+    },
+    {
+      "columnName": "Allocate across Inventory ?",
+      "description": "Flag to enable inventory allocation across multiple locations for this item",
+      "type": "BOOLEAN",
+      "innerType": null,
+      "isNullable": false,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE"
+    },
+    {
+      "columnName": "TEST - Base Inventory SKU",
+      "description": "",
+      "type": "LOOKUP",
+      "innerType": null,
+      "isNullable": true,
+      "isReadOnly": false,
+      "showCurrency": false,
+      "indexAutogenerate": false,
+      "enumOptions": [],
+      "indexPrefix": "",
+      "indexSuffix": "",
+      "indexType": "NONE",
+      "lookupColumn": {
+        "column": {
+          "id": "a51b515f-939a-4891-9414-5bd06696a03e",
+          "name": "Ref SKU"
+        },
+        "table": {
+          "id": "dccc0728-dd80-48f7-9478-4df0ae8fbbdb",
+          "name": "Inventory Keeping SKUs"
+        },
+        "group": 3
+      }
+    }
+  ]
+}
