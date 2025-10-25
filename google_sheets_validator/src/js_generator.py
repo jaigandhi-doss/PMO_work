@@ -28,6 +28,12 @@ class JavaScriptGenerator:
         for table_name in sorted(tables.keys()):
             table = tables[table_name]
             lines.append(f"  '{JavaScriptGenerator._escape_js_string(table_name)}': {{")
+
+            # Add table description
+            if table.description:
+                desc = JavaScriptGenerator._escape_js_string(table.description)
+                lines.append(f"    description: '{desc}',")
+
             lines.append('    columns: {')
 
             for column_name in sorted(table.columns.keys()):
