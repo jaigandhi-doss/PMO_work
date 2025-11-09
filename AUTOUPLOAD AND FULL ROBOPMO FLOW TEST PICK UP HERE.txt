@@ -1,0 +1,206 @@
+AUTOUPLOAD AND FULL ROBOPMO FLOW TEST - PICK UP HERE
+====================================================
+Last Updated: 2025-10-17
+
+
+COMPLETED WORK - WHAT'S BEEN DEBUGGED
+--------------------------------------
+
+### ✅ Phase 0-2: Data Prep & Validation
+1. **Data entry completed**: All 5 test tables populated with sample data
+2. **File naming fixed**: "Inbound Shipments: Line Items.csv" (was malformed)
+3. **ID field handling completely debugged**:
+   - Fixed redundant logic across 3 scripts (template generator, validator, prep script)
+   - Now correctly distinguishes between:
+     * Auto-generated IDs (indexAutogenerate=true) → EXCLUDED from templates/upload
+     * User-provided IDs (indexAutogenerate=false) → INCLUDED in templates
+   - Templates regenerated with correct field sets
+
+4. **Validator fixed**:
+   - Was incorrectly flagging 182 "missing column" warnings for FORMULA and ID fields
+   - Now correctly excludes only: indexAutogenerate=true OR type=FORMULA
+   - Validation passes with 0 warnings
+
+5. **Output streaming fixed**:
+   - Orchestrator was capturing subprocess output, hiding user prompts
+   - Changed to live streaming so prompts are visible and interactive
+
+6. **Test data ready**:
+   - Country Codes: 1 row (includes required "Country" = "United States")
+   - Payment Terms: 1 row (includes "Term" = "Net 30")
+   - Location: 2 rows (North Warehouse, East Distribution Center)
+   - Transfers: 1 row (2025-10-10, North Warehouse → East Distribution Center)
+   - Transfer Line Items: 1 row (child table with _PARENT_MATCH column)
+
+
+CURRENT STATUS - WHERE WE LEFT OFF
+-----------------------------------
+
+**Test Directory**: `/Users/matteo-doss/Documents/ROBOPMO/DupeBot_20251010_071043/`
+
+**Templates Regenerated**: 2025-10-17 16:34
+- All 5 test tables regenerated with FIXED template generator
+- Test data populated and ready
+- Previous failed upload attempts cleaned up
+
+**Ready for Testing**: Phase 3 onwards (upload workflow)
+
+
+WHAT REMAINS TO BE TESTED
+--------------------------
+
+### 🔄 End-to-End Auto-Upload Workflow
+
+Run the complete automated upload:
+```bash
+export DOSS_AUTH_TOKEN="your_admin_token_here"
+robopmo auto-upload ~/Documents/ROBOPMO/DupeBot_20251010_071043/migration/target_schemas
+```
+
+### Expected Phases to Test:
+
+**Phase 0**: ✅ Copy Original Files (confirmed working)
+
+**Phase 1**: ✅ Validate Migration (confirmed working - 0 warnings)
+
+**Phase 2**: ✅ Prep Files for Upload (confirmed working)
+  Expected output:
+  ```
+  ✓ [NON-CHILD]  Country Codes.csv: Cleaned: removed marker column, removed type hint row...
+  ✓ [NON-CHILD]  Payment Terms.csv: Cleaned: removed marker column, removed type hint row...
+  ✓ [NON-CHILD]  Location.csv: Cleaned: removed marker column, removed type hint row...
+  ✓ [NON-CHILD]  Transfers.csv: Cleaned: removed marker column, removed type hint row...
+  ✓ [CHILD]      Transfer Line Items.csv: Cleaned: removed marker column, added Parent Row ID...
+  ```
+
+**Phase 3**: 🔄 NEEDS TESTING - Upload Non-Child Tables
+  Expected: 4 tables upload successfully
+  ```
+  [1/4] Country Codes ✅
+  [2/4] Payment Terms ✅
+  [3/4] Location ✅
+  [4/4] Transfers ✅
+  ```
+
+**Phase 4**: 🔄 NEEDS TESTING - Download Parent Tables
+  Expected: Download Transfers table with DOSS-generated Row ID
+
+**Phase 5**: 🔄 NEEDS TESTING - Populate Child Parent IDs
+  Expected: Transfer Line Items gets Parent Row ID populated from Transfers
+
+**Phase 6**: 🔄 NEEDS TESTING - Upload Child Tables
+  Expected: Transfer Line Items uploads successfully with parent linkage
+
+
+KEY FILES FOR DEBUGGING (if issues occur)
+------------------------------------------
+
+**Fix Documentation**:
+- `VALIDATION_FIX_SUMMARY.md` - Original validator fix (182 warnings → 0)
+- `UPLOAD_FIX_SUMMARY.md` - First upload attempt analysis
+- `COMPREHENSIVE_FIX_SUMMARY.md` - Complete ID field handling fix (CURRENT)
+
+**Test Data Location**:
+- Templates: `DupeBot_20251010_071043/migration/target_schemas/*.csv`
+- Reference Schema: `DupeBot_20251010_071043/Tables_and_Fields_Reference.csv`
+- Detailed Schemas: `DupeBot_20251010_071043/data_model/schemas/table_*.json`
+
+**Upload Output** (after successful run):
+- Output directory: `DupeBot_20251010_071043/upload_YYYYMMDD_HHMMSS/`
+- Summary report: `UPLOAD_SUMMARY.txt`
+- Phase reports: `01_validation_report/`, `03_upload_reports/`, etc.
+
+
+KNOWN ISSUES & WORKAROUNDS
+---------------------------
+
+**Circular Dependency Warning** (expected, not a bug):
+```
+WARNING: Circular dependencies detected: {Location, Contacts, ...}
+```
+- Location has lookups to Contacts
+- Contacts has lookups to Location
+- Not a problem for this test (Contacts table is empty)
+- Validator handles this correctly in upload order
+
+
+TECHNICAL SUMMARY OF FIXES
+----------------------------
+
+**Core Rule Applied Everywhere:**
+```
+Exclude from templates/upload if:
+  - indexAutogenerate == true  (e.g. "Location ID", "Transfer ID")
+  - OR type == 'FORMULA'       (e.g. "Committed Quantity", "Total Amount")
+
+Include in templates/upload:
+  - All other fields, including type='ID' with indexAutogenerate=false
+```
+
+**Scripts Fixed**:
+1. `scripts/generate_migration_templates.py` - Lines 294-317, 215
+2. `scripts/validate_migration.py` - Lines 473-478, 564-566
+3. `automated_upload/scripts/prep_migration_for_upload_v2.py` - Removed lines 213-248
+4. `src/robopmo/auto_upload_orchestrator.py` - Lines 383-386, 469-471
+
+
+QUICK START - RESUME TESTING
+-----------------------------
+
+1. Set auth token:
+   ```bash
+   export DOSS_AUTH_TOKEN="your_admin_token_here"
+   ```
+
+2. Run auto-upload:
+   ```bash
+   cd ~/Documents/ROBOPMO
+   robopmo auto-upload ~/Documents/ROBOPMO/DupeBot_20251010_071043/migration/target_schemas
+   ```
+
+3. When prompted "Proceed with upload? (yes/no):", type: `yes`
+
+4. Monitor output for:
+   - Phase 3: All 4 non-child tables should upload successfully
+   - Phase 4: Parent table download should succeed
+   - Phase 5: Child Parent Row ID population should succeed
+   - Phase 6: Transfer Line Items should upload successfully
+
+5. Review results:
+   ```bash
+   cat ~/Documents/ROBOPMO/DupeBot_20251010_071043/upload_*/UPLOAD_SUMMARY.txt
+   ```
+
+6. Check DOSS admin UI to verify data appears correctly
+
+
+DEBUGGING TIPS (if needed)
+---------------------------
+
+**If uploads still fail:**
+- Check error messages carefully - they're now very specific
+- Review prepped files: `DupeBot_20251010_071043/prepped_to_migrate/non_child_tables/`
+- Check upload reports: `DupeBot_20251010_071043/upload_*/03_upload_reports/`
+
+**If validation fails:**
+- Check: `DupeBot_20251010_071043/validation_warnings.csv`
+- Verify schema loaded: Should show "Loaded 73 tables from data model"
+
+**If auth fails:**
+- Refresh token from admin.doss.com (expires every ~15 mins)
+- Copy from Network tab → GraphQL request → Authorization header
+
+
+TEST SUCCESS CRITERIA
+----------------------
+
+The test is successful when:
+✅ Phase 3: 4 non-child tables upload without errors
+✅ Phase 4: Transfers table downloaded with Row ID
+✅ Phase 5: Transfer Line Items gets Parent Row ID populated (matching "2025-10-10")
+✅ Phase 6: Transfer Line Items uploads successfully
+✅ UPLOAD_SUMMARY.txt shows "Status: SUCCESS"
+✅ Data visible in DOSS admin UI
+
+
+End of notes — resume testing here when ready.
