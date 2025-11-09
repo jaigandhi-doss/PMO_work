@@ -1,7 +1,0 @@
-Organizations
-Contacts
-SKUs
-Purchase Orders
-Sales Orders
-Inventory
-Locations
