@@ -28,6 +28,7 @@ class Column:
     name: str
     type: str
     slug: Optional[str] = None
+    order: int = 0  # Display order for the column
     # For LOOKUP columns
     lookup_table_id: Optional[str] = None
     lookup_table_name: Optional[str] = None
