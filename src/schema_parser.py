@@ -101,6 +101,10 @@ class SchemaParser:
                     lookup_col_info = lookup_col.get('column', {})
                     lookup_table_info = lookup_col.get('table', {})
 
+                    group_value = lookup_col.get('group')
+                    if group_value is not None:
+                        column.lookup_group_id = str(group_value)
+
                     if isinstance(lookup_col_info, dict):
                         column.lookup_column_id = lookup_col_info.get('id', '')
                         column.lookup_column_name = lookup_col_info.get('name', '')
@@ -348,6 +352,10 @@ class SchemaParser:
                 column.lookup_column_name = lookup_col.get('name')
                 column.lookup_column_slug = lookup_col.get('slug')
 
+                group_value = lookup_col.get('group')
+                if group_value is not None:
+                    column.lookup_group_id = str(group_value)
+
                 lookup_table = lookup_col.get('table')
                 if lookup_table and isinstance(lookup_table, dict):
                     column.lookup_table_id = lookup_table.get('id')
@@ -366,6 +374,14 @@ class SchemaParser:
                     column.lookup_table_id = lookup_table.get('id')
                     column.lookup_table_name = lookup_table.get('name')
                     column.lookup_table_slug = lookup_table.get('slug')
+
+                group_identifier = lookup_group.get('id') or lookup_group.get('groupKey')
+                if group_identifier:
+                    column.lookup_group_id = str(group_identifier)
+
+                group_label = lookup_group.get('name') or lookup_group.get('label')
+                if group_label:
+                    column.lookup_group_label = group_label
 
                     # Use first column from group if available
                     group_columns = lookup_group.get('columns', [])
@@ -425,7 +441,8 @@ class SchemaParser:
             table = Table(
                 id=table_data.get('id', ''),
                 name=table_data.get('name', ''),
-                slug=table_data.get('slug')
+                slug=table_data.get('slug'),
+                icon_id=(table_data.get('icon') or {}).get('id') if table_data.get('icon') else None
             )
 
             # Parse basic column info
@@ -529,6 +546,11 @@ class SchemaParser:
                     existing_col.lookup_table_name = schema_col.lookup_table_name
                     existing_col.lookup_column_id = schema_col.lookup_column_id
                     existing_col.lookup_column_name = schema_col.lookup_column_name
+
+                if not existing_col.lookup_group_id and schema_col.lookup_group_id:
+                    existing_col.lookup_group_id = schema_col.lookup_group_id
+                if not existing_col.lookup_group_label and schema_col.lookup_group_label:
+                    existing_col.lookup_group_label = schema_col.lookup_group_label
 
                 existing_col.raw_schema = schema_col.raw_schema
             else:

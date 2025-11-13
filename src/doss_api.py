@@ -5,21 +5,32 @@ DOSS API interaction module - Centralized GraphQL queries and API calls
 import json
 import requests
 from typing import Dict, Any, Optional, List
-from config import get_auth_token, API_URL, get_headers
+from config import get_auth_token, get_app_token, API_URL, get_headers
 
 
 class DossAPI:
     """Centralized API client for DOSS platform"""
 
-    def __init__(self, auth_token: Optional[str] = None):
+    def __init__(self, auth_token: Optional[str] = None, app_token: Optional[str] = None):
         """
-        Initialize API client with optional auth token.
-        If no token provided, will use get_auth_token() from config.
+        Initialize API client with optional tokens.
+
+        Args:
+            auth_token: Admin API token (for api-admin.doss.com). If not provided, uses get_auth_token()
+            app_token: App API token (for api.doss.com). If not provided, uses get_app_token()
         """
         self.auth_token = auth_token or get_auth_token()
         if not self.auth_token:
-            raise ValueError("No authentication token available")
+            raise ValueError("No admin authentication token available")
         self.headers = get_headers(self.auth_token)
+
+        # App token for icon operations
+        self.app_token = app_token or get_app_token()
+        if self.app_token:
+            self.app_headers = get_headers(self.app_token)
+        else:
+            # Fall back to admin token for backward compatibility
+            self.app_headers = self.headers
 
     def _make_request(self, query: str, variables: Dict[str, Any], operation_name: str) -> Dict[str, Any]:
         """
@@ -80,30 +91,39 @@ class DossAPI:
             operation_name="getOrganization"
         )
 
-    def fetch_organization_tables(self, org_id: str) -> Dict[str, Any]:
+    def fetch_organization_tables(self, org_id: str, include_description: bool = False) -> Dict[str, Any]:
         """
         Fetch the list of top-level tables for an organization.
 
         Args:
             org_id: The organization ID
+            include_description: Whether to include table descriptions (default: False)
 
         Returns:
             API response with tables list
         """
-        query = """query getTables($organizationId: ID!) {
-  tables(organizationId: $organizationId) {
+        # Build query with optional description field
+        description_field = "description" if include_description else ""
+
+        query = f"""query getTables($organizationId: ID!) {{
+  tables(organizationId: $organizationId) {{
     id
     name
     slug
-    columns {
+    {description_field}
+    icon {{
+      id
+      __typename
+    }}
+    columns {{
       id
       name
       slug
       __typename
-    }
+    }}
     __typename
-  }
-}"""
+  }}
+}}"""
 
         return self._make_request(
             query=query,
@@ -229,6 +249,7 @@ class DossAPI:
         query = """query getWorkspaces($organizationId: ID) {
   workspaces(organizationId: $organizationId) {
     id
+    name
     table {
       id
       name
@@ -337,3 +358,58 @@ class DossAPI:
             variables={"tableId": table_id},
             operation_name="getTableWithWorkspace"
         )
+
+    def fetch_all_icons(self) -> Dict[str, Any]:
+        """
+        Fetch all icons with associated tables from the public API endpoint.
+        Uses app token (DOSS_APP_TOKEN) for api.doss.com.
+        """
+        query = """query Icons {
+  icons {
+    id
+    name
+    tables {
+      id
+      slug
+      name
+      organization {
+        id
+      }
+    }
+  }
+}"""
+
+        payload = {
+            "operationName": "Icons",
+            "variables": {},
+            "query": query,
+        }
+
+        response = requests.post("https://api.doss.com/graphql", json=payload, headers=self.app_headers)
+        response.raise_for_status()
+        return response.json()
+
+    def update_table_icon(self, table_id: str, icon_id: str) -> Dict[str, Any]:
+        """
+        Update the icon for a table using the front-end GraphQL endpoint.
+        Uses app token (DOSS_APP_TOKEN) for api.doss.com.
+        """
+        mutation = """mutation updateTableIcon($input: UpdateTableInput!) {
+  updateTable(input: $input) {
+    id
+    name
+    icon {
+      id
+    }
+  }
+}"""
+
+        payload = {
+            "operationName": "updateTableIcon",
+            "variables": {"input": {"tableId": table_id, "iconId": icon_id}},
+            "query": mutation,
+        }
+
+        response = requests.post("https://api.doss.com/graphql", json=payload, headers=self.app_headers)
+        response.raise_for_status()
+        return response.json()

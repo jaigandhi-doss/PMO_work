@@ -68,6 +68,11 @@ Extracted_Orgs/
 all_verve_schemas/
 verve_tables_and_fields.csv
 
+# Test data and debugging artifacts
+DupeBot_*/
+*PICK UP HERE.txt
+*TEST NOTES.txt
+
 # Jupyter Notebooks
 .ipynb_checkpoints/
 *.ipynb

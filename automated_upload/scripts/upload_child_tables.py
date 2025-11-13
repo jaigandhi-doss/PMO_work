@@ -106,6 +106,10 @@ def main():
     print(f"Loading data model from {data_model_dir}...")
     csv_files = list(data_model_dir.glob("*_tables_and_fields.csv"))
     if not csv_files:
+        csv_files = list(data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
+    if not csv_files:
         print("Error: No tables_and_fields.csv file found")
         sys.exit(1)
 

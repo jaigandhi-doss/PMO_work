@@ -24,6 +24,7 @@ class AgentTaskContext:
     existing_rows: List[Dict[str, Any]]
     row_count: int = 5
     validator_feedback: List[str] = field(default_factory=list)
+    initial_prompt: Optional[str] = None
 
     def build_user_prompt(self) -> str:
         """Render a human-readable prompt for the agent."""
@@ -44,11 +45,13 @@ class AgentTaskContext:
         placeholder_summary = json.dumps(self.placeholders, indent=2) if self.placeholders else "[]"
         existing_summary = json.dumps(self.existing_rows, indent=2) if self.existing_rows else "[]"
         feedback = "\n".join(self.validator_feedback)
+        extra_prompt = f"Additional instructions:\n{self.initial_prompt}\n" if self.initial_prompt else ""
 
         return (
             f"Theme: {self.theme}\n"
             f"Target table: {self.table_name} ({self.table_id})\n"
             f"Generate {self.row_count} distinct rows that satisfy the column hints below.\n"
+            f"{extra_prompt}"
             "Columns:\n"
             + "\n".join(column_lines)
             + "\n"

@@ -25,7 +25,7 @@ class AgentSdkCliTestCase(unittest.TestCase):
             extracted = base / "org"
             extracted.mkdir()
             _write_reference(extracted / "Sample_tables_and_fields.csv")
-            (extracted / "migration").mkdir()
+            (extracted / "data_templates").mkdir()
 
             args = Namespace(
                 extracted_dir=extracted,
@@ -38,6 +38,7 @@ class AgentSdkCliTestCase(unittest.TestCase):
                 max_steps=10,
                 agent_cli=None,
                 launch=False,
+                creation_order=None,
             )
 
             exit_code = agent_cli.run_from_args(args)
@@ -56,7 +57,7 @@ class AgentSdkCliTestCase(unittest.TestCase):
             extracted = base / "org"
             extracted.mkdir()
             _write_reference(extracted / "Sample_tables_and_fields.csv")
-            (extracted / "migration").mkdir()
+            (extracted / "data_templates").mkdir()
 
             fake_cli = base / "fake_claude_agent.sh"
             fake_cli.write_text(
@@ -81,6 +82,7 @@ class AgentSdkCliTestCase(unittest.TestCase):
                 max_steps=10,
                 agent_cli=str(fake_cli),
                 launch=True,
+                creation_order=None,
             )
 
             exit_code = agent_cli.run_from_args(args)

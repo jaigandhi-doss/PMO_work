@@ -19,6 +19,7 @@ import sys
 import json
 import csv
 import os
+import argparse
 from pathlib import Path
 from typing import Dict, List, Set, Optional, Tuple, Any
 from dataclasses import dataclass, field
@@ -70,10 +71,41 @@ class MissingLookupData:
     source_references: List[Tuple[str, str, int]] = field(default_factory=list)  # (table, column, row)
 
 
+@dataclass
+class MissingLookupGroupRow:
+    """Represents a combination of values required for a lookup group"""
+    values: Dict[str, str]
+    source_references: List[Tuple[str, List[str], int]] = field(default_factory=list)
+
+
+@dataclass
+class MissingLookupGroupData:
+    """Tracks missing row combinations for lookup groups"""
+    target_table: str
+    target_table_id: Optional[str]
+    group_id: str
+    target_columns: List[str]
+    rows: Dict[Tuple[str, ...], MissingLookupGroupRow] = field(default_factory=dict)
+
+    def record(self, values: Dict[str, str], source_table: str, source_columns: List[str], row_number: int):
+        key = tuple(values.get(col, '') for col in self.target_columns)
+        entry = self.rows.setdefault(key, MissingLookupGroupRow(values=values.copy()))
+        entry.source_references.append((source_table, source_columns, row_number))
+
+
+@dataclass
+class TableBackfillRequirements:
+    """Aggregates missing lookup requirements per target table"""
+    table_name: str
+    table_id: Optional[str]
+    single_columns: List[MissingLookupData] = field(default_factory=list)
+    group_requirements: List[MissingLookupGroupData] = field(default_factory=list)
+
+
 class MigrationValidator:
     """Validates migration data against DOSS schema with improved lookup validation"""
 
-    def __init__(self, data_model_dir: str):
+    def __init__(self, data_model_dir: str, force_correct: bool = False):
         """
         Initialize validator with extracted data model directory.
 
@@ -81,15 +113,26 @@ class MigrationValidator:
             data_model_dir: Path to extracted data model directory
         """
         self.data_model_dir = Path(data_model_dir)
-        self.migration_dir = self.data_model_dir / "migration"
+        self.migration_root = self.data_model_dir / "migration"
+        self.migration_root.mkdir(parents=True, exist_ok=True)
+        self.migration_dir = self._determine_active_migration_dir()
         self.data_model = DataModel("", "")
         self.migration_tables: Dict[str, MigrationTable] = {}
         self.validation_errors: List[ValidationError] = []
         self.parser = SchemaParser()
-        self.missing_lookups: Dict[str, MissingLookupData] = {}
+        self.missing_lookups: Dict[Tuple[str, str], MissingLookupData] = {}
+        self.missing_lookup_groups: Dict[Tuple[str, str], MissingLookupGroupData] = {}
         self.generated_tables: Dict[str, MigrationTable] = {}
         self.modified_files: List[str] = []
         self.backup_dir: Optional[Path] = None
+        self.force_correct = force_correct
+
+    def _determine_active_migration_dir(self) -> Path:
+        """Prefer migration/target_schemas if present."""
+        target_dir = self.migration_root / "target_schemas"
+        if target_dir.exists() and target_dir.is_dir():
+            return target_dir
+        return self.migration_root
 
     def _clean_column_name(self, col_name: str) -> str:
         """Remove BOM and other invisible characters from column names"""
@@ -154,7 +197,10 @@ class MigrationValidator:
         Args:
             file_path: Path to the file to backup
         """
-        originals_dir = self.migration_dir / 'originals'
+        if not self.force_correct:
+            return
+
+        originals_dir = self.migration_root / 'originals'
         originals_dir.mkdir(exist_ok=True)
 
         if file_path.exists():
@@ -177,10 +223,16 @@ class MigrationValidator:
         """
         print(f"Loading data model from {self.data_model_dir}...")
 
-        # Find and load the complete CSV file
+        # Find and load the complete CSV file (try multiple naming patterns)
         csv_files = list(self.data_model_dir.glob("*_tables_and_fields.csv"))
         if not csv_files:
-            print("ERROR: No tables_and_fields.csv file found in data model directory")
+            # Try alternative naming: Tables_and_Fields_Reference.csv
+            csv_files = list(self.data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+        if not csv_files:
+            # Try case-insensitive search
+            csv_files = list(self.data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
+        if not csv_files:
+            print("ERROR: No tables_and_fields.csv or Tables_and_Fields_Reference.csv found in data model directory")
             return False
 
         csv_file = csv_files[0]
@@ -224,6 +276,13 @@ class MigrationValidator:
                         column.lookup_table_name = row['Field Looks Up to Table (Name)']
                         column.lookup_column_id = row['Field Looks Up to Field (ID)']
                         column.lookup_column_name = row['Field Looks Up to Field (Name)']
+
+                    lookup_group_id = row.get('Field Lookup Group ID')
+                    lookup_group_label = row.get('Field Lookup Group Label')
+                    if lookup_group_id:
+                        column.lookup_group_id = lookup_group_id
+                    if lookup_group_label:
+                        column.lookup_group_label = lookup_group_label
 
                     table.columns.append(column)
 
@@ -398,12 +457,12 @@ class MigrationValidator:
 
     def create_backup(self):
         """Create backup directory and copy original files"""
-        self.backup_dir = self.migration_dir / 'original_backup'
+        self.backup_dir = self.migration_root / 'original_backup'
         self.backup_dir.mkdir(exist_ok=True)
         return self.backup_dir
 
     def add_missing_columns(self):
-        """Add missing columns to CSV files to match schema (excluding auto-generated ID fields)"""
+        """Handle missing columns in CSV files (excluding auto-generated fields and FORMULA fields)."""
         print("\nChecking for missing columns in CSV files...")
 
         for table_name, migration_table in self.migration_tables.items():
@@ -411,8 +470,12 @@ class MigrationValidator:
             if not table_def:
                 continue
 
-            # Get expected columns from schema, excluding auto-generated index fields
-            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
+            # Get expected columns from schema, excluding:
+            # - Auto-generated index fields (indexAutogenerate: true)
+            # - FORMULA fields (type='FORMULA') - these are computed
+            expected_columns = {col.name for col in table_def.columns
+                              if not col.index_autogenerate
+                              and col.type != 'FORMULA'}
 
             # Get current columns (excluding empty column names and marker column)
             current_columns = set(h for h in migration_table.headers if h and h != 'TYPE_HINT_DELETE_BEFORE_UPLOAD')
@@ -421,7 +484,23 @@ class MigrationValidator:
             missing_columns = expected_columns - current_columns
 
             if missing_columns:
-                print(f"  Adding {len(missing_columns)} missing columns to {table_name}: {', '.join(sorted(missing_columns))}")
+                sorted_missing = sorted(missing_columns)
+                if not self.force_correct:
+                    print(
+                        f"  WARNING: Table '{table_name}' is missing columns: {', '.join(sorted_missing)}"
+                        " (run with --force-correct to add automatically)"
+                    )
+                    for col in sorted_missing:
+                        self.validation_errors.append(ValidationError(
+                            table_name=table_name,
+                            row_number=0,
+                            column_name=col,
+                            error_type='SCHEMA_MISSING_COLUMN',
+                            message=f"Column '{col}' is required by schema but missing from CSV",
+                        ))
+                    continue
+
+                print(f"  Adding {len(sorted_missing)} missing columns to {table_name}: {', '.join(sorted_missing)}")
 
                 original_file = Path(migration_table.file_path)
 
@@ -432,22 +511,22 @@ class MigrationValidator:
                 if 'TYPE_HINT_DELETE_BEFORE_UPLOAD' in migration_table.headers:
                     # Insert missing columns before the marker
                     marker_index = migration_table.headers.index('TYPE_HINT_DELETE_BEFORE_UPLOAD')
-                    for col in sorted(missing_columns):
+                    for col in sorted_missing:
                         migration_table.headers.insert(marker_index, col)
                         marker_index += 1
                 else:
-                    migration_table.headers.extend(sorted(missing_columns))
+                    migration_table.headers.extend(sorted_missing)
 
-                migration_table.columns_added = list(missing_columns)
+                migration_table.columns_added = list(sorted_missing)
 
                 # Add empty values for missing columns in all rows
                 for row in migration_table.data:
-                    for col in missing_columns:
+                    for col in sorted_missing:
                         row[col] = ''
 
                 # Also add missing columns to type hint row if it exists
                 if migration_table.type_hint_row:
-                    for col in missing_columns:
+                    for col in sorted_missing:
                         # Leave empty for new columns in type hint row
                         migration_table.type_hint_row[col] = ''
 
@@ -481,8 +560,10 @@ class MigrationValidator:
 
             # Check that all required columns exist (after adding missing ones)
             csv_columns = set(migration_table.headers)
-            # Expected columns excluding auto-generated index fields
-            expected_columns = {col.name for col in table_def.columns if not col.index_autogenerate}
+            # Expected columns excluding auto-generated index fields and FORMULA fields
+            expected_columns = {col.name for col in table_def.columns
+                              if not col.index_autogenerate
+                              and col.type != 'FORMULA'}
 
             # Only show extra columns as info
             extra_columns = csv_columns - expected_columns - {''}  # Exclude empty column name
@@ -493,121 +574,335 @@ class MigrationValidator:
 
     def validate_lookups(self) -> bool:
         """
-        Validate that all lookup column values exist in the specific referenced column.
+        Validate that all lookup column values exist in the specific referenced column and
+        that lookup groups map to consistent rows.
 
         Returns:
             True if all validations pass, False otherwise
         """
         print("\nValidating lookup relationships...")
 
-        # First, collect all values present in each table/column
         available_values: Dict[str, Dict[str, Set[str]]] = defaultdict(lambda: defaultdict(set))
 
-        # Collect values from migration data
         for table_name, migration_table in self.migration_tables.items():
             for row in migration_table.data:
                 for col_name, value in row.items():
-                    if value:  # Skip empty values
-                        # Store with cleaned column name
+                    if value:
                         clean_col = self._clean_column_name(col_name)
                         available_values[table_name][clean_col].add(str(value).strip())
 
-        # Now validate lookup columns
         errors_found = False
+
         for table_name, migration_table in self.migration_tables.items():
             table_def = migration_table.table_definition
             if not table_def:
                 continue
 
-            # Find lookup columns
             lookup_columns = [col for col in table_def.columns if col.is_lookup]
+
+            group_columns_map: Dict[Tuple[str, str], List[Column]] = {}
+            non_group_columns: List[Column] = []
 
             for lookup_col in lookup_columns:
                 if lookup_col.name not in migration_table.headers:
                     continue
 
-                # Track dependencies
-                if lookup_col.lookup_table_name:
-                    migration_table.dependencies.add(lookup_col.lookup_table_name)
+                resolved_target_name = self._resolve_target_table_name(lookup_col)
+                if resolved_target_name:
+                    migration_table.dependencies.add(resolved_target_name)
 
-                # Validate each row's lookup value
-                for row_num, row in enumerate(migration_table.data, 1):
-                    value = row.get(lookup_col.name, '').strip()
-                    if not value:
-                        continue
+                group_id = lookup_col.lookup_group_id
+                target_identifier = resolved_target_name or (lookup_col.lookup_table_id or lookup_col.lookup_table_name or "")
 
-                    # Handle comma-separated values for array lookups
-                    if lookup_col.type == 'ARRAY<LOOKUP>':
-                        values = [v.strip() for v in value.split(',')]
-                    else:
-                        values = [value]
+                if group_id and target_identifier:
+                    group_columns_map.setdefault((group_id, target_identifier), []).append(lookup_col)
+                else:
+                    non_group_columns.append(lookup_col)
 
-                    for val in values:
-                        if not val:
-                            continue
+            if non_group_columns and self._validate_non_group_lookups(
+                table_name,
+                migration_table,
+                non_group_columns,
+                available_values,
+            ):
+                errors_found = True
 
-                        # Get target table and column
-                        target_table = lookup_col.lookup_table_name
-                        target_column = lookup_col.lookup_column_name
-
-                        # IMPORTANT: We must look in the specific target column
-                        if not target_column:
-                            # If no target column specified, default to ID
-                            target_column = 'ID'
-
-                        if target_table not in available_values:
-                            # Target table not in migration - track as missing
-                            if target_table not in self.missing_lookups:
-                                self.missing_lookups[target_table] = MissingLookupData(
-                                    target_table=target_table,
-                                    target_column=target_column
-                                )
-                            self.missing_lookups[target_table].missing_values.add(val)
-                            self.missing_lookups[target_table].source_references.append(
-                                (table_name, lookup_col.name, row_num)
-                            )
-                            continue
-
-                        # Check if the target column exists in the target table data
-                        if target_column not in available_values[target_table]:
-                            # Try cleaning the column name
-                            clean_target = self._clean_column_name(target_column)
-                            if clean_target not in available_values[target_table]:
-                                # Skip this validation silently
-                                continue
-                            target_column = clean_target
-
-                        # Get values from the specific target column
-                        available_in_target = available_values[target_table][target_column]
-
-                        # Check if value exists (case-sensitive first, then case-insensitive)
-                        found = False
-                        if val in available_in_target:
-                            found = True
-                        else:
-                            # Try case-insensitive match
-                            val_lower = val.lower()
-                            for available_val in available_in_target:
-                                if available_val.lower() == val_lower:
-                                    found = True
-                                    break
-
-                        if not found:
-                            # Value not found - this is a real error
-                            sample_values = sorted(list(available_in_target))[:10]
-
-                            self.validation_errors.append(ValidationError(
-                                table_name=table_name,
-                                row_number=row_num,
-                                column_name=lookup_col.name,
-                                error_type='LOOKUP_NOT_FOUND',
-                                message=f"Lookup value '{val}' not found in {target_table}.{target_column}",
-                                value=val,
-                                expected_values=sample_values
-                            ))
-                            errors_found = True
+            for (group_id, target_identifier), columns in group_columns_map.items():
+                resolved_target_name = self._resolve_target_table_name(columns[0])
+                target_table_id = columns[0].lookup_table_id
+                if self._validate_lookup_group(
+                    source_table=migration_table,
+                    group_id=group_id,
+                    target_table_name=resolved_target_name or target_identifier,
+                    target_table_id=target_table_id,
+                    columns=columns,
+                ):
+                    errors_found = True
 
         return not errors_found
+
+    def _validate_non_group_lookups(
+        self,
+        table_name: str,
+        migration_table: MigrationTable,
+        lookup_columns: List[Column],
+        available_values: Dict[str, Dict[str, Set[str]]],
+    ) -> bool:
+        errors_found = False
+
+        for lookup_col in lookup_columns:
+            target_table_name = self._resolve_target_table_name(lookup_col)
+            target_table_key = target_table_name or lookup_col.lookup_table_name
+            if not target_table_key:
+                continue
+
+            target_column = lookup_col.lookup_column_name or lookup_col.lookup_column_id or 'ID'
+            clean_target_column = self._clean_column_name(target_column)
+
+            for row_num, row in enumerate(migration_table.data, 1):
+                value = row.get(lookup_col.name, '')
+                value = value.strip() if isinstance(value, str) else value
+                if not value:
+                    continue
+
+                if lookup_col.type == 'ARRAY<LOOKUP>':
+                    values = [v.strip() for v in str(value).split(',') if v.strip()]
+                else:
+                    values = [str(value)]
+
+                for val in values:
+                    if target_table_key not in available_values:
+                        key = (target_table_key, clean_target_column)
+                        if key not in self.missing_lookups:
+                            self.missing_lookups[key] = MissingLookupData(
+                                target_table=target_table_key,
+                                target_column=clean_target_column,
+                            )
+                        self.missing_lookups[key].missing_values.add(val)
+                        self.missing_lookups[key].source_references.append(
+                            (table_name, lookup_col.name, row_num)
+                        )
+                        errors_found = True
+                        continue
+
+                    target_columns_map = available_values[target_table_key]
+                    if clean_target_column not in target_columns_map:
+                        continue
+
+                    available_in_target = target_columns_map[clean_target_column]
+                    if val in available_in_target:
+                        continue
+
+                    val_lower = val.lower()
+                    if any(existing.lower() == val_lower for existing in available_in_target):
+                        continue
+
+                    sample_values = sorted(list(available_in_target))[:10]
+                    self.validation_errors.append(ValidationError(
+                        table_name=table_name,
+                        row_number=row_num,
+                        column_name=lookup_col.name,
+                        error_type='LOOKUP_NOT_FOUND',
+                        message=f"Lookup value '{val}' not found in {target_table_key}.{clean_target_column}",
+                        value=val,
+                        expected_values=sample_values,
+                    ))
+                    errors_found = True
+
+        return errors_found
+
+    def _validate_lookup_group(
+        self,
+        source_table: MigrationTable,
+        group_id: str,
+        target_table_name: Optional[str],
+        target_table_id: Optional[str],
+        columns: List[Column],
+    ) -> bool:
+        errors_found = False
+        if not columns:
+            return False
+
+        target_columns = [
+            self._clean_column_name(col.lookup_column_name or col.lookup_column_id or 'ID')
+            for col in columns
+        ]
+
+        dataset = self._get_table_dataset(target_table_name, target_table_id)
+
+        for row_num, row in enumerate(source_table.data, 1):
+            filled_values: Dict[str, str] = {}
+            source_columns: List[str] = []
+
+            for col, target_col in zip(columns, target_columns):
+                raw_value = row.get(col.name, '')
+                value = raw_value.strip() if isinstance(raw_value, str) else raw_value
+                if value:
+                    filled_values[target_col] = str(value)
+                    source_columns.append(col.name)
+
+            if not filled_values:
+                continue
+
+            if not self._lookup_group_row_exists(dataset, filled_values):
+                display_table = target_table_name or target_table_id or "target table"
+                formatted_values = ", ".join(
+                    f"{col}='{filled_values[col]}'" for col in filled_values
+                )
+                self.validation_errors.append(ValidationError(
+                    table_name=source_table.name,
+                    row_number=row_num,
+                    column_name=", ".join(source_columns),
+                    error_type='LOOKUP_GROUP_MISSING',
+                    message=(
+                        f"No row in {display_table} matches lookup group '{group_id}' "
+                        f"with values {formatted_values}"
+                    ),
+                    value=formatted_values,
+                ))
+                self._record_missing_lookup_group(
+                    target_table_name=target_table_name,
+                    target_table_id=target_table_id,
+                    group_id=group_id,
+                    target_columns=list(filled_values.keys()),
+                    values=filled_values,
+                    source_table_name=source_table.name,
+                    source_columns=source_columns,
+                    row_number=row_num,
+                )
+                errors_found = True
+
+        return errors_found
+
+    def _resolve_target_table_name(self, column: Column) -> Optional[str]:
+        if column.lookup_table_name:
+            return column.lookup_table_name
+        if column.lookup_table_id:
+            table = self.data_model.get_table(column.lookup_table_id)
+            if table:
+                return table.name
+        return None
+
+    def _get_table_dataset(
+        self, table_name: Optional[str], table_id: Optional[str]
+    ) -> List[Dict[str, str]]:
+        if table_name:
+            if table_name in self.migration_tables:
+                return self.migration_tables[table_name].data
+            if table_name in self.generated_tables:
+                return self.generated_tables[table_name].data
+
+            lowered = table_name.lower()
+            for name, table in self.migration_tables.items():
+                if name.lower() == lowered:
+                    return table.data
+            for name, table in self.generated_tables.items():
+                if name.lower() == lowered:
+                    return table.data
+
+        if table_id:
+            table = self.data_model.get_table(table_id)
+            if table and table.name:
+                return self._get_table_dataset(table.name, None)
+
+        return []
+
+    def _lookup_group_row_exists(
+        self,
+        dataset: List[Dict[str, str]],
+        values: Dict[str, str],
+    ) -> bool:
+        if not dataset:
+            return False
+
+        for candidate in dataset:
+            match = True
+            for column, expected_value in values.items():
+                candidate_value = candidate.get(column, '')
+                candidate_value = candidate_value.strip() if isinstance(candidate_value, str) else candidate_value
+                if not expected_value:
+                    continue
+                if isinstance(candidate_value, str):
+                    if candidate_value == expected_value:
+                        continue
+                    if candidate_value.lower() == expected_value.lower():
+                        continue
+                elif candidate_value == expected_value:
+                    continue
+                match = False
+                break
+
+            if match:
+                return True
+
+        return False
+
+    def _record_missing_lookup_group(
+        self,
+        target_table_name: Optional[str],
+        target_table_id: Optional[str],
+        group_id: str,
+        target_columns: List[str],
+        values: Dict[str, str],
+        source_table_name: str,
+        source_columns: List[str],
+        row_number: int,
+    ) -> None:
+        resolved_name = target_table_name
+        if not resolved_name and target_table_id:
+            table = self.data_model.get_table(target_table_id)
+            if table and table.name:
+                resolved_name = table.name
+
+        table_key = resolved_name or target_table_id or ""
+        if not table_key:
+            return
+
+        group_key = (table_key, group_id)
+        if group_key not in self.missing_lookup_groups:
+            self.missing_lookup_groups[group_key] = MissingLookupGroupData(
+                target_table=resolved_name or table_key,
+                target_table_id=target_table_id,
+                group_id=group_id,
+                target_columns=target_columns,
+            )
+
+        self.missing_lookup_groups[group_key].record(
+            values,
+            source_table_name,
+            source_columns,
+            row_number,
+        )
+
+    def _synthesize_group_identifier(self, values: Dict[str, str]) -> str:
+        non_empty = [v for v in values.values() if v]
+        return " | ".join(non_empty) if non_empty else ""
+
+    def _row_matches_existing(
+        self,
+        existing_rows: List[Dict[str, str]],
+        target_columns: List[str],
+        values: Dict[str, str],
+    ) -> bool:
+        for row in existing_rows:
+            matches = True
+            for column in target_columns:
+                expected_value = values.get(column, '')
+                if not expected_value:
+                    matches = False
+                    break
+                row_value = row.get(column, '')
+                row_value = row_value.strip() if isinstance(row_value, str) else row_value
+                if isinstance(row_value, str):
+                    if row_value == expected_value or row_value.lower() == expected_value.lower():
+                        continue
+                elif row_value == expected_value:
+                    continue
+                matches = False
+                break
+            if matches:
+                return True
+        return False
 
     def validate_enums(self) -> bool:
         """
@@ -690,34 +985,61 @@ class MigrationValidator:
         Generate CSV files for missing lookup target tables with the required rows.
         If a file already exists, it will be updated with missing values.
         """
-        if not self.missing_lookups:
+        if not self.missing_lookups and not self.missing_lookup_groups:
             return
 
         print("\nGenerating/updating lookup target tables...")
+        requirements: Dict[str, TableBackfillRequirements] = {}
 
-        for table_name, missing_data in self.missing_lookups.items():
-            # Check if table exists in data model
-            matching_table = None
-            for table in self.data_model.tables.values():
-                if table.name == table_name:
-                    matching_table = table
-                    break
+        def ensure_requirement(table_name: str, table_id: Optional[str]) -> TableBackfillRequirements:
+            entry = requirements.get(table_name)
+            if entry:
+                if not entry.table_id and table_id:
+                    entry.table_id = table_id
+                return entry
+            requirements[table_name] = TableBackfillRequirements(table_name, table_id)
+            return requirements[table_name]
+
+        for missing_data in self.missing_lookups.values():
+            req = ensure_requirement(missing_data.target_table, None)
+            req.single_columns.append(missing_data)
+
+        for group_data in self.missing_lookup_groups.values():
+            req = ensure_requirement(group_data.target_table, group_data.target_table_id)
+            req.group_requirements.append(group_data)
+
+        if not self.force_correct:
+            print("  Missing lookup values detected. Run with --force-correct to generate required rows.")
+            for table_name, requirement in requirements.items():
+                single_total = sum(len(data.missing_values) for data in requirement.single_columns)
+                group_total = sum(len(data.rows) for data in requirement.group_requirements)
+                parts = []
+                if single_total:
+                    parts.append(f"{single_total} single-column value(s)")
+                if group_total:
+                    parts.append(f"{group_total} group row(s)")
+                detail = ", ".join(parts) if parts else "values"
+                print(f"    • {table_name}: {detail}")
+            return
+
+        for table_name, requirement in requirements.items():
+            matching_table = self.data_model.get_table_by_name(table_name)
+            if not matching_table and requirement.table_id:
+                matching_table = self.data_model.get_table(requirement.table_id)
 
             if not matching_table:
                 print(f"  WARNING: Cannot generate table '{table_name}' - no schema found")
                 continue
 
-            # Check if file already exists
             csv_path = self.migration_dir / f"{table_name}.csv"
-            existing_values = set()
-            existing_rows = []
-            existing_headers = []
-            type_hint_row = None
+            existing_rows: List[Dict[str, str]] = []
+            existing_headers: List[str] = []
+            type_hint_row: Optional[Dict[str, str]] = None
+            existing_values_by_column: Dict[str, Set[str]] = defaultdict(set)
             file_exists = csv_path.exists()
 
             if file_exists:
-                # Load existing file
-                print(f"  Found existing file {csv_path.name}, adding missing values...")
+                print(f"  Updating existing file {csv_path.name}...")
                 with open(csv_path, 'r', encoding='utf-8-sig') as f:
                     reader = csv.DictReader(f)
                     if reader.fieldnames:
@@ -727,94 +1049,130 @@ class MigrationValidator:
                         for row in reader:
                             cleaned_row = {col_mapping.get(k, k): v for k, v in row.items()}
 
-                            # Check for type hint row
                             if self._is_type_hint_row(cleaned_row):
                                 type_hint_row = cleaned_row
                                 continue
 
-                            # Skip empty rows
                             if all(not v or not v.strip() for v in cleaned_row.values()):
                                 continue
 
                             existing_rows.append(cleaned_row)
-                            # Track existing values in target column
-                            if missing_data.target_column in cleaned_row:
-                                val = cleaned_row[missing_data.target_column].strip()
-                                if val:
-                                    existing_values.add(val)
+                            for col_name, val in cleaned_row.items():
+                                if val and val.strip():
+                                    existing_values_by_column[col_name].add(val.strip())
 
-                # Backup original file
                 self._backup_to_originals(csv_path)
 
-                # Determine columns to use (existing headers)
-                columns_to_include = existing_headers
+            required_columns: Set[str] = set()
+            for missing_data in requirement.single_columns:
+                if missing_data.target_column:
+                    required_columns.add(missing_data.target_column)
+            for group_data in requirement.group_requirements:
+                required_columns.update(group_data.target_columns)
+
+            if file_exists:
+                columns_to_include = existing_headers[:]
+                marker_index = None
+                if 'TYPE_HINT_DELETE_BEFORE_UPLOAD' in columns_to_include:
+                    marker_index = columns_to_include.index('TYPE_HINT_DELETE_BEFORE_UPLOAD')
+
+                for column in sorted(required_columns):
+                    if column in columns_to_include:
+                        continue
+                    if marker_index is not None:
+                        columns_to_include.insert(marker_index, column)
+                        marker_index += 1
+                    else:
+                        columns_to_include.append(column)
             else:
-                # New file - determine columns to include
                 print(f"  Creating new file {csv_path.name}...")
                 columns_to_include = []
-
-                # Always include the target column
-                if missing_data.target_column:
-                    columns_to_include.append(missing_data.target_column)
-
-                # Add ID and Name columns if they exist
-                for col in matching_table.columns:
-                    if col.name in ['ID', 'id', 'Name', 'name'] and col.name not in columns_to_include:
-                        columns_to_include.append(col.name)
-
-                # Make sure we have at least one column
+                if matching_table:
+                    for column in matching_table.columns:
+                        if column.name in required_columns and column.name not in columns_to_include:
+                            columns_to_include.append(column.name)
+                    for fallback in ['ID', 'id', 'Name', 'name']:
+                        if any(col.name == fallback for col in matching_table.columns) and fallback not in columns_to_include:
+                            columns_to_include.append(fallback)
+                for column in required_columns:
+                    if column not in columns_to_include:
+                        columns_to_include.append(column)
                 if not columns_to_include and matching_table.columns:
-                    columns_to_include = [matching_table.columns[0].name]
+                    columns_to_include.append(matching_table.columns[0].name)
 
-            # Add missing values
-            values_to_add = missing_data.missing_values - existing_values
-            if values_to_add:
-                print(f"  Adding {len(values_to_add)} missing values to {missing_data.target_column}")
+            def ensure_row_defaults(row: Dict[str, str], identifier: str = "") -> None:
+                for column in columns_to_include:
+                    if column not in row:
+                        if column in ['ID', 'id'] and identifier:
+                            row[column] = identifier
+                        elif column in ['Name', 'name'] and identifier:
+                            row[column] = identifier
+                        else:
+                            row[column] = ''
+
+            # Apply group requirements first so single-column fills can piggyback on them.
+            group_rows_added = 0
+            for group_data in requirement.group_requirements:
+                for row_data in group_data.rows.values():
+                    if self._row_matches_existing(existing_rows, group_data.target_columns, row_data.values):
+                        continue
+
+                    identifier = self._synthesize_group_identifier(row_data.values)
+                    new_row = {column: row_data.values.get(column, '') for column in columns_to_include}
+                    ensure_row_defaults(new_row, identifier)
+                    existing_rows.append(new_row)
+                    for col_name, val in new_row.items():
+                        if val and val.strip():
+                            existing_values_by_column[col_name].add(val.strip())
+                    group_rows_added += 1
+
+            if group_rows_added:
+                print(f"  Added {group_rows_added} row(s) for lookup groups in {table_name}")
+
+            for missing_data in requirement.single_columns:
+                target_column = missing_data.target_column
+                existing_values = existing_values_by_column.get(target_column, set())
+                values_to_add = set(missing_data.missing_values) - existing_values
+                if not values_to_add:
+                    continue
+
+                print(f"  Adding {len(values_to_add)} value(s) to {table_name}.{target_column}")
                 for value in sorted(values_to_add):
-                    row = {}
-                    # Set the target column with the lookup value
-                    row[missing_data.target_column] = value
+                    new_row = {target_column: value}
+                    ensure_row_defaults(new_row, value)
+                    existing_rows.append(new_row)
+                    for col_name, val in new_row.items():
+                        if val and val.strip():
+                            existing_values_by_column[col_name].add(val.strip())
 
-                    # Fill in other columns with reasonable defaults
-                    for col in columns_to_include:
-                        if col not in row:
-                            if col in ['ID', 'id']:
-                                row[col] = value  # Use the lookup value as ID
-                            elif col in ['Name', 'name']:
-                                row[col] = value  # Use the lookup value as name
-                            else:
-                                row[col] = ''  # Leave other columns empty
-
-                    existing_rows.append(row)
-            else:
-                print(f"  All required values already exist in {csv_path.name}")
-
-            # Write CSV file
             with open(csv_path, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.DictWriter(f, fieldnames=columns_to_include)
                 writer.writeheader()
-
-                # Write type hint row if it existed
                 if type_hint_row:
                     writer.writerow(type_hint_row)
-
                 writer.writerows(existing_rows)
 
-            # Add to migration tables for upload order
             generated_table = MigrationTable(
                 name=table_name,
                 file_path=str(csv_path),
                 table_definition=matching_table,
                 data=existing_rows,
                 headers=columns_to_include,
-                is_generated=not file_exists  # Only mark as generated if it's a new file
+                is_generated=not file_exists,
             )
             self.generated_tables[table_name] = generated_table
 
-            # Add dependencies for tables that reference this one
-            for source_table, source_col, _ in missing_data.source_references:
-                if source_table in self.migration_tables:
-                    self.migration_tables[source_table].dependencies.add(table_name)
+            # Register dependencies for referencing tables
+            for missing_data in requirement.single_columns:
+                for source_table, _, _ in missing_data.source_references:
+                    if source_table in self.migration_tables:
+                        self.migration_tables[source_table].dependencies.add(table_name)
+
+            for group_data in requirement.group_requirements:
+                for group_row in group_data.rows.values():
+                    for source_table, _, _ in group_row.source_references:
+                        if source_table in self.migration_tables:
+                            self.migration_tables[source_table].dependencies.add(table_name)
 
     def generate_upload_order(self) -> List[str]:
         """
@@ -1005,7 +1363,7 @@ class MigrationValidator:
                         mt = self.migration_tables[table_name]
                         f.write(f"  • {table_name}.csv\n")
                         f.write(f"    Added columns: {', '.join(mt.columns_added)}\n")
-                originals_dir = self.migration_dir / 'originals'
+                originals_dir = self.migration_root / 'originals'
                 if originals_dir.exists():
                     f.write(f"\nOriginal files backed up to: migration/originals/\n")
                 f.write("\n" + "="*50 + "\n\n")
@@ -1029,26 +1387,47 @@ class MigrationValidator:
                 f.write("The following files were auto-generated to satisfy lookup dependencies.\n")
                 f.write("Please review and customize them before upload:\n\n")
 
-                for table_name in self.generated_tables:
-                    missing_data = self.missing_lookups.get(table_name)
-                    if missing_data:
-                        f.write(f"  • {Path(self.generated_tables[table_name].file_path).name}\n")
-                        f.write(f"    - Purpose: Provide lookup values for column '{missing_data.target_column}'\n")
-                        f.write(f"    - Values needed: {len(missing_data.missing_values)} unique values\n")
+                for table_name, generated_table in self.generated_tables.items():
+                    singles = [data for data in self.missing_lookups.values() if data.target_table == table_name]
+                    groups = [data for data in self.missing_lookup_groups.values() if data.target_table == table_name]
+                    if not singles and not groups:
+                        continue
 
-                        # Get unique source tables
-                        source_tables = list(set(ref[0] for ref in missing_data.source_references))
-                        f.write(f"    - Referenced by: {', '.join(source_tables[:3])}")
-                        if len(source_tables) > 3:
-                            f.write(f" and {len(source_tables) - 3} more")
-                        f.write("\n")
+                    f.write(f"  • {Path(generated_table.file_path).name}\n")
 
-                        # Show sample values
+                    for missing_data in singles:
+                        f.write(f"    - Column '{missing_data.target_column}' requires {len(missing_data.missing_values)} unique value(s)\n")
+                        source_tables = list({ref[0] for ref in missing_data.source_references})
+                        if source_tables:
+                            f.write(f"    - Referenced by: {', '.join(source_tables[:3])}")
+                            if len(source_tables) > 3:
+                                f.write(f" and {len(source_tables) - 3} more")
+                            f.write("\n")
                         sample_values = list(missing_data.missing_values)[:5]
-                        f.write(f"    - Sample values: {', '.join(sample_values)}")
-                        if len(missing_data.missing_values) > 5:
-                            f.write(f" ... ({len(missing_data.missing_values) - 5} more)")
-                        f.write("\n\n")
+                        if sample_values:
+                            f.write(f"    - Sample values: {', '.join(sample_values)}")
+                            if len(missing_data.missing_values) > 5:
+                                f.write(f" ... ({len(missing_data.missing_values) - 5} more)")
+                            f.write("\n")
+
+                    for group_data in groups:
+                        f.write(
+                            f"    - Lookup group '{group_data.group_id}' covering columns {', '.join(group_data.target_columns)} "
+                            f"requires {len(group_data.rows)} row(s)\n"
+                        )
+                        referenced_tables = list({ref[0] for row in group_data.rows.values() for ref in row.source_references})
+                        if referenced_tables:
+                            f.write(f"      Referenced by: {', '.join(referenced_tables[:3])}")
+                            if len(referenced_tables) > 3:
+                                f.write(f" and {len(referenced_tables) - 3} more")
+                            f.write("\n")
+                        sample_rows = list(group_data.rows.values())[:2]
+                        for idx, group_row in enumerate(sample_rows, start=1):
+                            formatted = ", ".join(
+                                f"{col}='{group_row.values.get(col, '')}'" for col in group_data.target_columns
+                            )
+                            f.write(f"      Example {idx}: {formatted}\n")
+                    f.write("\n")
 
                 f.write("\n" + "="*50 + "\n\n")
 
@@ -1107,7 +1486,7 @@ class MigrationValidator:
         print(f"  - Upload order: {order_file.name}")
         if self.validation_errors:
             print(f"  - Validation warnings: validation_warnings.csv")
-        originals_dir = self.migration_dir / 'originals'
+        originals_dir = self.migration_root / 'originals'
         if originals_dir.exists():
             print(f"  - Original files backed up to: migration/originals/")
 
@@ -1150,27 +1529,47 @@ class MigrationValidator:
 
 def main():
     """Main entry point"""
-    if len(sys.argv) != 2:
-        print("Usage: python3 validate_migration_v2.py <data_model_directory>")
-        print("\nThe data_model_directory should contain:")
-        print("  - A CSV file with table/field definitions (*_tables_and_fields.csv)")
-        print("  - A 'migration' subdirectory with CSV files to upload")
-        print("\nEach CSV in 'migration' should be named after the target table")
-        print("\nThis version will:")
-        print("  - Handle multi-select enum fields with comma-separated values")
-        print("  - Add missing columns to CSV files to match schema")
-        print("  - Generate missing lookup target tables with detailed source info")
-        print("  - Provide reduced terminal output with detailed file outputs")
+    parser = argparse.ArgumentParser(
+        description="Validate migration CSV files against a DOSS data model",
+    )
+    parser.add_argument(
+        "data_model_directory",
+        help="Path to the extracted data model directory containing migration CSVs",
+    )
+    parser.add_argument(
+        "--force-correct",
+        action="store_true",
+        help=(
+            "Copy the data model directory to '<name>-FORCED_VALID' and apply automatic"
+            " corrections (add missing columns, generate lookup rows)."
+        ),
+    )
+
+    args = parser.parse_args()
+
+    data_model_path = Path(args.data_model_directory).resolve()
+
+    if not data_model_path.exists():
+        print(f"ERROR: Directory '{data_model_path}' does not exist")
         sys.exit(1)
 
-    data_model_dir = sys.argv[1]
+    working_path = data_model_path
 
-    if not os.path.exists(data_model_dir):
-        print(f"ERROR: Directory '{data_model_dir}' does not exist")
-        sys.exit(1)
+    if args.force_correct:
+        forced_path = data_model_path.parent / f"{data_model_path.name}-FORCED_VALID"
+        if forced_path.exists():
+            print(f"ERROR: Forced-validation directory '{forced_path}' already exists. Remove it or choose a different location.")
+            sys.exit(1)
+
+        print(f"Creating forced-validation copy at {forced_path}...")
+        shutil.copytree(str(data_model_path), str(forced_path))
+        working_path = forced_path
+        print("Running validation with automatic corrections in forced-validation directory.")
+    else:
+        print("Running in validation-only mode; source files will not be modified.")
 
     # Run validation
-    validator = MigrationValidator(data_model_dir)
+    validator = MigrationValidator(str(working_path), force_correct=args.force_correct)
     success = validator.run()
 
     if success:

@@ -18,6 +18,10 @@ Lookup & Dependency Guidance:
 - If you introduce a new lookup value, ensure it is clearly named so that later prompts can populate the corresponding parent table with matching values.
 - When multiple lookup fields exist, ensure the combination of values makes sense together (e.g., an Order referencing a Customer that plausibly exists under the theme).
 
+Validation Workflow & File Access Rules:
+- After generating data, rely on the orchestrator to run the standard command: `robopmo validate-migration <dummy_data workspace>` to verify results. You may use automation scripts to populate or adjust data, but never invent or execute your own validation routines.
+- Work strictly within the provided dummy_data workspace. Do not read from or write to files outside of this directory.
+
 Quality Checklist Before Responding:
 - All required fields filled with non-empty values.
 - Lookup columns reference plausible values and remain consistent with placeholders.

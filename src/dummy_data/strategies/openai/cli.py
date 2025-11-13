@@ -23,13 +23,21 @@ SYSTEM_PROMPT_PATH = Path(__file__).resolve().parent / "system_prompt.txt"
 def configure_parser(parser: argparse.ArgumentParser) -> None:
     parser.description = "Generate dummy data using OpenAI structured outputs"
     parser.add_argument("extracted_dir", type=Path, help="Path to extracted organization directory")
-    parser.add_argument("--theme", required=True, help="Short description of the data theme")
+    parser.add_argument(
+        "--theme",
+        help="Optional short description of the data theme (defaults to prompt-derived summary)",
+    )
     parser.add_argument("--rows", type=int, default=DEFAULT_ROWS_PER_TABLE, help="Target number of rows per table")
     parser.add_argument("--batch-size", type=int, default=MAX_BATCH_SIZE, help="Maximum rows per API call (<=50)")
     parser.add_argument("--reference-csv", type=Path, help="Optional override for tables_and_fields CSV")
     parser.add_argument("--migration-dir", type=Path, help="Optional override for migration templates directory")
     parser.add_argument("--output-dir", type=Path, help="Directory to store generated CSVs")
     parser.add_argument("--system-prompt-file", type=Path, help="Custom system prompt file")
+    parser.add_argument(
+        "--initial-prompt-text",
+        type=str,
+        help="Additional instructions appended to each table prompt",
+    )
     parser.add_argument("--model", type=str, default="gpt-5-mini-2025-08-07", help="OpenAI model to use")
     parser.add_argument(
         "--table",
@@ -45,10 +53,31 @@ def load_system_prompt(override_path: Optional[Path]) -> str:
     return SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
 
 
+def _derive_theme(user_theme: Optional[str], initial_prompt: Optional[str]) -> str:
+    if user_theme:
+        return user_theme
+    if initial_prompt:
+        for line in initial_prompt.splitlines():
+            candidate = line.strip()
+            if candidate:
+                return candidate[:120]
+    return "Custom Dummy Data"
+
+
 def select_reference_csv(extracted_dir: Path, explicit: Optional[Path]) -> Path:
     if explicit:
         return explicit
-    candidates = sorted(extracted_dir.glob("*_tables_and_fields.csv"))
+    preferred_names = [
+        "Tables_and_Fields_Reference.csv",
+        "tables_and_fields_reference.csv",
+        "tables_and_fields.csv",
+    ]
+    for name in preferred_names:
+        candidate = extracted_dir / name
+        if candidate.exists():
+            return candidate
+
+    candidates = sorted(extracted_dir.glob("*tables_and_fields*.csv"))
     if not candidates:
         raise FileNotFoundError("No tables_and_fields CSV found in extracted directory")
     return candidates[0]
@@ -57,10 +86,17 @@ def select_reference_csv(extracted_dir: Path, explicit: Optional[Path]) -> Path:
 def select_migration_dir(extracted_dir: Path, explicit: Optional[Path]) -> Path:
     if explicit:
         return explicit
-    default = extracted_dir / "migration"
-    if not default.exists():
-        raise FileNotFoundError("Migration directory not found. Generate migration templates first.")
-    return default
+    candidates = [
+        extracted_dir / "data_templates",
+        extracted_dir / "migration",
+        extracted_dir / "dummy_data" / "data_templates",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        "Data templates directory not found. Generate migration templates first or specify --migration-dir."
+    )
 
 
 def ensure_output_dir(path: Path) -> Path:
@@ -68,12 +104,21 @@ def ensure_output_dir(path: Path) -> Path:
     return path
 
 
-def build_user_prompt(theme: str, table_name: str, batch: GenerationBatch, dependencies: int, dependents: int) -> str:
+def build_user_prompt(
+    theme: str,
+    table_name: str,
+    batch: GenerationBatch,
+    dependencies: int,
+    dependents: int,
+    initial_prompt: Optional[str] = None,
+) -> str:
+    extra = f"Additional instructions:\n{initial_prompt}\n" if initial_prompt else ""
     return (
         f"Theme: {theme}\n"
         f"Table: {table_name}\n"
         f"Rows in this batch: {len(batch.records)}\n"
         f"Lookup dependencies: {dependencies}, Dependents: {dependents}\n"
+        f"{extra}"
         "Fill any unconstrained fields with realistic, theme-appropriate values.\n"
         "Return a JSON object with a 'rows' array matching the provided schema."
     )
@@ -106,6 +151,8 @@ def run_from_args(args: argparse.Namespace) -> int:
     output_dir = ensure_output_dir(args.output_dir or (extracted_dir / "dummy_data_openai"))
 
     system_prompt = load_system_prompt(args.system_prompt_file)
+    initial_prompt = args.initial_prompt_text
+    theme = _derive_theme(args.theme, initial_prompt)
 
     graph: DependencyGraph = load_dependency_graph(reference_csv)
     templates = load_migration_templates(migration_dir)
@@ -149,11 +196,12 @@ def run_from_args(args: argparse.Namespace) -> int:
         for batch in batches:
             schema_name, json_schema = build_schema_for_batch(schema, batch.templates)
             user_prompt = build_user_prompt(
-                args.theme,
+                theme,
                 task.table.table_name,
                 batch,
                 len(task.dependencies),
                 len(task.dependents),
+                initial_prompt,
             )
 
             agent_response = agent.generate_rows(system_prompt, user_prompt, schema_name, json_schema)

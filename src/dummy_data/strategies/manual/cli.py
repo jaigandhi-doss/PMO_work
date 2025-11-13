@@ -25,6 +25,8 @@ You are an expert data engineer tasked with generating realistic, coherent, and 
 - Ensure that required fields are populated with plausible values that align with the overall theme.
 - Use strings for textual fields, ISO-8601 dates for date fields, and appropriate numeric formats for numeric fields.
 - When a lookup column is provided, choose one of the supplied placeholder values or introduce a new one that fits the theme.
+- Allow the orchestrator to run `robopmo validate-migration <dummy_data workspace>` when validation is needed. Do not invent or execute custom validation scripts, though you may use automation helpers for data generation.
+- Work strictly within the provided dummy_data workspace. Do not read from or write to files outside of this directory.
 """.strip()
 
 SYSTEM_PROMPT_PATH = Path(__file__).resolve().parent / "system_prompt.txt"
@@ -33,7 +35,10 @@ SYSTEM_PROMPT_PATH = Path(__file__).resolve().parent / "system_prompt.txt"
 def configure_parser(parser: argparse.ArgumentParser) -> None:
     parser.description = "Generate themed dummy data using a manual or Claude-powered agent"
     parser.add_argument("extracted_dir", type=Path, help="Path to extracted organization directory")
-    parser.add_argument("--theme", required=True, help="Short description of the data theme")
+    parser.add_argument(
+        "--theme",
+        help="Optional short description of the data theme (defaults to prompt-derived summary)",
+    )
     parser.add_argument("--rows", type=int, default=5, help="Number of rows per table to generate")
     parser.add_argument(
         "--reference-csv",
@@ -62,6 +67,11 @@ def configure_parser(parser: argparse.ArgumentParser) -> None:
         help="Path to a custom system prompt file",
     )
     parser.add_argument(
+        "--initial-prompt-text",
+        type=str,
+        help="Additional instructions to append to each agent task prompt",
+    )
+    parser.add_argument(
         "--enable-validator-loop",
         action="store_true",
         help="Run scripts/validate_migration.py after generation and iterate until it passes.",
@@ -83,7 +93,17 @@ def configure_parser(parser: argparse.ArgumentParser) -> None:
 def select_reference_csv(extracted_dir: Path, explicit: Optional[Path]) -> Path:
     if explicit:
         return explicit
-    candidates = sorted(extracted_dir.glob("*_tables_and_fields.csv"))
+    preferred_names = [
+        "Tables_and_Fields_Reference.csv",
+        "tables_and_fields_reference.csv",
+        "tables_and_fields.csv",
+    ]
+    for name in preferred_names:
+        candidate = extracted_dir / name
+        if candidate.exists():
+            return candidate
+
+    candidates = sorted(extracted_dir.glob("*tables_and_fields*.csv"))
     if not candidates:
         raise FileNotFoundError("No tables_and_fields CSV found in extracted directory")
     if len(candidates) > 1:
@@ -94,10 +114,17 @@ def select_reference_csv(extracted_dir: Path, explicit: Optional[Path]) -> Path:
 def select_migration_dir(extracted_dir: Path, explicit: Optional[Path]) -> Path:
     if explicit:
         return explicit
-    default = extracted_dir / "migration"
-    if not default.exists():
-        raise FileNotFoundError("Migration directory not found. Generate migration templates first.")
-    return default
+    candidates = [
+        extracted_dir / "data_templates",
+        extracted_dir / "migration",
+        extracted_dir / "dummy_data" / "data_templates",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        "Data templates directory not found. Generate migration templates first or specify --migration-dir."
+    )
 
 
 def create_agent(choice: str) -> AgentInterface:
@@ -131,6 +158,17 @@ def load_system_prompt(override_path: Optional[Path]) -> str:
     return DEFAULT_SYSTEM_PROMPT
 
 
+def _derive_theme(user_theme: Optional[str], initial_prompt: Optional[str]) -> str:
+    if user_theme:
+        return user_theme
+    if initial_prompt:
+        for line in initial_prompt.splitlines():
+            candidate = line.strip()
+            if candidate:
+                return candidate[:120]
+    return "Custom Dummy Data"
+
+
 def run_from_args(args: argparse.Namespace) -> int:
     extracted_dir: Path = args.extracted_dir.resolve()
     if not extracted_dir.exists():
@@ -141,6 +179,8 @@ def run_from_args(args: argparse.Namespace) -> int:
     output_dir = ensure_output_dir(args.output_dir or (extracted_dir / "dummy_data"))
 
     system_prompt = load_system_prompt(args.system_prompt_file)
+    initial_prompt = args.initial_prompt_text
+    theme = _derive_theme(args.theme, initial_prompt)
 
     graph: DependencyGraph = load_dependency_graph(reference_csv)
     templates = load_migration_templates(migration_dir)
@@ -165,7 +205,8 @@ def run_from_args(args: argparse.Namespace) -> int:
             system_prompt,
             output_dir,
             rows=args.rows,
-            theme=args.theme,
+            theme=theme,
+            initial_prompt=initial_prompt,
             target_table_ids=tables_to_generate,
             feedback_map=feedback_map,
         )
@@ -226,6 +267,7 @@ def _run_generation_pass(
     *,
     rows: int,
     theme: str,
+    initial_prompt: Optional[str],
     target_table_ids: Optional[Set[str]] = None,
     feedback_map: Dict[str, List[str]] | None = None,
 ) -> bool:
@@ -268,6 +310,7 @@ def _run_generation_pass(
             existing_rows=task.existing_rows,
             row_count=rows,
             validator_feedback=active_feedback.get(task.table.table_id, []),
+            initial_prompt=initial_prompt,
         )
 
         try:

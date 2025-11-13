@@ -102,8 +102,12 @@ def load_child_table_info(data_model_dir: Path) -> Set[str]:
     Returns:
         Set of child table names
     """
-    # Find the tables_and_fields CSV
+    # Find the tables_and_fields CSV (try multiple naming patterns)
     csv_files = list(data_model_dir.glob("*_tables_and_fields.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
     if not csv_files:
         print("WARNING: No tables_and_fields.csv found. Cannot identify child tables.")
         return set()
@@ -131,8 +135,12 @@ def load_formula_fields(data_model_dir: Path) -> Dict[str, Set[str]]:
     Returns:
         Dict mapping table name -> set of formula field names
     """
-    # Find the tables_and_fields CSV
+    # Find the tables_and_fields CSV (try multiple naming patterns)
     csv_files = list(data_model_dir.glob("*_tables_and_fields.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("Tables_and_Fields_Reference.csv"))
+    if not csv_files:
+        csv_files = list(data_model_dir.glob("*[Tt]ables*[Ff]ields*.csv"))
     if not csv_files:
         print("WARNING: No tables_and_fields.csv found. Cannot identify formula fields.")
         return {}
@@ -286,6 +294,13 @@ def main():
         print(f"Error: migration/ subdirectory not found in {data_model_dir}")
         sys.exit(1)
 
+    # Check for CSV files in migration/ or migration/target_schemas/
+    csv_search_dir = migration_dir
+    target_schemas_dir = migration_dir / "target_schemas"
+    if target_schemas_dir.exists() and list(target_schemas_dir.glob('*.csv')):
+        csv_search_dir = target_schemas_dir
+        print(f"Using CSV files from migration/target_schemas/")
+
     prepped_dir = data_model_dir / "prepped_to_migrate"
 
     # Load child table information
@@ -299,14 +314,14 @@ def main():
     if total_formula_fields > 0:
         print(f"Identified {total_formula_fields} formula fields across {len(formula_fields)} tables")
 
-    # Find all CSV files in migration directory
-    csv_files = list(migration_dir.glob('*.csv'))
+    # Find all CSV files in migration directory (or target_schemas subdirectory)
+    csv_files = list(csv_search_dir.glob('*.csv'))
 
     if not csv_files:
-        print(f"No CSV files found in {migration_dir}")
+        print(f"No CSV files found in {csv_search_dir}")
         sys.exit(0)
 
-    print(f"Found {len(csv_files)} CSV files in migration/")
+    print(f"Found {len(csv_files)} CSV files in {csv_search_dir.relative_to(data_model_dir)}/")
     print(f"Output directory: {prepped_dir}/")
     print(f"\n{'='*80}")
 
