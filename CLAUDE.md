@@ -391,6 +391,95 @@ This creates a Google Sheets-based validator with:
 
 **See:** `google_sheets_validator/README.md` and `google_sheets_validator/FEATURES_V2.md` for complete documentation.
 
+### Step 3.8: Pre-Populated Google Sheets Validator (For Existing Data)
+
+**When migrating data into a table that already has data in DOSS:**
+
+The standard Google Sheets validator (Step 3.7) requires you to manually populate dependency tables for lookup validation. This command automates that by downloading existing DOSS data.
+
+```bash
+robopmo existing-table-gsheet <table_name> <org_id> [options]
+
+# Examples:
+# Basic usage - downloads target table + all dependencies
+robopmo existing-table-gsheet "Products" abc-123-org-id
+
+# With existing data model (faster, no re-extraction)
+robopmo existing-table-gsheet "Products" abc-123 \
+    --data-model-dir ./Extracted_Orgs/Bootloader_v1.0.2/
+
+# Higher row limit for large dependency tables
+robopmo existing-table-gsheet "Sales Orders" abc-123 --row-limit 5000
+
+# Target table headers only (no existing data)
+robopmo existing-table-gsheet "Products" abc-123 --target-only-headers
+
+# Custom output location
+robopmo existing-table-gsheet "Products" abc-123 \
+    --output ./migrations/products/
+```
+
+**What it does:**
+1. **Analyzes dependencies** - Identifies all tables that target table looks up to (transitive)
+2. **Downloads existing data** - Fetches up to --row-limit rows from each dependency table
+3. **Includes target data** - By default, downloads existing rows from target table too
+4. **Generates validator** - Creates Google Sheets validator script (like Step 3.7)
+5. **Creates Excel workbook** - Multi-sheet .xlsx with pre-populated data
+   - Target table: Existing rows + space for new data
+   - Dependency tables: Pre-populated for lookup validation
+
+**Generated output:**
+```
+Products_Migration_20251114_120000/
+├── google_sheets_validator.gs          # Validator script
+├── google_sheets_schema_reference.json # Schema metadata
+├── SETUP_INSTRUCTIONS.md               # Custom setup guide
+└── Products_Migration_Data.xlsx        # Pre-populated workbook
+    ├── [Products]         (existing rows from DOSS)
+    ├── [Categories]       (500 rows for lookups)
+    ├── [Organizations]    (234 rows for lookups)
+    └── [UOMs]             (8 rows for lookups)
+```
+
+**Workflow:**
+1. Run command → generates Excel with pre-populated data
+2. Upload Excel to Google Drive
+3. Open with Google Sheets (auto-converts)
+4. Add Apps Script code from `.gs` file
+5. Click **DOSS → Setup Tables** (adds formatting, description rows, type hints)
+6. **Add new rows** below existing data in target table
+7. Validate and export
+
+**Key features:**
+- ✅ **Lookup validation works immediately** - Dependency tables pre-filled
+- ✅ **See existing data** - Helps identify duplicates
+- ✅ **Fast setup** - No manual data entry for dependencies
+- ✅ **Data freshness** - Snapshot from DOSS at generation time
+
+**Command options:**
+- `--data-model-dir <path>` - Use cached extraction (faster)
+- `--row-limit <n>` - Max rows per table (default: 1000)
+- `--target-only-headers` - Exclude target table data (headers only)
+- `--output <path>` - Custom output directory
+
+**Use cases:**
+- Migrating into partially populated instance
+- Adding new Products to existing catalog
+- Importing Orders into system with existing Customers
+- Any scenario where lookup validation needs real data
+
+**Important notes:**
+⚠️ **Data freshness**: Dependency data is a snapshot. If DOSS changes, re-run the command.
+
+⚠️ **Row limits**: Large tables are truncated to --row-limit. Lookup validation only checks downloaded rows.
+
+⚠️ **Dependency tables**: Pre-filled for validation only. Don't edit unless you want to update that data too.
+
+**Dependencies required:**
+```bash
+pip install openpyxl  # Or: pip install robopmo[excel]
+```
+
 ### Step 4: Icon Updates (Optional)
 
 **Option A: Generate mutation file (manual execution in GraphQL playground):**

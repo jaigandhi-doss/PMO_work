@@ -21,6 +21,9 @@ dummy-data = [
   "openai>=1.40",
   "anthropic>=0.21",
 ]
+excel = [
+  "openpyxl>=3.1.0",
+]
 
 [project.scripts]
 robopmo = "robopmo.cli:main"
