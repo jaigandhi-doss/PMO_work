@@ -24,6 +24,10 @@ dummy-data = [
 excel = [
   "openpyxl>=3.1.0",
 ]
+workflow-viz = [
+  "networkx>=3.0",
+  "matplotlib>=3.7.0",
+]
 
 [project.scripts]
 robopmo = "robopmo.cli:main"
