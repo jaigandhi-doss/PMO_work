@@ -63,6 +63,16 @@ def register(subparsers) -> None:
         action="store_true",
         help="Show detailed progress",
     )
+    git_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Create new repository even if org already extracted elsewhere",
+    )
+    git_parser.add_argument(
+        "--skip-search",
+        action="store_true",
+        help="Skip searching for existing repositories (faster)",
+    )
     git_parser.set_defaults(handler=_run_git_extract)
 
     schema_parser = subparsers.add_parser(
@@ -132,7 +142,30 @@ def _run_schema_only(args) -> int:
 
 def _run_git_extract(args) -> int:
     """Extract organization to a git-tracked repository."""
-    from ..git_org import OrgSync, SyncOptions
+    from ..git_org import OrgSync, SyncOptions, find_existing_org_repo, OrgConfig
+
+    # Check if this org has already been extracted somewhere
+    existing_repo = None
+    if not args.skip_search and not args.force:
+        print(f"Searching for existing repository for org {args.org_id}...")
+        existing_repo = find_existing_org_repo(args.org_id)
+
+    if existing_repo:
+        try:
+            config = OrgConfig.load(existing_repo)
+            print(f"\nOrganization already extracted!")
+            print(f"  Name: {config.org_name}")
+            print(f"  Path: {existing_repo}")
+            if config.last_sync:
+                print(f"  Last synced: {config.last_sync}")
+            print(f"\nTo update this repository, run:")
+            print(f"  robopmo pull-org {existing_repo}")
+            print(f"\nTo create a new extraction anyway, use --force")
+            if not getattr(args, 'force', False):
+                return 1
+            print("\n--force specified, creating new repository...")
+        except Exception:
+            pass  # If we can't load config, proceed with new extraction
 
     # Determine which types to sync
     any_specific = args.tables_only or args.actions_only or args.forms_only or args.workflows_only
