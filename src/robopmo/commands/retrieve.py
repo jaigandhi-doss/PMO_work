@@ -14,6 +14,7 @@ from .. import utils
 
 
 def register(subparsers) -> None:
+    # Original retrieve-org command (backward compatible)
     retrieve_parser = subparsers.add_parser(
         "retrieve-org",
         help="Extract an organization's schema, reference CSV, and starter visuals",
@@ -25,6 +26,44 @@ def register(subparsers) -> None:
         help="Optional directory to create the extracted folder inside",
     )
     retrieve_parser.set_defaults(handler=_run_full_extract)
+
+    # New git-tracked version
+    git_parser = subparsers.add_parser(
+        "retrieve-org-git",
+        help="Extract organization to git-tracked repository (tables, actions, forms, workflows)",
+    )
+    git_parser.add_argument("org_id", help="Organization ID to extract")
+    git_parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="Directory to create the org folder inside (default: current directory)",
+    )
+    git_parser.add_argument(
+        "--tables-only",
+        action="store_true",
+        help="Only sync table schemas",
+    )
+    git_parser.add_argument(
+        "--actions-only",
+        action="store_true",
+        help="Only sync workflow actions",
+    )
+    git_parser.add_argument(
+        "--forms-only",
+        action="store_true",
+        help="Only sync forms",
+    )
+    git_parser.add_argument(
+        "--workflows-only",
+        action="store_true",
+        help="Only sync workflow metadata",
+    )
+    git_parser.add_argument(
+        "--verbose", "-v",
+        action="store_true",
+        help="Show detailed progress",
+    )
+    git_parser.set_defaults(handler=_run_git_extract)
 
     schema_parser = subparsers.add_parser(
         "retrieve-org-schema",
@@ -89,3 +128,74 @@ def _run_schema_only(args) -> int:
     _write_common_assets(data_model, destination)
     print(f"Schema assets written to: {destination}")
     return 0
+
+
+def _run_git_extract(args) -> int:
+    """Extract organization to a git-tracked repository."""
+    from ..git_org import OrgSync, SyncOptions
+
+    # Determine which types to sync
+    any_specific = args.tables_only or args.actions_only or args.forms_only or args.workflows_only
+
+    if any_specific:
+        options = SyncOptions(
+            tables=args.tables_only,
+            actions=args.actions_only,
+            forms=args.forms_only,
+            workflows=args.workflows_only,
+            verbose=args.verbose,
+        )
+    else:
+        options = SyncOptions(verbose=args.verbose)
+
+    try:
+        # Create new repository
+        sync, repo_root = OrgSync.create_new(
+            org_id=args.org_id,
+            output_dir=args.output_dir,
+        )
+
+        print(f"\nCreated repository: {repo_root}")
+        print("=" * 60)
+
+        # Run sync
+        result = sync.sync(options)
+
+        # Generate visualizations and README
+        print("\nGenerating visualizations...")
+        sync.generate_visualizations()
+
+        print("Generating README.md...")
+        sync.generate_readme()
+
+        # Initial commit
+        from ..git_org.repo import GitRepo
+        git = GitRepo(repo_root)
+        git.add()
+        git.commit("Initial extraction from DOSS")
+
+        # Print summary
+        print("\n" + "=" * 60)
+        print("EXTRACTION COMPLETE")
+        print("=" * 60)
+        print(result.summary())
+        print(f"\nRepository: {repo_root}")
+        print("\nDirectory structure:")
+        print("  doss-admin/              - Synced data from DOSS (carefully tracked)")
+        print("  local/                   - Your scripts, notes, migrations (gitignored)")
+        print("  visualizations/          - HTML/PNG diagrams (tracked for GitHub)")
+        print("  Tables_and_Fields_Reference.csv  - Schema reference (tracked)")
+        print("\nNext steps:")
+        print(f"  cd {repo_root.name}")
+        print("  robopmo pull-org    # To sync updates from DOSS")
+
+        return 0
+
+    except FileExistsError as e:
+        print(f"Error: {e}", file=__import__("sys").stderr)
+        return 1
+    except Exception as e:
+        print(f"Error: {e}", file=__import__("sys").stderr)
+        import traceback
+        traceback.print_exc()
+        return 1

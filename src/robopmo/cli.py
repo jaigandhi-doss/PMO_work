@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Callable, Iterable
 
-from .commands import backfill, bootloader, copy_table, dummy_data, existing_table_gsheet, icons, migration, retrieve, setup, sheets_validator, workflows
+from .commands import backfill, bootloader, copy_table, dummy_data, existing_table_gsheet, icons, migration, pull, retrieve, setup, sheets_validator, workflows
 
 
 Handler = Callable[[argparse.Namespace], int]
@@ -22,6 +22,7 @@ def _configure_subcommands(subparsers: argparse._SubParsersAction) -> None:
 def _iter_registrars() -> Iterable[Callable[[argparse._SubParsersAction], None]]:
     yield setup.register
     yield retrieve.register
+    yield pull.register
     yield bootloader.register
     yield copy_table.register
     yield icons.register
