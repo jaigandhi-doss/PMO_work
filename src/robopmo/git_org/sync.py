@@ -41,6 +41,7 @@ class SyncResult:
     tables_deleted: int = 0
     actions_synced: int = 0
     actions_deleted: int = 0
+    actions_broken: int = 0
     forms_synced: int = 0
     forms_deleted: int = 0
     workflows_synced: int = 0
@@ -51,7 +52,7 @@ class SyncResult:
         """Convert to dictionary for JSON serialization."""
         return {
             "tables": {"synced": self.tables_synced, "deleted": self.tables_deleted},
-            "actions": {"synced": self.actions_synced, "deleted": self.actions_deleted},
+            "actions": {"synced": self.actions_synced, "deleted": self.actions_deleted, "broken": self.actions_broken},
             "forms": {"synced": self.forms_synced, "deleted": self.forms_deleted},
             "workflows": {"synced": self.workflows_synced, "deleted": self.workflows_deleted},
             "errors": self.errors,
@@ -62,8 +63,9 @@ class SyncResult:
         lines = []
         if self.tables_synced or self.tables_deleted:
             lines.append(f"Tables: {self.tables_synced} synced, {self.tables_deleted} deleted")
-        if self.actions_synced or self.actions_deleted:
-            lines.append(f"Actions: {self.actions_synced} synced, {self.actions_deleted} deleted")
+        if self.actions_synced or self.actions_deleted or self.actions_broken:
+            broken_str = f", {self.actions_broken} broken" if self.actions_broken else ""
+            lines.append(f"Actions: {self.actions_synced} synced, {self.actions_deleted} deleted{broken_str}")
         if self.forms_synced or self.forms_deleted:
             lines.append(f"Forms: {self.forms_synced} synced, {self.forms_deleted} deleted")
         if self.workflows_synced or self.workflows_deleted:
@@ -186,8 +188,10 @@ class OrgSync:
             action_result = action_sync.sync(verbose=options.verbose)
             result.actions_synced = action_result["synced"]
             result.actions_deleted = action_result["deleted"]
+            result.actions_broken = action_result.get("broken", 0)
             result.errors.extend(action_result.get("errors", []))
-            print(f"  Actions: {result.actions_synced} synced, {result.actions_deleted} deleted")
+            broken_str = f", {result.actions_broken} broken" if result.actions_broken else ""
+            print(f"  Actions: {result.actions_synced} synced, {result.actions_deleted} deleted{broken_str}")
 
         # Sync forms
         if options.forms:
@@ -231,14 +235,16 @@ class OrgSync:
 
         These are placed at the repo root level - tracked by git for GitHub
         but we don't care about diff history (regenerated on each sync).
+
+        Uses locally synced files instead of making new API calls.
         """
-        from data_discovery import DataDiscovery
         from csv_generator import CSVGenerator
         from enum_extractor import EnumExtractor
 
-        # Build data model from synced table data
-        discovery = DataDiscovery(self.api)
-        data_model = discovery.build_complete_data_model(org_id)
+        from .local_data_model import build_data_model_from_local
+
+        # Build data model from locally synced files (no API calls needed)
+        data_model = build_data_model_from_local(self.doss_dir, org_id)
 
         # Generate reference CSV at root level (tracked, pushed to GH)
         csv_path = self.root / "Tables_and_Fields_Reference.csv"
@@ -254,13 +260,16 @@ class OrgSync:
 
         These are tracked by git for GitHub but we don't care about
         diff history - they're regenerated on each sync.
+
+        Uses locally synced files instead of making new API calls.
         """
-        from data_discovery import DataDiscovery
         from html_generator import generate_interactive_html
 
+        from .local_data_model import build_data_model_from_local
+
         config = self.load_config()
-        discovery = DataDiscovery(self.api)
-        data_model = discovery.build_complete_data_model(config.org_id)
+        # Build data model from locally synced files (no API calls needed)
+        data_model = build_data_model_from_local(self.doss_dir, config.org_id)
 
         viz_dir = self.root / "visualizations"
         viz_dir.mkdir(parents=True, exist_ok=True)

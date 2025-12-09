@@ -55,8 +55,8 @@ class WorkflowSync:
             result["errors"].append(f"Failed to fetch workflows: {e}")
             return result
 
-        if verbose:
-            print(f"    Found {len(workflows)} workflows")
+        # Always print workflow count for debugging
+        print(f"    Found {len(workflows)} workflows")
 
         # Build index and write files
         index = {}

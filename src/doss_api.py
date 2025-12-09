@@ -69,7 +69,7 @@ class DossAPI:
 
     def fetch_organization_info(self, org_id: str) -> Dict[str, Any]:
         """
-        Fetch organization information including name.
+        Fetch organization information including name and summary stats.
 
         Args:
             org_id: The organization ID
@@ -81,6 +81,15 @@ class DossAPI:
   organization(organizationId: $organizationId) {
     id
     name
+    slug
+    forms {
+      id
+      name
+    }
+    formsV2 {
+      id
+      name
+    }
     __typename
   }
 }"""
@@ -146,6 +155,7 @@ class DossAPI:
     id
     name
     slug
+    description
     columns {
       id
       name
@@ -154,6 +164,8 @@ class DossAPI:
       innerType
       isNullable
       order
+      enumOptions
+      indexAutogenerate
       lookupColumn {
         id
         name

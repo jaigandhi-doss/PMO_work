@@ -59,11 +59,11 @@ class FormSync:
             result["errors"].append(f"Failed to fetch forms: {e}")
             return result
 
-        v1_forms = org_forms.get("forms", [])
-        v2_forms = org_forms.get("formsV2", [])
+        v1_forms = org_forms.get("forms", []) or []
+        v2_forms = org_forms.get("formsV2", []) or []
 
-        if verbose:
-            print(f"    Found {len(v1_forms)} v1 forms, {len(v2_forms)} v2 forms")
+        # Always print form counts for debugging
+        print(f"    Found {len(v1_forms)} v1 forms, {len(v2_forms)} v2 forms")
 
         # Build form metadata list
         form_metas = []
@@ -209,28 +209,39 @@ class FormSync:
                     id name slug order
                     categories {
                         id name slug order isArray allowFillAll
-                        lookupTable { id name }
+                        lookupTable { id name __typename }
                         fields {
                             id name slug type description order
                             defaultValue isEditable isRequired isVisible isArray isFrozen
                             displayImagesInline
-                            lookupColumn { id name type table { id name } }
-                            lookupFilterExpression { id }
-                            fieldOptions { id value order }
+                            lookupColumn { id name type table { id name __typename } __typename }
+                            lookupFilterExpression { id __typename }
+                            fieldOptions
+                            __typename
                         }
+                        __typename
                     }
+                    __typename
                 }
                 buttons {
                     id name
                     parentWorkspace {
                         id
-                        project { id name }
-                        table { id name }
-                        tableRow { id }
-                        document { id name }
+                        project { id name __typename }
+                        table { id name __typename }
+                        tableRow { id name table { id name __typename } __typename }
+                        document { id name __typename }
+                        __typename
                     }
+                    __typename
                 }
-                formFiles { id name }
+                formFiles {
+                    id type
+                    nameField { id name __typename }
+                    formCategory { id name __typename }
+                    __typename
+                }
+                __typename
             }
         }"""
 
@@ -239,29 +250,44 @@ class FormSync:
 
     def _fetch_form_v2(self, form_id: str) -> dict | None:
         """Fetch a v2 form's full details."""
-        query = """query GetFormV2($formV2Id: ID!) {
-            formV2(formV2Id: $formV2Id) {
+        query = """query GetFormV2($formId: ID!) {
+            formV2(formId: $formId) {
                 id name slug
                 blocks {
                     id order type metadata
-                    input { id label }
-                    inputGroup { id label }
+                    input { id label __typename }
+                    inputGroup { id label __typename }
                     parentBlock {
                         id order type metadata
-                        input { id label }
-                        inputGroup { id label }
+                        input { id label __typename }
+                        inputGroup { id label __typename }
+                        __typename
                     }
                     childBlocks {
                         id order type metadata
-                        input { id label }
-                        inputGroup { id label }
+                        input { id label __typename }
+                        inputGroup { id label __typename }
+                        __typename
                     }
+                    __typename
                 }
-                buttons { id name parentWorkspace { id } }
+                buttons {
+                    id name
+                    parentWorkspace {
+                        id
+                        project { id name __typename }
+                        table { id name __typename }
+                        tableRow { id name table { id name __typename } __typename }
+                        document { id name __typename }
+                        __typename
+                    }
+                    __typename
+                }
+                __typename
             }
         }"""
 
-        response = self._make_request(query, {"formV2Id": form_id})
+        response = self._make_request(query, {"formId": form_id})
         return response.get("data", {}).get("formV2")
 
     def _make_request(self, query: str, variables: dict) -> dict:

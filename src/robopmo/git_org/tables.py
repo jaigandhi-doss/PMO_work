@@ -125,20 +125,20 @@ class TableSync:
             return []
 
     def _fetch_table_schema(self, table_id: str) -> dict | None:
-        """Fetch full schema for a single table."""
+        """Fetch full schema for a single table.
+
+        Uses getTable query which provides complete column details including
+        enumOptions, isNullable, indexAutogenerate, and lookup info.
+        """
         try:
-            response = self.api.fetch_table_schema(table_id)
-            schema_json = response.get("data", {}).get("table", {}).get("rjsfSchema")
-
-            if schema_json:
-                import json
-                if isinstance(schema_json, str):
-                    return json.loads(schema_json)
-                return schema_json
-
-            # Fall back to table detail if no RJSF schema
+            # Use fetch_table_detail which has all the fields we need
             response = self.api.fetch_table_detail(table_id)
-            return response.get("data", {}).get("table", {})
+            table_data = response.get("data", {}).get("table", {})
+
+            if table_data:
+                return table_data
+
+            return None
 
         except Exception as e:
             print(f"Error fetching schema for {table_id}: {e}")

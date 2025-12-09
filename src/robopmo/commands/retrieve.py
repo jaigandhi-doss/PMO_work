@@ -212,6 +212,14 @@ def _run_git_extract(args) -> int:
         print("EXTRACTION COMPLETE")
         print("=" * 60)
         print(result.summary())
+
+        if result.errors:
+            print("\nErrors:")
+            for error in result.errors[:20]:
+                print(f"  - {error}")
+            if len(result.errors) > 20:
+                print(f"  ... and {len(result.errors) - 20} more")
+
         print(f"\nRepository: {repo_root}")
         print("\nDirectory structure:")
         print("  doss-admin/              - Synced data from DOSS (carefully tracked)")

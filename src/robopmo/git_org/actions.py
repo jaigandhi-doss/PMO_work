@@ -42,13 +42,14 @@ class ActionSync:
         """Sync all actions from DOSS.
 
         Returns:
-            Dict with 'synced', 'deleted', and 'errors' counts
+            Dict with 'synced', 'deleted', 'broken', and 'errors' counts
         """
         self.actions_dir.mkdir(parents=True, exist_ok=True)
 
         result = {
             "synced": 0,
             "deleted": 0,
+            "broken": 0,
             "errors": [],
         }
 
@@ -77,7 +78,6 @@ class ActionSync:
         # Process actions with concurrency
         index = {}
         current_ids = set()
-        errors = []
 
         with ThreadPoolExecutor(max_workers=self.concurrency) as executor:
             futures = {
@@ -88,21 +88,23 @@ class ActionSync:
             for future in as_completed(futures):
                 meta = futures[future]
                 try:
-                    action_data = future.result()
-                    if action_data:
-                        current_ids.add(meta["id"])
+                    action_data, is_broken = future.result()
+                    current_ids.add(meta["id"])
+
+                    if is_broken:
+                        result["broken"] += 1
+                    else:
                         result["synced"] += 1
 
-                        # Build index entry
-                        index[meta["id"]] = {
-                            "name": meta["name"],
-                            "workflow_id": meta["workflow_id"],
-                            "workflow_name": meta["workflow_name"],
-                        }
+                    # Build index entry
+                    index[meta["id"]] = {
+                        "name": meta["name"],
+                        "workflow_id": meta["workflow_id"],
+                        "workflow_name": meta["workflow_name"],
+                        "status": "BROKEN" if is_broken else "OK",
+                    }
                 except Exception as e:
-                    errors.append(f"Failed action {meta['name']}: {e}")
-
-        result["errors"] = errors
+                    result["errors"].append(f"Failed action {meta['name']}: {e}")
 
         # Delete files for removed actions
         deleted = delete_removed_files(self.actions_dir, current_ids)
@@ -120,20 +122,40 @@ class ActionSync:
 
         return result
 
-    def _process_action(self, meta: dict, verbose: bool) -> dict | None:
-        """Fetch and save a single action."""
+    def _process_action(self, meta: dict, verbose: bool) -> tuple[dict, bool]:
+        """Fetch and save a single action.
+
+        Returns:
+            Tuple of (action_data, is_broken) where is_broken indicates
+            if the action couldn't be fully fetched due to invalid references.
+        """
         try:
             action_json = self._fetch_action_json(meta["id"])
             if action_json:
                 write_json_file(self.actions_dir / f"{meta['id']}.json", action_json)
                 if verbose:
                     print(f"    {meta['name']}")
-                return action_json
+                return action_json, False
         except Exception as e:
+            error_msg = str(e)
             if verbose:
-                print(f"    ERROR: {meta['name']} - {e}")
-            raise
-        return None
+                print(f"    BROKEN: {meta['name']} - {error_msg}")
+
+            # Create a stub file for the broken action
+            stub_data = {
+                "_status": "BROKEN",
+                "_error": error_msg,
+                "_fetch_failed": True,
+                "id": meta["id"],
+                "name": meta["name"],
+                "workflow_id": meta["workflow_id"],
+                "workflow_name": meta["workflow_name"],
+            }
+            write_json_file(self.actions_dir / f"{meta['id']}.json", stub_data)
+            return stub_data, True
+
+        # Action exists but returned no data
+        return {"id": meta["id"], "name": meta["name"], "_status": "EMPTY"}, False
 
     def _fetch_workflows(self) -> list[dict]:
         """Fetch all workflows from the API."""
